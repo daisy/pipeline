@@ -3,6 +3,7 @@
 "Scripts" is the term we use for the conversion tasks you can perform
 with DAISY Pipeline. The complete list of available scripts is:
 
+* [DAISY 2.02 Audio Transcoder](http://daisy.github.io/pipeline/Get-Help/User-Guide/Scripts/daisy202-transcoder/)
 * [DAISY 2.02 Unscrambler](http://daisy.github.io/pipeline/Get-Help/User-Guide/Scripts/daisy202-unscrambler/)
 * [DAISY 2.02 Validator](http://daisy.github.io/pipeline/Get-Help/User-Guide/Scripts/daisy202-validator/)
 * [DAISY 2.02 to DAISY 3](http://daisy.github.io/pipeline/Get-Help/User-Guide/Scripts/daisy202-to-daisy3/)
@@ -18,6 +19,7 @@ with DAISY Pipeline. The complete list of available scripts is:
 * [DTBook to DAISY 3](http://daisy.github.io/pipeline/Get-Help/User-Guide/Scripts/dtbook-to-daisy3/)
 * [DTBook to EPUB3](http://daisy.github.io/pipeline/Get-Help/User-Guide/Scripts/dtbook-to-epub3/)
 * [DTBook to HTML](http://daisy.github.io/pipeline/Get-Help/User-Guide/Scripts/dtbook-to-html/)
+* [DTBook to LaTeX](http://daisy.github.io/pipeline/Get-Help/User-Guide/Scripts/dtbook-to-latex/)
 * [DTBook to ODT](http://daisy.github.io/pipeline/Get-Help/User-Guide/Scripts/dtbook-to-odt/)
 * [DTBook to RTF](http://daisy.github.io/pipeline/Get-Help/User-Guide/Scripts/dtbook-to-rtf/)
 * [DTBook to ZedAI](http://daisy.github.io/pipeline/Get-Help/User-Guide/Scripts/dtbook-to-zedai/)
@@ -28,6 +30,7 @@ with DAISY Pipeline. The complete list of available scripts is:
 * [EPUB 3 to DAISY 2.02](http://daisy.github.io/pipeline/Get-Help/User-Guide/Scripts/epub3-to-daisy202/)
 * [EPUB 3 to DAISY 3](http://daisy.github.io/pipeline/Get-Help/User-Guide/Scripts/epub3-to-daisy3/)
 * [EPUB to DAISY](http://daisy.github.io/pipeline/Get-Help/User-Guide/Scripts/epub-to-daisy/)
+* [EPUB 3 to eBraille](http://daisy.github.io/pipeline/Get-Help/User-Guide/Scripts/epub3-to-ebraille/)
 * [HTML to braille](http://daisy.github.io/pipeline/Get-Help/User-Guide/Scripts/html-to-pef/)
 * [HTML to DTBook](http://daisy.github.io/pipeline/Get-Help/User-Guide/Scripts/html-to-dtbook/)
 * [HTML to EPUB3](http://daisy.github.io/pipeline/Get-Help/User-Guide/Scripts/html-to-epub3/)
@@ -134,7 +137,7 @@ with DAISY Pipeline. The complete list of available scripts is:
     <td><a href="http://daisy.github.io/pipeline/Get-Help/User-Guide/Scripts/epub3-to-daisy3">EPUB 3 to DAISY 3</a> or
         <a href="http://daisy.github.io/pipeline/Get-Help/User-Guide/Scripts/epub-to-daisy">EPUB to DAISY</a></td>
     <td></td>
-    <td></td>
+    <td><a href="http://daisy.github.io/pipeline/Get-Help/User-Guide/Scripts/epub3-to-ebraille">EPUB 3 to eBraille</a></td>
     <td><a href="http://daisy.github.io/pipeline/Get-Help/User-Guide/Scripts/epub3-to-epub3">EPUB 3 Enhancer</a></td>
     <td></td>
     <td></td>
