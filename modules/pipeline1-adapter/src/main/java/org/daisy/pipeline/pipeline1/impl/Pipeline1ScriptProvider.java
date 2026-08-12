@@ -66,7 +66,8 @@ public class Pipeline1ScriptProvider implements ScriptServiceProvider {
 	boolean closed = false;
 
 	private static final Map<String,String> taskScripts = ImmutableMap.of(
-		"pef-merger", "scripts/modify_improve/pef/PEFFileMerger.taskScript"
+		"pef-merger", "scripts/modify_improve/pef/PEFFileMerger.taskScript",
+		"daisy202-validator-legacy", "scripts/verify/Daisy202DTBValidator.taskScript"
 	);
 
 	@Override
