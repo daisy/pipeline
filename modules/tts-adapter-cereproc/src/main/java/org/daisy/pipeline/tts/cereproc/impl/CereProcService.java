@@ -7,18 +7,14 @@ import org.daisy.common.properties.Properties;
 import org.daisy.common.properties.Properties.Property;
 import org.daisy.common.properties.Properties.Type;
 import org.daisy.common.spi.ActivationException;
+import org.daisy.pipeline.tts.AbstractTTSService;
 import org.daisy.pipeline.tts.TTSEngine;
 import org.daisy.pipeline.tts.TTSService;
 
 import org.osgi.service.component.annotations.Activate;
 import org.osgi.service.component.annotations.Component;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-
-public abstract class CereProcService implements TTSService {
-
-	private final static Logger logger = LoggerFactory.getLogger(CereProcService.class);
+public abstract class CereProcService extends AbstractTTSService {
 
 	private final static Property CEREPROC_CLIENT = Properties.getProperty("org.daisy.pipeline.tts.cereproc.client",
 	                                                                       Type.STATIC,
@@ -28,10 +24,14 @@ public abstract class CereProcService implements TTSService {
 	private static Property CEREPROC_SERVER = null;
 	private static Property CEREPROC_PORT = null;
 	private static Property CEREPROC_DNN_PORT = null;
-	private static Property CEREPROC_PRIORITY = null;
-	private static Property CEREPROC_DNN_PRIORITY = null;
 
 	private File client;
+
+	private static final int DEFAULT_PRIORITY = 15;
+
+	protected CereProcService() {
+		super(DEFAULT_PRIORITY, DEFAULT_THREADS);
+	}
 
 	protected void activate() throws RuntimeException {
 	    client = new File(CEREPROC_CLIENT.getValue());
@@ -58,6 +58,11 @@ public abstract class CereProcService implements TTSService {
 		return "cereproc";
 	}
 
+	@Override
+	public String getDisplayName() {
+		return "CereProc (regular)";
+	}
+
 	@Component(
 		name = "cereproc-tts-service",
 		service = { TTSService.class }
@@ -74,12 +79,6 @@ public abstract class CereProcService implements TTSService {
 				                                       "Port of CereProc speech engine server for regular voices",
 				                                       false,
 				                                       null);
-			if (CEREPROC_PRIORITY == null)
-				CEREPROC_PRIORITY = Properties.getProperty("org.daisy.pipeline.tts.cereproc.priority",
-				                                           Type.CLIENT,
-				                                           "Priority of CereProc regular voices relative to voices of other speech engines",
-				                                           false,
-				                                           "15");
 		}
 
 		@Override
@@ -96,20 +95,11 @@ public abstract class CereProcService implements TTSService {
 					throw new SynthesisException(CEREPROC_PORT.getName() + " property not set.");
 				}
 			}
-			int priority; {
-				String prop = CEREPROC_PRIORITY.getValue(properties);
-				try {
-					priority = Integer.valueOf(prop);
-				} catch (NumberFormatException e) {
-					throw new SynthesisException(CEREPROC_PRIORITY.getName() + ": " + prop + "is not a valid number", e);
-				}
-			}
 			return new CereProcEngine(CereProcEngine.Variant.STANDARD,
 			                          this,
 			                          server,
 			                          port,
-			                          client,
-			                          priority);
+			                          client);
 		}
 	}
 
@@ -124,7 +114,12 @@ public abstract class CereProcService implements TTSService {
 		// b) it is not possible to specify the version when selecting voices through configuration (including CSS)
 		@Override
 		public String getName() {
-			return "cereproc-dnn";
+			return "cereproc.dnn";
+		}
+
+		@Override
+		public String getDisplayName() {
+			return "CereProc (DNN)";
 		}
 
 		@Override
@@ -137,12 +132,6 @@ public abstract class CereProcService implements TTSService {
 				                                           "Port of CereProc speech engine server for DNN voices",
 				                                           false,
 				                                           null);
-			if (CEREPROC_DNN_PRIORITY == null)
-				CEREPROC_DNN_PRIORITY = Properties.getProperty("org.daisy.pipeline.tts.cereproc.dnn.priority",
-				                                               Type.CLIENT,
-				                                               "Priority of CereProc DNN voices relative to voices of other speech engines",
-				                                               false,
-				                                               "15");
 		}
 
 		@Override
@@ -160,20 +149,11 @@ public abstract class CereProcService implements TTSService {
 					throw new SynthesisException(CEREPROC_DNN_PORT.getName() + " property not set.");
 				}
 			}
-			int priority; {
-				String prop = CEREPROC_DNN_PRIORITY.getValue(properties);
-				try {
-					priority = Integer.valueOf(prop);
-				} catch (NumberFormatException e) {
-					throw new SynthesisException(CEREPROC_DNN_PRIORITY.getName() + ": " + prop + "is not a valid number", e);
-				}
-			}
 			return new CereProcEngine(CereProcEngine.Variant.DNN,
 			                          this,
 			                          server,
 			                          port,
-			                          client,
-			                          priority);
+			                          client);
 		}
 	}
 }

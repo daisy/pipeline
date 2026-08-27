@@ -34,7 +34,6 @@ public class SAPIEngine extends TTSEngine {
 	private static final Logger Logger = LoggerFactory.getLogger(SAPIEngine.class);
 	private static final URL ssmlTransformer = URLs.getResourceFromJAR("/transform-ssml.xsl", SAPIEngine.class);
 
-	private final int mOverallPriority;
 	private final AudioFormat sapiAudioFormat;
 	private final float speechRate;
 
@@ -43,15 +42,13 @@ public class SAPIEngine extends TTSEngine {
 	/**
 	 * SAPI and Onecore TTS engine
 	 * @param service is the service managing this engine
-	 * @param priority is the priority level in the selection of this engine for TTS
 	 * @param sapiAudioFormat should be the audio format set by the SAPI initialization.<br/>
 	 *                        It should be null if SAPI could not be loaded and/or initialized.
 	 */
-	public SAPIEngine(SAPIService service, int priority, AudioFormat sapiAudioFormat, float speechRate) {
+	public SAPIEngine(SAPIService service, AudioFormat sapiAudioFormat, float speechRate) {
 		super(service);
 		this.sapiAudioFormat = sapiAudioFormat;
 		this.speechRate = speechRate;
-		mOverallPriority = priority;
 	}
 
 	@Override
@@ -173,11 +170,6 @@ public class SAPIEngine extends TTSEngine {
 			);
 		}
 		return voices;
-	}
-
-	@Override
-	public int getOverallPriority() {
-		return mOverallPriority;
 	}
 
 	@Override

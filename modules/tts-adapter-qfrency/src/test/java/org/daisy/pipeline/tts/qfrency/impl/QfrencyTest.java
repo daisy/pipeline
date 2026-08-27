@@ -44,7 +44,7 @@ public class QfrencyTest {
 
 	@Before
 	public void setUp() throws SynthesisException, InterruptedException {
-		tts = new QfrencyEngine(new QfrencyService(), "qfrency-client", "localhost", 0);
+		tts = new QfrencyEngine(new QfrencyService(), "qfrency-client", "localhost");
 	}
 
 	@Test

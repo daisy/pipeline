@@ -67,8 +67,6 @@ public class AzureCognitiveSpeechEngine extends TTSEngine {
 	private static final int bytesPerSample = audioFormat.getSampleSizeInBits() / 8;
 	private static final Scheduler<Schedulable> retry = new ExponentialBackoffScheduler<>();
 
-	private final int threads;
-	private final int priority;
 	private final SpeechConfig speechConfig;
 	private final float speechRate;
 
@@ -76,10 +74,8 @@ public class AzureCognitiveSpeechEngine extends TTSEngine {
 	 * @param speechRate speaking rate as a relative value, with 1.0 corresponding with the normal
 	 *                   speaking rate of 200 words per minute
 	 */
-	public AzureCognitiveSpeechEngine(AzureCognitiveSpeechService service, String key, String region, int threads, int priority, float speechRate) {
+	public AzureCognitiveSpeechEngine(AzureCognitiveSpeechService service, String key, String region, float speechRate) {
 		super(service);
-		this.threads = threads;
-		this.priority = priority;
 		this.speechRate = speechRate;
 		speechConfig = SpeechConfig.fromSubscription(key, region);
 		speechConfig.setSpeechSynthesisOutputFormat(synthOutputFormat);
@@ -256,16 +252,6 @@ public class AzureCognitiveSpeechEngine extends TTSEngine {
 	@Override
 	public boolean handlesPronunciation() {
 		return true;
-	}
-
-	@Override
-	public int getOverallPriority() {
-		return priority;
-	}
-
-	@Override
-	public int reservedThreadNum() {
-		return threads;
 	}
 
 	@Override

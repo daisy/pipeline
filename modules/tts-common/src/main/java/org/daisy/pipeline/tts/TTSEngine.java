@@ -65,6 +65,22 @@ public abstract class TTSEngine {
 	}
 
 	/**
+	 * This method is called right after construction in {@link TTSRegistry.TTSServiceWrapper#newEngine}.
+	 *
+	 * @param params The params object that was passed to {@link TTSRegistry.TTSServiceWrapper#newEngine}.
+	 */
+	void configureOverallPriorityAndReservedThreadNum(Map<String,String> params) throws SynthesisException {
+		if (!(mProvider instanceof AbstractTTSService))
+			throw new UnsupportedOperationException(
+				"No 'priority' and 'threads' properties published for " + mProvider.getDisplayName());
+		overallPriority = ((AbstractTTSService)mProvider).getOverallPriority(params);
+		reservedThreadNum = ((AbstractTTSService)mProvider).reservedThreadNum(params);
+	}
+
+	private int overallPriority = AbstractTTSService.DEFAULT_PRIORITY;
+	private int reservedThreadNum = AbstractTTSService.DEFAULT_THREADS;
+
+	/**
 	 * @return the service from which the TTSEngine has been allocated.
 	 */
 	public TTSService getProvider() {
@@ -148,7 +164,7 @@ public abstract class TTSEngine {
 	 * Need not be thread-safe. This method is called from the main thread.
 	 */
 	public int getOverallPriority() {
-		return 1;
+		return overallPriority;
 	}
 
 	/**
@@ -161,7 +177,7 @@ public abstract class TTSEngine {
 	 *         processors).
 	 */
 	public int reservedThreadNum() {
-		return 0;
+		return reservedThreadNum;
 	}
 
 	/**

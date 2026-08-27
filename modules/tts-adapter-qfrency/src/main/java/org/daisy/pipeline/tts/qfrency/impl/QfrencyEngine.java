@@ -29,15 +29,13 @@ public class QfrencyEngine extends TTSEngine {
 
 	private final String mHostAddress;
 	private final String mQfrencyPath;
-	private final int mPriority;
 
 	private final static URL ssmlTransformer = URLs.getResourceFromJAR("/transform-ssml.xsl", QfrencyEngine.class);
 	private final static Logger mLogger = LoggerFactory.getLogger(QfrencyEngine.class);
 
-	public QfrencyEngine(QfrencyService qfrencyService, String qfrencyPath, String address, int priority) {
+	public QfrencyEngine(QfrencyService qfrencyService, String qfrencyPath, String address) {
 		super(qfrencyService);
 		mQfrencyPath = qfrencyPath;
-		mPriority = priority;
 		mHostAddress = address;
 	}
 
@@ -114,12 +112,6 @@ public class QfrencyEngine extends TTSEngine {
 		return new ArrayList<Voice>();
 	}
 
-	
-	@Override
-	public int getOverallPriority() {
-		return mPriority;
-	}
-
 	@Override
 	public TTSResource allocateThreadResources() throws SynthesisException,
 														InterruptedException {
@@ -127,7 +119,7 @@ public class QfrencyEngine extends TTSEngine {
 	}
 
 	
-    private String stripSSML(String in) {
+	private String stripSSML(String in) {
 		String ret = "";
 		boolean inTag=false;
 		for (int i = 0; i < in.length(); i++) {
@@ -139,5 +131,5 @@ public class QfrencyEngine extends TTSEngine {
 				ret+=in.charAt(i);
 		}
 		return ret;
-    }
+	}
 }

@@ -41,8 +41,7 @@ public class CereProcEngineTest {
 				service,
 				"Server",
 				9999,
-				client,
-				1
+				client
 		);
 		Configuration conf = new Configuration();
 		List<XdmItem> ssmlProcessed = new ArrayList<>();

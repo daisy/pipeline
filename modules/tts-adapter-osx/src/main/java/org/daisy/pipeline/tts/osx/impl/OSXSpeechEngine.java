@@ -32,14 +32,12 @@ import org.slf4j.LoggerFactory;
 public class OSXSpeechEngine extends TTSEngine {
 
 	private final String mSayPath;
-	private final int mPriority;
 
 	private final static URL ssmlTransformer = URLs.getResourceFromJAR("/transform-ssml.xsl", OSXSpeechEngine.class);
 	private final static Logger mLogger = LoggerFactory.getLogger(OSXSpeechEngine.class);
 
-	public OSXSpeechEngine(OSXSpeechService service, String osxPath, int priority) {
+	public OSXSpeechEngine(OSXSpeechService service, String osxPath) {
 		super(service);
-		mPriority = priority;
 		mSayPath = osxPath;
 	}
 
@@ -79,9 +77,8 @@ public class OSXSpeechEngine extends TTSEngine {
 		}
 	}
 
-		@Override
-	public Collection<Voice> getAvailableVoices() throws SynthesisException,
-	        InterruptedException {
+	@Override
+	public Collection<Voice> getAvailableVoices() throws SynthesisException, InterruptedException {
 
 		Collection<Voice> result = new ArrayList<Voice>();
 		try {
@@ -113,10 +110,4 @@ public class OSXSpeechEngine extends TTSEngine {
 		}
 		return result;
 	}
-
-	@Override
-	public int getOverallPriority() {
-		return mPriority;
-	}
-
 }
