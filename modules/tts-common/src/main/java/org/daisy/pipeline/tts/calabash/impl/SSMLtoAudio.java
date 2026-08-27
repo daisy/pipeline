@@ -96,26 +96,34 @@ import com.google.common.collect.Iterables;
  */
 public class SSMLtoAudio implements FormatSpecifications {
 
-	private static final Property THREADS_NUMBER = Properties.getProperty("org.daisy.pipeline.tts.threads.number",
+	private static final Property THREADS_NUMBER = Properties.getProperty("org.daisy.pipeline.tts.threads",
 	                                                                      Type.STATIC,
 	                                                                      "Number of threads for speech synthesis and audio encoding",
 	                                                                      false,
-	                                                                      ""+Runtime.getRuntime().availableProcessors());
-	private static final Property ENCODING_THREADS_NUMBER = Properties.getProperty("org.daisy.pipeline.tts.threads.encoding.number",
+	                                                                      ""+Runtime.getRuntime().availableProcessors(),
+	                                                                      // aliases (backwards compatibility)
+	                                                                      "org.daisy.pipeline.tts.threads.number");
+	private static final Property ENCODING_THREADS_NUMBER = Properties.getProperty("org.daisy.pipeline.tts.threads.encoding",
 	                                                                               Type.STATIC,
 	                                                                               "Number of threads for audio encoding",
 	                                                                               false,
-	                                                                               null);
-	private static final Property SPEAKING_THREADS_NUMBER = Properties.getProperty("org.daisy.pipeline.tts.threads.speaking.number",
+	                                                                               null,
+	                                                                               // aliases (backwards compatibility)
+	                                                                               "org.daisy.pipeline.tts.threads.encoding.number");
+	private static final Property SPEAKING_THREADS_NUMBER = Properties.getProperty("org.daisy.pipeline.tts.threads.speaking",
 	                                                                               Type.STATIC,
 	                                                                               "Number of threads for speech synthesis",
 	                                                                               false,
-	                                                                               null);
-	private static final Property THREADS_MEMLIMIT = Properties.getProperty("org.daisy.pipeline.tts.threads.each.memlimit",
+	                                                                               null,
+	                                                                               // aliases (backwards compatibility)
+	                                                                               "org.daisy.pipeline.tts.threads.speaking.number");
+	private static final Property THREADS_MEMLIMIT = Properties.getProperty("org.daisy.pipeline.tts.threadmemlimit",
 	                                                                        Type.STATIC,
 	                                                                        "Maximum amount of memory consumed by each speech synthesis thread (in Mb)",
 	                                                                        false,
-	                                                                        "20"); // 20 Mb
+	                                                                        "20", // 20 Mb
+	                                                                        // aliases (backwards compatibility)
+	                                                                        "org.daisy.pipeline.tts.threads.each.memlimit");
 
 	private TTSEngine mLastTTS; //used if no TTS is found for the current sentence
 	private TTSRegistry mTTSRegistry;

@@ -60,11 +60,13 @@ public class AcapelaService implements TTSService {
 			                                       false,
 			                                       "300");
 		if (ACAPELA_THREADS == null)
-			ACAPELA_THREADS = Properties.getProperty("org.daisy.pipeline.tts.acapela.threads.reserved",
+			ACAPELA_THREADS = Properties.getProperty("org.daisy.pipeline.tts.acapela.threads",
 			                                         Type.STATIC,
 			                                         "Number of reserved threads for Acapela speech engine",
 			                                         false,
-			                                         "3");
+			                                         "3",
+			                                         // aliases (backwards compatibility)
+			                                         "org.daisy.pipeline.tts.acapela.threads.reserved");
 		if (ACAPELA_PRIORITY == null)
 			ACAPELA_PRIORITY = Properties.getProperty("org.daisy.pipeline.tts.acapela.priority",
 			                                          Type.CLIENT,
