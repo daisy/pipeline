@@ -110,19 +110,19 @@ properties. The following properties are available:
 : Defaults to 50% of the total amount of memory that the JVM will
   attempt to use, or 500 Mb if there is no such limit
 
-`org.daisy.pipeline.tts.threads.number`
+`org.daisy.pipeline.tts.threads`
 : Number of threads for audio encoding and regular text-to-speech
 : Defaults to the number of processors available to the JVM
 
-`org.daisy.pipeline.tts.threads.encoding.number`
+`org.daisy.pipeline.tts.threads.encoding`
 : Number of audio encoding threads
 : Defaults to "${org.daisy.pipeline.tts.threads.number}"
 
-`org.daisy.pipeline.tts.threads.speaking.number`
+`org.daisy.pipeline.tts.threads.speaking`
 : Number of regular text-to-speech threads
 : Defaults to "${org.daisy.pipeline.tts.threads.number}"
 
-`org.daisy.pipeline.tts.threads.each.memlimit`
+`org.daisy.pipeline.tts.threadmemlimit`
 : Maximum amount of memory consumed by each text-to-speech thread (in Mb)
 : Defaults to "20"
 
@@ -140,10 +140,6 @@ properties. The following properties are available:
 : Sample rate (in Hz)
 : Defaults to "22050"
 
-`org.daisy.pipeline.tts.acapela.threads.reserved`
-: Number of reserved text-to-speech threads
-: Defaults to "3"
-
 `org.daisy.pipeline.tts.acapela.speed`
 : Defaults to "300"
 
@@ -154,6 +150,13 @@ properties. The following properties are available:
 : This engine is chosen over another engine that serves the same voice
   if this one has a higher priority.
 : Defaults to "15"
+
+`org.daisy.pipeline.tts.acapela.threads`
+: Number of reserved text-to-speech threads
+: Defaults to "2"
+
+`org.daisy.pipeline.tts.acapela.enabled`
+: Defaults to "true"
 
 <!--
 ### AT&T
@@ -201,8 +204,14 @@ tts-adapter-attbin:
   if this one has a higher priority.
 : Defaults to "2"
 
+`org.daisy.pipeline.tts.espeak.threads`
+: Number of reserved text-to-speech threads
+: Defaults to "2"
 
-### Mac OS
+`org.daisy.pipeline.tts.espeak.enabled`
+: Defaults to "true"
+
+### macOS
 
 `org.daisy.pipeline.tts.osxspeech.path`
 : Alternative path to OSX's command line program "say"
@@ -212,6 +221,13 @@ tts-adapter-attbin:
 : This engine is chosen over another engine that serves the same voice
   if this one has a higher priority.
 : Defaults to "2"
+
+`org.daisy.pipeline.tts.osxspeech.threads`
+: Number of reserved text-to-speech threads
+: Defaults to "2"
+
+`org.daisy.pipeline.tts.osxspeech.enabled`
+: Defaults to "true"
 
 ### SAPI
 
@@ -233,6 +249,13 @@ tts-adapter-attbin:
   if this one has a higher priority.
 : Defaults to "7"
 
+`org.daisy.pipeline.tts.sapi.threads`
+: Number of reserved text-to-speech threads
+: Defaults to "2"
+
+`org.daisy.pipeline.tts.sapi.enabled`
+: Defaults to "true"
+
 ### Qfrency
 
 `org.daisy.pipeline.tts.qfrency.path`
@@ -248,6 +271,13 @@ tts-adapter-attbin:
 : This engine is chosen over another engine that serves the same voice
   if this one has a higher priority.
 : Defaults to "2"
+
+`org.daisy.pipeline.tts.qfrency.threads`
+: Number of reserved text-to-speech threads
+: Defaults to "2"
+
+`org.daisy.pipeline.tts.qfrency.enabled`
+: Defaults to "true"
 
 ### Google Cloud Text-to-speech
 
@@ -266,6 +296,13 @@ tts-adapter-attbin:
   if this one has a higher priority.
 : Defaults to "15"
 
+`org.daisy.pipeline.tts.google.threads`
+: Number of reserved text-to-speech threads
+: Defaults to "2"
+
+`org.daisy.pipeline.tts.google.enabled`
+: Defaults to "true"
+
 ### Microsoft Azure Cognitive Speech Services
 
 `org.daisy.pipeline.tts.azure.key`
@@ -276,14 +313,43 @@ tts-adapter-attbin:
 : Region of your Cognitive Speech resource
 : Mandatory
 
-`org.daisy.pipeline.tts.azure.threads`
-: Number of reserved text-to-speech threads
-: Defaults to "2"
-
 `org.daisy.pipeline.tts.azure.priority`
 : This engine is chosen over another engine that serves the same voice
   if this one has a higher priority.
 : Defaults to "15"
+
+`org.daisy.pipeline.tts.azure.threads`
+: Number of reserved text-to-speech threads
+: Defaults to "2"
+
+`org.daisy.pipeline.tts.azure.enabled`
+: Defaults to "true"
+
+### Amazon Polly
+
+`org.daisy.pipeline.tts.aws.accesskey`
+: Access key for Amazon Polly speech engine
+: Mandatory
+
+`org.daisy.pipeline.tts.aws.secretkey`
+: Secret key for Amazon Polly speech engine
+: Mandatory
+
+`org.daisy.pipeline.tts.aws.region`
+: Region for Amazon Polly speech engine
+: Mandatory
+
+`org.daisy.pipeline.tts.aws.priority`
+: This engine is chosen over another engine that serves the same voice
+  if this one has a higher priority.
+: Defaults to "15"
+
+`org.daisy.pipeline.tts.aws.threads`
+: Number of reserved text-to-speech threads
+: Defaults to "2"
+
+`org.daisy.pipeline.tts.aws.enabled`
+: Defaults to "true"
 
 ### CereProc
 
@@ -304,6 +370,13 @@ tts-adapter-attbin:
   if this one has a higher priority.
 : Defaults to "15"
 
+`org.daisy.pipeline.tts.cereproc.threads`
+: Number of reserved text-to-speech threads
+: Defaults to "2"
+
+`org.daisy.pipeline.tts.cereproc.enabled`
+: Defaults to "true"
+
 `org.daisy.pipeline.tts.cereproc.dnn.port`
 : Port of CereProc server for DNN voices
 : Mandatory
@@ -312,6 +385,13 @@ tts-adapter-attbin:
 : This engine is chosen over another engine that serves the same voice
   if this one has a higher priority.
 : Defaults to "15"
+
+`org.daisy.pipeline.tts.cereproc.dnn.threads`
+: Number of reserved text-to-speech threads
+: Defaults to "2"
+
+`org.daisy.pipeline.tts.cereproc.dnn.enabled`
+: Defaults to "true"
 
 ### LAME encoder
 

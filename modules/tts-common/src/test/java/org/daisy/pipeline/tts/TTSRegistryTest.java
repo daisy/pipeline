@@ -2,6 +2,7 @@ package org.daisy.pipeline.tts;
 
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Collections;
 import static java.util.Collections.EMPTY_LIST;
 import static java.util.Collections.singletonList;
 import java.util.Iterator;
@@ -42,7 +43,7 @@ public class TTSRegistryTest {
 		private Collection<Voice> mVoices;
 
 		SimplifiedProcessor(Collection<Voice> voices) {
-			super(new SimplifiedService());
+			super(new SimplifiedService(), Collections.emptyMap());
 			mVoices = voices;
 		}
 

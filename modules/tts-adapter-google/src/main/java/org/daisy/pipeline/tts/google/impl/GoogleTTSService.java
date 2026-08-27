@@ -1,7 +1,6 @@
 package org.daisy.pipeline.tts.google.impl;
 
 import java.util.Map;
-import java.util.Optional;
 
 import javax.sound.sampled.AudioFormat;
 
@@ -9,6 +8,7 @@ import org.daisy.common.properties.Properties;
 import org.daisy.common.properties.Properties.Property;
 import org.daisy.common.properties.Properties.Type;
 import org.daisy.pipeline.tts.SpeechRateProperty;
+import org.daisy.pipeline.tts.AbstractTTSService;
 import org.daisy.pipeline.tts.TTSEngine;
 import org.daisy.pipeline.tts.TTSService;
 
@@ -23,7 +23,7 @@ import org.osgi.service.component.annotations.Component;
 	name = "google-tts-service",
 	service = { TTSService.class }
 )
-public class GoogleTTSService implements TTSService {
+public class GoogleTTSService extends AbstractTTSService {
 
 	private static final Property GOOGLE_APIKEY = Properties.getProperty("org.daisy.pipeline.tts.google.apikey",
 	                                                                     Type.CLIENT,
@@ -40,12 +40,13 @@ public class GoogleTTSService implements TTSService {
 	                                                                      "Address of Google cloud speech engine server",
 	                                                                      false,
 	                                                                      "https://texttospeech.googleapis.com");
-	private static final Property GOOGLE_PRIORITY = Properties.getProperty("org.daisy.pipeline.tts.google.priority",
-	                                                                       Type.CLIENT,
-	                                                                       "Priority of Google cloud voices relative to voices of other engines",
-	                                                                       false,
-	                                                                       "15");
 	private static final SpeechRateProperty SPEECH_RATE = new SpeechRateProperty();
+
+	private static final int DEFAULT_PRIORITY = 15;
+
+	protected GoogleTTSService() {
+		super("google", DEFAULT_PRIORITY, DEFAULT_THREADS);
+	}
 
 	@Override
 	public TTSEngine newEngine(Map<String,String> properties) throws ServiceDisabledException, SynthesisException {
@@ -54,31 +55,13 @@ public class GoogleTTSService implements TTSService {
 		if (apiKey == null || "".equals(apiKey))
 			throw new ServiceDisabledException("Property not set: " + GOOGLE_APIKEY.getName());
 		int sampleRate = getPropertyAsInt(properties, GOOGLE_SAMPLERATE).get();
-		int priority = getPropertyAsInt(properties, GOOGLE_PRIORITY).get();
 		float speechRate = SPEECH_RATE.getValue(properties);
 		AudioFormat audioFormat = new AudioFormat((float) sampleRate, 16, 1, true, false);
-		return new GoogleRestTTSEngine(this, serverAddress, apiKey, audioFormat, priority, speechRate);
-	}
-
-	@Override
-	public String getName() {
-		return "google";
+		return new GoogleRestTTSEngine(this, properties, serverAddress, apiKey, audioFormat, speechRate);
 	}
 
 	@Override
 	public String getDisplayName() {
 		return "Google"; // "Google Cloud"
-	}
-
-	private static Optional<Integer> getPropertyAsInt(Map<String,String> properties, Property prop) throws SynthesisException {
-		String str = prop.getValue(properties);
-		if (str != null) {
-			try {
-				return Optional.of(Integer.valueOf(str));
-			} catch (NumberFormatException e) {
-				throw new SynthesisException(str + " is not a valid a value for property " + prop.getName());
-			}
-		}
-		return Optional.empty();
 	}
 }

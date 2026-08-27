@@ -172,10 +172,10 @@ public class TTSRegistry {
 			this.service = wrap;
 			this.name = wrap.getName();
 			this.enabled = Properties.getProperty("org.daisy.pipeline.tts." + name + ".enabled",
-		                                          Type.CLIENT,
-		                                          "Enable " + wrap.getDisplayName(),
-		                                          false,
-		                                          "true");
+			                                      Type.CLIENT,
+			                                      "Enable " + wrap.getDisplayName(),
+			                                      false,
+			                                      "true");
 		}
 
 		@Override
@@ -210,6 +210,7 @@ public class TTSRegistry {
 					timeout.disable();
 				}
 			}
+
 			/*
 			 * Test the engine using a piece of SSML. Useless attributes and
 			 * namespaces are inserted on purpose. A <mark> is included for

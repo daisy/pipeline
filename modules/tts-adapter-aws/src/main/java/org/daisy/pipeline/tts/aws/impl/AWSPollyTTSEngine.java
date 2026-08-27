@@ -64,8 +64,6 @@ public class AWSPollyTTSEngine extends TTSEngine {
 	 */
 	private final HashMap<Engine, DescribeVoicesResponse> awsVoicesDescription = new HashMap<>();
 
-	private int mPriority;
-
 	/**
 	 * Constructor for the AWSPollyTTSEngine
 	 *
@@ -75,10 +73,10 @@ public class AWSPollyTTSEngine extends TTSEngine {
 	 * @param region the AWS region
 	 * @throws SynthesisException
 	 */
-	public AWSPollyTTSEngine(AWSPollyTTSService service, String accessKey, String secretKey, String region, int priority)
+	public AWSPollyTTSEngine(AWSPollyTTSService service, Map<String,String> params, String accessKey, String secretKey, String region)
 			throws SynthesisException {
 
-		super(service);
+		super(service, params);
 		this.client = PollyClient.builder()
 			.credentialsProvider(() -> new AwsCredentials() {
 				@Override
@@ -93,7 +91,6 @@ public class AWSPollyTTSEngine extends TTSEngine {
 			})
 			.region(Region.of(region))
 			.build();
-		this.mPriority = priority;
 	}
 
 	/**
@@ -204,11 +201,6 @@ public class AWSPollyTTSEngine extends TTSEngine {
 				throw e;
 			}
 		}
-	}
-
-	@Override
-	public int getOverallPriority() {
-		return mPriority;
 	}
 
 	@Override

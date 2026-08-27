@@ -9,6 +9,7 @@ import org.daisy.common.properties.Properties.Property;
 import org.daisy.common.properties.Properties.Type;
 import org.daisy.common.shell.BinaryFinder;
 import org.daisy.common.spi.ActivationException;
+import org.daisy.pipeline.tts.AbstractTTSService;
 import org.daisy.pipeline.tts.TTSEngine;
 import org.daisy.pipeline.tts.TTSService;
 
@@ -19,14 +20,19 @@ import org.osgi.service.component.annotations.Component;
 	name = "espeak-tts-service",
 	service = { TTSService.class }
 )
-public class ESpeakService implements TTSService {
+public class ESpeakService extends AbstractTTSService {
 
 	private static final Property ESPEAK_PATH = Properties.getProperty("org.daisy.pipeline.tts.espeak.path",
 	                                                                   Type.STATIC,
 	                                                                   "Path of eSpeak executable",
 	                                                                   false,
 	                                                                   null);
-	private static Property ESPEAK_PRIORITY = null;
+
+	private static final int DEFAULT_PRIORITY = 2;
+
+	protected ESpeakService() {
+		super("espeak", DEFAULT_PRIORITY, DEFAULT_THREADS);
+	}
 
 	private File eSpeakFile;
 
@@ -47,30 +53,11 @@ public class ESpeakService implements TTSService {
 		}
 		if (eSpeakFile == null)
 			throw new ActivationException("Cannot find eSpeak's binary using system property " + ESPEAK_PATH.getName());
-		if (ESPEAK_PRIORITY == null)
-			ESPEAK_PRIORITY = Properties.getProperty("org.daisy.pipeline.tts.espeak.priority",
-			                                         Type.CLIENT,
-			                                         "Priority of eSpeak voices relative to voices of other speech engines",
-			                                         false,
-			                                         "2");
 	}
 
 	@Override
 	public TTSEngine newEngine(Map<String,String> properties) throws Throwable {
-		int priority; {
-			String prop = ESPEAK_PRIORITY.getValue(properties);
-			try {
-				priority = Integer.valueOf(prop);
-			} catch (NumberFormatException e) {
-				throw new SynthesisException(ESPEAK_PRIORITY.getName() + ": " + prop + "is not a valid number", e);
-			}
-		}
-		return new ESpeakEngine(this, eSpeakFile, priority);
-	}
-
-	@Override
-	public String getName() {
-		return "espeak";
+		return new ESpeakEngine(this, properties, eSpeakFile);
 	}
 
 	@Override

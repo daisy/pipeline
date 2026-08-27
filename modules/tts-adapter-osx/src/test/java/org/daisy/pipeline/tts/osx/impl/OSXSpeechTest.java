@@ -38,6 +38,7 @@ public class OSXSpeechTest {
 		                  BinaryFinder.find("say").isPresent());
 		OSXSpeechService s = new OSXSpeechService();
 		s.activate();
+		s.getName(); // in order to initialize overallPriority and reservedThreadNum fields (hack)
 		return (OSXSpeechEngine) s.newEngine(new HashMap<String, String>());
 	}
 

@@ -14,6 +14,7 @@ import org.daisy.common.properties.Properties;
 import org.daisy.common.properties.Properties.Property;
 import org.daisy.common.properties.Properties.Type;
 import org.daisy.common.spi.ActivationException;
+import org.daisy.pipeline.tts.AbstractTTSService;
 import org.daisy.pipeline.tts.TTSEngine;
 import org.daisy.pipeline.tts.TTSService;
 
@@ -24,14 +25,19 @@ import org.osgi.service.component.annotations.Component;
 	name = "osx-tts-service",
 	service = { TTSService.class }
 )
-public class OSXSpeechService implements TTSService {
+public class OSXSpeechService extends AbstractTTSService {
 
 	private static final Property OSXSPEECH_PATH = Properties.getProperty("org.daisy.pipeline.tts.osxspeech.path",
 	                                                                      Type.STATIC,
 	                                                                      "Path of macOS' command line program `say`",
 	                                                                      false,
 	                                                                      "/usr/bin/say");
-	private static Property OSXSPEECH_PRIORITY = null;
+
+	private static final int DEFAULT_PRIORITY = 2;
+
+	protected OSXSpeechService() {
+		super("osxspeech", DEFAULT_PRIORITY, DEFAULT_THREADS);
+	}
 
 	private String sayPath;
 
@@ -40,12 +46,6 @@ public class OSXSpeechService implements TTSService {
 		if (!System.getProperty("os.name").toLowerCase().startsWith("mac os x"))
 			throw new ActivationException("osx-speech only works on macOS");
 		sayPath = OSXSPEECH_PATH.getValue();
-		if (OSXSPEECH_PRIORITY == null)
-			OSXSPEECH_PRIORITY = Properties.getProperty("org.daisy.pipeline.tts.osxspeech.priority",
-			                                            Type.CLIENT,
-			                                            "Priority of macOS voices relative to voices of other engines",
-			                                            false,
-			                                            "2");
 		// unpack dylib
 		File dylibFile; {
 			try {
@@ -80,20 +80,7 @@ public class OSXSpeechService implements TTSService {
 
 	@Override
 	public TTSEngine newEngine(Map<String,String> properties) throws Throwable {
-		int priority; {
-			String prop = OSXSPEECH_PRIORITY.getValue(properties);
-			try {
-				priority = Integer.valueOf(prop);
-			} catch (NumberFormatException e) {
-				throw new SynthesisException(OSXSPEECH_PRIORITY.getName() + ": " + prop + "is not a valid number", e);
-			}
-		}
-		return new OSXSpeechEngine(this, sayPath, priority);
-	}
-
-	@Override
-	public String getName() {
-		return "osx-speech";
+		return new OSXSpeechEngine(this, properties, sayPath);
 	}
 
 	@Override

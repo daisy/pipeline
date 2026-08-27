@@ -56,7 +56,6 @@ public class CereProcEngine extends TTSEngine {
 
 	private static File tmpDirectory = null;
 	private AudioFormat audioFormat;
-	private final int priority;
 	private static final Map<String,CereprocTTSUtil> ttsUtils = new HashMap<String,CereprocTTSUtil>() {
 		{
 			put("sv", new CereprocTTSUtil(Optional.of(new Locale("sv"))));
@@ -74,13 +73,12 @@ public class CereProcEngine extends TTSEngine {
 
 	public CereProcEngine(Variant variant,
 	                      CereProcService service,
+	                      Map<String,String> params,
 	                      String server,
 	                      int port,
-	                      File client,
-	                      int priority)
+	                      File client)
 			throws SynthesisException {
-		super(service);
-		this.priority = priority;
+		super(service, params);
 		if (tmpDirectory == null) {
 			try {
 				tmpDirectory = Files.createTempDirectory("cereproc-").toFile();
@@ -117,11 +115,6 @@ public class CereProcEngine extends TTSEngine {
 		                                   );
 	}
 
-
-	@Override
-	public int getOverallPriority() {
-		return priority;
-	}
 
 	@Override
 	public int expectedMillisecPerWord() {

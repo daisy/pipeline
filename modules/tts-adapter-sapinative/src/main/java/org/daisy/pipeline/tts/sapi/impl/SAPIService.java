@@ -7,7 +7,6 @@ import java.io.IOException;
 import java.net.URL;
 import java.nio.file.Files;
 import java.util.Map;
-import java.util.Optional;
 
 import javax.naming.directory.InvalidAttributeValueException;
 import javax.sound.sampled.AudioFormat;
@@ -20,6 +19,7 @@ import org.daisy.common.spi.ActivationException;
 import org.daisy.pipeline.tts.sapinative.SAPI;
 import org.daisy.pipeline.tts.sapinative.SAPIResult;
 import org.daisy.pipeline.tts.SpeechRateProperty;
+import org.daisy.pipeline.tts.AbstractTTSService;
 import org.daisy.pipeline.tts.TTSEngine;
 import org.daisy.pipeline.tts.TTSService;
 
@@ -34,14 +34,19 @@ import org.slf4j.LoggerFactory;
 	name = "sapi-tts-service",
 	service = { TTSService.class }
 )
-public class SAPIService implements TTSService {
+public class SAPIService extends AbstractTTSService {
 
 	private static final Logger logger = LoggerFactory.getLogger(SAPIEngine.class);
 
 	private static Property SAPI_SAMPLERATE = null;
 	private static Property SAPI_BYTESPERSAMPLE = null;
-	private static Property SAPI_PRIORITY = null;
 	private static final SpeechRateProperty SPEECH_RATE = new SpeechRateProperty();
+
+	private static final int DEFAULT_PRIORITY = 7;
+
+	protected SAPIService() {
+		super("sapi", DEFAULT_PRIORITY, DEFAULT_THREADS);
+	}
 
 	@Activate
 	protected void activate() {
@@ -59,12 +64,6 @@ public class SAPIService implements TTSService {
 			                                             "Audio bit depth of legacy Windows voices (in bytes per sample)",
 			                                             false,
 			                                             "2");
-		if (SAPI_PRIORITY == null)
-			SAPI_PRIORITY = Properties.getProperty("org.daisy.pipeline.tts.sapi.priority",
-			                                       Type.CLIENT,
-			                                       "Priority of Windows voices relative to voices of other engines",
-			                                       false,
-			                                       "7");
 	}
 
 	private static boolean sapiDLLIsLoaded = false;
@@ -79,7 +78,6 @@ public class SAPIService implements TTSService {
 
 	@Override
 	public TTSEngine newEngine(Map<String,String> properties) throws Throwable {
-		int priority = getPropertyAsInt(properties, SAPI_PRIORITY).get();
 		float speechRate = SPEECH_RATE.getValue(properties);
 		synchronized (this) {
 			try {
@@ -98,12 +96,7 @@ public class SAPIService implements TTSService {
 				throw new SynthesisException("SAPI native connector could not be loaded.");
 			}
 		}
-		return new SAPIEngine(this, priority, sapiAudioFormat, speechRate);
-	}
-
-	@Override
-	public String getName() {
-		return "sapi";
+		return new SAPIEngine(this, properties, sapiAudioFormat, speechRate);
 	}
 
 	@Override
@@ -115,19 +108,6 @@ public class SAPIService implements TTSService {
 	protected void deactivate() {
 		ReleaseSAPI();
 	}
-
-	private static Optional<Integer> getPropertyAsInt(Map<String,String> properties, Property prop) throws SynthesisException {
-		String str = prop.getValue(properties);
-		if (str != null) {
-			try {
-				return Optional.of(Integer.valueOf(str));
-			} catch (NumberFormatException e) {
-				throw new SynthesisException(str + " is not a valid a value for property " + prop.getName());
-			}
-		}
-		return Optional.empty();
-	}
-
 
 	/**
 	 * Counter of times the loading of SAPI was requested (to avoid early disposal of the library)

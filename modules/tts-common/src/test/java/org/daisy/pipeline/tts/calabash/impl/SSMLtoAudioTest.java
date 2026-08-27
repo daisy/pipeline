@@ -139,7 +139,7 @@ public class SSMLtoAudioTest {
 		}
 
 		protected DefaultTTSEngine(TTSService provider) {
-			super(provider);
+			super(provider, Collections.emptyMap());
 		}
 
 		private boolean handleMark = false;

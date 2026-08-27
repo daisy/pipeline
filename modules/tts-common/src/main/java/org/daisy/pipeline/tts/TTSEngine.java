@@ -59,10 +59,26 @@ public abstract class TTSEngine {
 	/**
 	 * @param provider is the service from which the TTSEngine has been
 	 *            allocated.
+	 * @param params The params object that was passed to {@link TTSService.newEngine}.
 	 */
-	protected TTSEngine(TTSService provider) {
+	protected TTSEngine(TTSService provider, Map<String,String> params) {
 		mProvider = provider;
+		// Get current values of "priority" and "threads" properties.
+		overallPriority = AbstractTTSService.DEFAULT_PRIORITY;
+		reservedThreadNum = AbstractTTSService.DEFAULT_THREADS;
+		if (provider instanceof AbstractTTSService) {
+			try {
+				overallPriority = ((AbstractTTSService)provider).getOverallPriority(params);
+				reservedThreadNum = ((AbstractTTSService)provider).reservedThreadNum(params);
+			} catch (SynthesisException e) {
+				reservedThreadNum = AbstractTTSService.DEFAULT_THREADS;
+			}
+		}
 	}
+
+	protected TTSService mProvider;
+	private int overallPriority;
+	private int reservedThreadNum;
 
 	/**
 	 * @return the service from which the TTSEngine has been allocated.
@@ -70,8 +86,6 @@ public abstract class TTSEngine {
 	public TTSService getProvider() {
 		return mProvider;
 	}
-
-	protected TTSService mProvider;
 
 	/**
 	 * This method must be thread-safe. But @param threadResources is here to
@@ -148,7 +162,7 @@ public abstract class TTSEngine {
 	 * Need not be thread-safe. This method is called from the main thread.
 	 */
 	public int getOverallPriority() {
-		return 1;
+		return overallPriority;
 	}
 
 	/**
@@ -161,7 +175,7 @@ public abstract class TTSEngine {
 	 *         processors).
 	 */
 	public int reservedThreadNum() {
-		return 0;
+		return reservedThreadNum;
 	}
 
 	/**

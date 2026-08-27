@@ -64,6 +64,7 @@ public class GoogleTTSTest {
 	 */
 	private static GoogleRestTTSEngine allocateEngine() throws Throwable {
 		GoogleTTSService s = new GoogleTTSService();
+		s.getName(); // in order to initialize overallPriority and reservedThreadNum fields (hack)
 		Map<String, String> params = new HashMap<>();
 		params.put("org.daisy.pipeline.tts.google.address", System.getProperty("org.daisy.pipeline.tts.google.address"));
 		params.put("org.daisy.pipeline.tts.google.apikey", System.getProperty("org.daisy.pipeline.tts.google.apikey"));
@@ -76,6 +77,7 @@ public class GoogleTTSTest {
 		params.put("org.daisy.pipeline.tts.google.apikey", System.getProperty("org.daisy.pipeline.tts.google.apikey"));
 		params.put("org.daisy.pipeline.tts.google.samplerate", "24000");
 		GoogleTTSService s = new GoogleTTSService();
+		s.getName(); // in order to initialize overallPriority and reservedThreadNum fields (hack)
 		s.newEngine(params);
 	}
 	
@@ -85,6 +87,7 @@ public class GoogleTTSTest {
 		params.put("org.daisy.pipeline.tts.google.apikey", System.getProperty("org.daisy.pipeline.tts.google.apikey"));
 		params.put("org.daisy.pipeline.tts.google.samplerate", "240s0T0");
 		GoogleTTSService s = new GoogleTTSService();
+		s.getName(); // in order to initialize overallPriority and reservedThreadNum fields (hack)
 		s.newEngine(params);
 	}
 

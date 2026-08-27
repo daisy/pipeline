@@ -1,7 +1,6 @@
 package org.daisy.pipeline.tts.acapela.impl;
 
 import java.util.Map;
-import java.util.Optional;
 
 import javax.sound.sampled.AudioFormat;
 
@@ -11,6 +10,7 @@ import org.daisy.common.properties.Properties.Type;
 import org.daisy.common.spi.ActivationException;
 import org.daisy.common.spi.annotations.LoadWith;
 import org.daisy.pipeline.tts.RoundRobinLoadBalancer;
+import org.daisy.pipeline.tts.AbstractTTSService;
 import org.daisy.pipeline.tts.TTSEngine;
 import org.daisy.pipeline.tts.TTSService;
 
@@ -24,13 +24,18 @@ import org.osgi.service.component.annotations.Component;
 	service = { TTSService.class }
 )
 @LoadWith(JNAClassLoader.class)
-public class AcapelaService implements TTSService {
+public class AcapelaService extends AbstractTTSService {
 
 	private static Property ACAPELA_SAMPLERATE = null;
 	private static Property ACAPELA_SERVERS = null;
 	private static Property ACAPELA_SPEED = null;
-	private static Property ACAPELA_THREADS = null;
-	private static Property ACAPELA_PRIORITY = null;
+
+	private static final int DEFAULT_PRIORITY = 15;
+	private static final int DEFAULT_THREADS = 3;
+
+	protected AcapelaService() {
+		super("acapela", DEFAULT_PRIORITY, DEFAULT_THREADS);
+	}
 
 	@Activate
 	protected void activate() throws RuntimeException {
@@ -59,20 +64,6 @@ public class AcapelaService implements TTSService {
 			                                       "Expected ms per word for Acapela speech engine",
 			                                       false,
 			                                       "300");
-		if (ACAPELA_THREADS == null)
-			ACAPELA_THREADS = Properties.getProperty("org.daisy.pipeline.tts.acapela.threads",
-			                                         Type.STATIC,
-			                                         "Number of reserved threads for Acapela speech engine",
-			                                         false,
-			                                         "3",
-			                                         // aliases (backwards compatibility)
-			                                         "org.daisy.pipeline.tts.acapela.threads.reserved");
-		if (ACAPELA_PRIORITY == null)
-			ACAPELA_PRIORITY = Properties.getProperty("org.daisy.pipeline.tts.acapela.priority",
-			                                          Type.CLIENT,
-			                                          "Priority of Acapela voices relative to voices of other speech engines",
-			                                          false,
-			                                          "15");
 	}
 
 	@Override
@@ -80,9 +71,7 @@ public class AcapelaService implements TTSService {
 
 		// settings
 		int sampleRate = getPropertyAsInt(properties, ACAPELA_SAMPLERATE).get();
-		int reserved = getPropertyAsInt(properties, ACAPELA_THREADS).get();
 		int speed = getPropertyAsInt(properties, ACAPELA_SPEED).get();
-		int priority = getPropertyAsInt(properties, ACAPELA_PRIORITY).get();
 
 		AudioFormat format = new AudioFormat((float) sampleRate, 16, 1, true, false);
 
@@ -94,23 +83,11 @@ public class AcapelaService implements TTSService {
 		} catch (Exception e) {
 			throw new SynthesisException("invalid value for property " + ACAPELA_SERVERS.getName());
 		}
-		return new AcapelaEngine(this, format, balancer, speed, reserved, priority);
+		return new AcapelaEngine(this, properties, format, balancer, speed);
 	}
 
 	@Override
-	public String getName() {
-		return "acapela";
-	}
-
-	private static Optional<Integer> getPropertyAsInt(Map<String,String> properties, Property prop) throws SynthesisException {
-		String str = prop.getValue(properties);
-		if (str != null) {
-			try {
-				return Optional.of(Integer.valueOf(str));
-			} catch (NumberFormatException e) {
-				throw new SynthesisException(str + " is not a valid a value for property " + prop.getName());
-			}
-		}
-		return Optional.empty();
+	public String getDisplayName() {
+		return "Acapela";
 	}
 }
