@@ -118,7 +118,10 @@ public class VoicesWebServiceExtension implements WebServiceExtension {
 				rememberProperties = properties;
 		}
 		VoiceManager m = new VoiceManager(
-			ttsRegistry.getWorkingEngines(properties, new TTSLog(logger), logger),
+			ttsRegistry,
+			properties,
+			new TTSLog(logger),
+			logger,
 			voiceConfigExt.getVoiceDeclarations());
 		if (rememberProperties != null)
 			rememberVoiceManager = m;

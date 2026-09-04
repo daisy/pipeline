@@ -242,6 +242,17 @@
             </p:input>
           </p:insert>
           <p:string-replace match="tts:after/text()" replace="parent::*/parent::*/@tts:after"/>
+          <p:documentation>
+              Try to avoid that page break elements contain empty spans that the SMIL references
+              instead of the page break element itself. At least in Thorium Reader, this is required
+              for page break handling to be correct when skippability is enabled.
+          </p:documentation>
+          <p:viewport match="*[@tts:after|@tts:before]
+                              [@epub:type/tokenize(.,'\s+')='pagebreak']
+                              [not(text()[normalize-space(.)]|(* except (tts:before|tts:after)))]">
+              <p:unwrap match="/*/*"/>
+              <p:add-attribute match="/*" attribute-name="tts:speech-only" attribute-value=""/>
+          </p:viewport>
           <p:add-attribute match="tts:before|tts:after"
                            attribute-name="tts:speech-only" attribute-value=""/>
           <p:rename match="tts:before|tts:after"
@@ -289,7 +300,9 @@
               <p:pipe step="isolate-skippable" port="result"/>
             </p:input>
           </p:delete>
-          <p:unwrap match="*[@tts:speech-only][not(@id)]"/>
+          <p:unwrap match="*[@tts:speech-only]
+                            [not(@id)]
+                            [not(@epub:type/tokenize(.,'\s+')='pagebreak')]"/>
           <p:documentation>Remove @tts:* attributes and tts namespace nodes</p:documentation>
           <px:css-speech-clean/>
         </p:group>

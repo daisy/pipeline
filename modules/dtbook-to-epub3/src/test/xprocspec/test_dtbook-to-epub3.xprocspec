@@ -214,19 +214,27 @@
 				      xmlns:epub="http://www.idpf.org/2007/ops">
 					<body epub:textref="../minimal-2.xhtml#id_6" epub:type="bodymatter">
 						<seq epub:textref="../minimal-2.xhtml#id_2">
+							<par epub:type="pagebreak">
+								<text src="../minimal-2.xhtml#page_1"/>
+								<audio src="../audio/part0001_00_000.wav" clipBegin="0:00:00.000" clipEnd="0:00:00.578"/>
+							</par>
 							<seq epub:textref="../minimal-2.xhtml#id_7">
 								<par>
 									<text src="../minimal-2.xhtml#id_1"/>
-									<audio src="../audio/part0001_00_000.wav" clipBegin="0:00:00.000" clipEnd="0:00:00.565"/>
+									<audio src="../audio/part0001_00_000.wav" clipBegin="0:00:00.578" clipEnd="0:00:01.144"/>
 								</par>
 							</seq>
 							<par>
 								<text src="../minimal-2.xhtml#id_3"/>
-								<audio src="../audio/part0001_00_000.wav" clipBegin="0:00:00.565" clipEnd="0:00:01.144"/>
+								<audio src="../audio/part0001_00_000.wav" clipBegin="0:00:01.144" clipEnd="0:00:01.723"/>
+							</par>
+							<par epub:type="pagebreak">
+								<text src="../minimal-2.xhtml#page_2"/>
+								<audio src="../audio/part0001_00_000.wav" clipBegin="0:00:01.723" clipEnd="0:00:02.301"/>
 							</par>
 							<par>
 								<text src="../minimal-2.xhtml#id_4"/>
-								<audio src="../audio/part0001_00_000.wav" clipBegin="0:00:01.144" clipEnd="0:00:01.723"/>
+								<audio src="../audio/part0001_00_000.wav" clipBegin="0:00:02.301" clipEnd="0:00:02.880"/>
 							</par>
 						</seq>
 					</body>

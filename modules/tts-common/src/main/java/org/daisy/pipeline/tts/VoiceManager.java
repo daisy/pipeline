@@ -8,6 +8,7 @@ import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -21,8 +22,12 @@ import com.google.common.collect.Iterables;
 
 import cz.vutbr.web.css.Term;
 
+import org.daisy.common.properties.Properties;
+import org.daisy.common.properties.Properties.Property;
+import org.daisy.common.properties.Properties.Type;
 import org.daisy.pipeline.css.speech.VoiceFamilyList;
 import org.daisy.pipeline.css.speech.VoiceFamilyList.VoiceFamily;
+import static org.daisy.pipeline.tts.AbstractTTSService.getPropertyAsBoolean;
 import org.daisy.pipeline.tts.TTSService.SynthesisException;
 import org.daisy.pipeline.tts.VoiceInfo.Gender;
 import org.daisy.pipeline.tts.VoiceInfo.LanguageRange;
@@ -33,7 +38,16 @@ import org.slf4j.LoggerFactory;
 
 public class VoiceManager {
 
-	private Logger ServerLogger = LoggerFactory.getLogger(VoiceManager.class);
+	private final Logger ServerLogger = LoggerFactory.getLogger(VoiceManager.class);
+	private final static Property FUZZY_MODE = Properties.getProperty(
+		"org.daisy.pipeline.tts.fuzzy",
+		Type.CLIENT,
+		"Fuzzy voice matching: "
+		+ "allow using voices that do not exactly match the requested characteristics "
+		+ "and are not configured to do so, and allow falling back to different voices "
+		+ "in case of failures",
+		false,
+		"true");
 
 	private final Map<String,String> engineNames;
 	/**
@@ -61,7 +75,45 @@ public class VoiceManager {
 	 */
 	private final Map<String,Voice> voiceForID;
 
+	private final boolean fuzzyMatching;
+
+	/**
+	 * @param properties For allocating engines.
+	 * @param ttsLog For logging engine allocations errors. May be {@code null}.
+	 * @param log For logging the engine status summary when allocating the list of working
+	 *            engines. May be {@code null}.
+	 * @param voiceInfoFromConfig List of mappings from language/gender to voice, originating from
+	 *                            user preferences (as opposed to from the TTS engines themselves).
+	 */
+	public VoiceManager(TTSRegistry engines,
+	                    Map<String,String> properties,
+	                    TTSLog ttsLog, Logger log,
+	                    Collection<VoiceInfo> voiceInfoFromConfig) {
+		this(engines.getWorkingEngines(properties, ttsLog, log),
+		     voiceInfoFromConfig,
+		     getPropertyAsBoolean(properties, FUZZY_MODE).orElse(true));
+	}
+
+	public VoiceManager(Collection<TTSEngine> engines) {
+		this(engines, Collections.emptyList());
+	}
+
 	public VoiceManager(Collection<TTSEngine> engines, Collection<VoiceInfo> voiceInfoFromConfig) {
+		this(engines, voiceInfoFromConfig, true);
+	}
+
+	/**
+	 * @param fuzzyMatching <p>Whether to allow selecting voices that do not exactly match the
+	 *                      requested characteristics and are not configured by the user to do so,
+	 *                      and allow falling back to different voices in case of failures.</p>
+	 *
+	 *                      <p>Note that {@link #findAvailableVoices} is <em>not</em> guaranteed to
+	 *                      return only voices that are exact matches according to the {@link
+	 *                      #matches} method, even when not in "fuzzy" mode. This is because {@link
+	 *                      #matches} checks only the <em>actual</em> characteristics of the voice.</p>
+	 */
+	VoiceManager(Collection<TTSEngine> engines, Collection<VoiceInfo> voiceInfoFromConfig, boolean fuzzyMatching) {
+		this.fuzzyMatching = fuzzyMatching;
 		engineNames = new HashMap<>();
 		for (TTSEngine e : engines) {
 			String name = e.getProvider().getName().toLowerCase();
@@ -119,7 +171,7 @@ public class VoiceManager {
 			}
 		}
 
-		// voices also match less specific locales (without region tag)
+		// voices also match less specific locales (without region tag) and other regions
 		final float priorityVariantPenalty = 0.1f;
 		List<VoiceInfo> derivedVoiceInfo = new ArrayList<>(); {
 			for (VoiceInfo vi : voiceInfo) {
@@ -151,7 +203,8 @@ public class VoiceManager {
 
 		// create map of the best fallback for each voice
 		// engine is more important than gender and priority, gender is more important than priority
-		secondaryVoices = new HashMap<>(); {
+		secondaryVoices = new HashMap<>();
+		if (fuzzyMatching) {
 			for (boolean sameEngine : new boolean[]{true, false})
 				for (boolean sameGender : new boolean[]{true, false})
 					for (VoiceInfo best : voiceInfo) {
@@ -316,6 +369,14 @@ public class VoiceManager {
 	}
 
 	/**
+	 * Whether this voice manager may select voices that do not exactly match the requested
+	 * characteristics, and may fall back to different voices in case of failures.
+	 */
+	public boolean isFuzzy() {
+		return fuzzyMatching;
+	}
+
+	/**
 	 * @param voice is an available voice.
 	 * @return the best TTS Engine for @param voice. It can return an engine
 	 *         whose OSGi service is no longer enable.
@@ -386,69 +447,80 @@ public class VoiceManager {
 		if (fromCache != null)
 			return fromCache;
 		Collection<Voice> voices = new LinkedHashSet<>();
-		if (voiceEngine != null && !voiceEngine.isEmpty() && voiceName != null && !voiceName.isEmpty()) {
-			VoiceKey preferred = new VoiceKey(voiceEngine, voiceName); // not necessarily equal to cacheKey
-			                                                           // because of case normalization
-			Voice primary = primaryVoices.get(preferred);
-			if (primary != null)
-				voices.add(primary);
-			Collection<Voice> fallback = secondaryVoices.get(preferred);
-			if (fallback != null)
-				voices.addAll(fallback);
-		}
+		if (fuzzyMatching || (lang == null && gender == null))
+			if (voiceEngine != null && !voiceEngine.isEmpty() && voiceName != null && !voiceName.isEmpty()) {
+				VoiceKey preferred = new VoiceKey(voiceEngine, voiceName); // not necessarily equal to cacheKey
+				                                                           // because of case normalization
+				Voice primary = primaryVoices.get(preferred);
+				if (primary != null)
+					voices.add(primary);
+				if (fuzzyMatching) {
+					Collection<Voice> fallback = secondaryVoices.get(preferred);
+					if (fallback != null)
+						voices.addAll(fallback);
+				}
+			}
 		if (lang != null || gender != null || voiceName == null) {
 			Locale shortLang = lang != null ? new Locale(lang.getLanguage()) : lang;
 
 			// engine is more important than gender, region and priority, gender is more important than region
 			// and priority, region is more important than priority
 			addExactMatches(voices, lang, shortLang, gender, voiceEngine);
-			if (gender != null && gender != NO_DEFINITE_GENDER)
-				addExactMatches(voices, lang, shortLang, NO_DEFINITE_GENDER, voiceEngine);
-			if (lang != null) {
-				if (!lang.equals(shortLang)) {
-					addExactMatches(voices, shortLang, shortLang, gender, voiceEngine);
-					if (gender != null && gender != NO_DEFINITE_GENDER)
-						addExactMatches(voices, shortLang, shortLang, NO_DEFINITE_GENDER, voiceEngine);
-				}
-				if (!lang.equals(VoiceKey.MUL)) {
-					addExactMatches(voices, VoiceKey.MUL, VoiceKey.MUL, gender, voiceEngine);
-					if (gender != null && gender != NO_DEFINITE_GENDER)
-						addExactMatches(voices, VoiceKey.MUL, VoiceKey.MUL, NO_DEFINITE_GENDER, voiceEngine);
-				}
-			}
-			if (gender != null) {
-				addExactMatches(voices, lang, shortLang, null, voiceEngine);
-				if (lang != null) {
-					if (!lang.equals(shortLang))
-						addExactMatches(voices, shortLang, shortLang, null, voiceEngine);
-					if (!lang.equals(VoiceKey.MUL))
-						addExactMatches(voices, VoiceKey.MUL, VoiceKey.MUL, null, voiceEngine);
-				}
-			}
-			if (voiceEngine != null) {
-				addExactMatches(voices, lang, shortLang, gender, null);
+			if (!fuzzyMatching) {
+				if (voiceName != null)
+					// skip voices that are non-exact as far as voice name goes
+					for (Iterator<Voice> i = voices.iterator(); i.hasNext();)
+						if (!voiceName.equalsIgnoreCase(i.next().getName()))
+							i.remove();
+			} else {
 				if (gender != null && gender != NO_DEFINITE_GENDER)
-					addExactMatches(voices, lang, shortLang, NO_DEFINITE_GENDER, null);
+					addExactMatches(voices, lang, shortLang, NO_DEFINITE_GENDER, voiceEngine);
 				if (lang != null) {
 					if (!lang.equals(shortLang)) {
-						addExactMatches(voices, shortLang, shortLang, gender, null);
+						addExactMatches(voices, shortLang, shortLang, gender, voiceEngine);
 						if (gender != null && gender != NO_DEFINITE_GENDER)
-							addExactMatches(voices, shortLang, shortLang, NO_DEFINITE_GENDER, null);
+							addExactMatches(voices, shortLang, shortLang, NO_DEFINITE_GENDER, voiceEngine);
 					}
 					if (!lang.equals(VoiceKey.MUL)) {
-						addExactMatches(voices, VoiceKey.MUL, VoiceKey.MUL, gender, null);
+						addExactMatches(voices, VoiceKey.MUL, VoiceKey.MUL, gender, voiceEngine);
 						if (gender != null && gender != NO_DEFINITE_GENDER)
-							addExactMatches(voices, VoiceKey.MUL, VoiceKey.MUL, NO_DEFINITE_GENDER, null);
+							addExactMatches(voices, VoiceKey.MUL, VoiceKey.MUL, NO_DEFINITE_GENDER, voiceEngine);
 					}
 				}
-			}
-			if (gender != null && voiceEngine != null) {
-				addExactMatches(voices, lang, shortLang, null, null);
-				if (lang != null) {
-					if (!lang.equals(shortLang))
-						addExactMatches(voices, shortLang, shortLang, null, null);
-					if (!lang.equals(VoiceKey.MUL))
-						addExactMatches(voices, VoiceKey.MUL, VoiceKey.MUL, null, null);
+				if (gender != null) {
+					addExactMatches(voices, lang, shortLang, null, voiceEngine);
+					if (lang != null) {
+						if (!lang.equals(shortLang))
+							addExactMatches(voices, shortLang, shortLang, null, voiceEngine);
+						if (!lang.equals(VoiceKey.MUL))
+							addExactMatches(voices, VoiceKey.MUL, VoiceKey.MUL, null, voiceEngine);
+					}
+				}
+				if (voiceEngine != null) {
+					addExactMatches(voices, lang, shortLang, gender, null);
+					if (gender != null && gender != NO_DEFINITE_GENDER)
+						addExactMatches(voices, lang, shortLang, NO_DEFINITE_GENDER, null);
+					if (lang != null) {
+						if (!lang.equals(shortLang)) {
+							addExactMatches(voices, shortLang, shortLang, gender, null);
+							if (gender != null && gender != NO_DEFINITE_GENDER)
+								addExactMatches(voices, shortLang, shortLang, NO_DEFINITE_GENDER, null);
+						}
+						if (!lang.equals(VoiceKey.MUL)) {
+							addExactMatches(voices, VoiceKey.MUL, VoiceKey.MUL, gender, null);
+							if (gender != null && gender != NO_DEFINITE_GENDER)
+								addExactMatches(voices, VoiceKey.MUL, VoiceKey.MUL, NO_DEFINITE_GENDER, null);
+						}
+					}
+				}
+				if (gender != null && voiceEngine != null) {
+					addExactMatches(voices, lang, shortLang, null, null);
+					if (lang != null) {
+						if (!lang.equals(shortLang))
+							addExactMatches(voices, shortLang, shortLang, null, null);
+						if (!lang.equals(VoiceKey.MUL))
+							addExactMatches(voices, VoiceKey.MUL, VoiceKey.MUL, null, null);
+					}
 				}
 			}
 			if (voiceName != null) {

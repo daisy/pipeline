@@ -2,6 +2,7 @@ package org.daisy.pipeline.tts.cereproc.impl;
 
 import java.io.File;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
@@ -36,13 +37,14 @@ public class CereProcEngineTest {
 				return null;
 			}
 		};
+		service.getName(); // in order to initialize overallPriority and reservedThreadNum fields (hack)
 		File client = new File(CereProcEngineTest.class.getResource("/ClientMock").toURI());
 		CereProcEngine engine = new CereProcEngine(CereProcEngine.Variant.STANDARD,
-				service,
-				"Server",
-				9999,
-				client,
-				1
+		                                           service,
+		                                           Collections.emptyMap(),
+		                                           "Server",
+		                                           9999,
+		                                           client
 		);
 		Configuration conf = new Configuration();
 		List<XdmItem> ssmlProcessed = new ArrayList<>();

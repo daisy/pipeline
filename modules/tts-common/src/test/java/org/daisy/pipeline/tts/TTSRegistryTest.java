@@ -2,7 +2,7 @@ package org.daisy.pipeline.tts;
 
 import java.util.ArrayList;
 import java.util.Collection;
-import static java.util.Collections.EMPTY_LIST;
+import java.util.Collections;
 import static java.util.Collections.singletonList;
 import java.util.Iterator;
 import java.util.List;
@@ -42,7 +42,7 @@ public class TTSRegistryTest {
 		private Collection<Voice> mVoices;
 
 		SimplifiedProcessor(Collection<Voice> voices) {
-			super(new SimplifiedService());
+			super(new SimplifiedService(), Collections.emptyMap());
 			mVoices = voices;
 		}
 
@@ -73,10 +73,8 @@ public class TTSRegistryTest {
 		List<Voice> availableVoices = new ArrayList<>(); {
 			availableVoices.add(new Voice("acapela", "claire"));
 		}
-		List<VoiceInfo> voiceInfoFromConfig = EMPTY_LIST;
 		VoiceManager vm = new VoiceManager(
-			singletonList(new SimplifiedProcessor(availableVoices)),
-			voiceInfoFromConfig);
+			singletonList(new SimplifiedProcessor(availableVoices)));
 		Iterator<Voice> vv = vm.findAvailableVoices("acapela", "claire", null, null).iterator();
 		Assert.assertTrue(vv.hasNext());
 		Voice v = vv.next();
@@ -372,6 +370,32 @@ public class TTSRegistryTest {
 	}
 
 	@Test
+	public void strictMode() {
+		List<Voice> availableVoices = new ArrayList<>(); {
+			availableVoices.add(new Voice("vendor", "voice1"));
+			availableVoices.add(new Voice("vendor", "wrongvoice1"));
+			availableVoices.add(new Voice("another-vendor", "wrongvoice2"));
+		}
+		List<VoiceInfo> voiceInfoFromConfig = new ArrayList<VoiceInfo>(); {
+			voiceInfoFromConfig.add(new VoiceInfo("vendor", "voice1", EN, MALE, 10));
+			voiceInfoFromConfig.add(new VoiceInfo("vendor", "wrongvoice1", FR, MALE, 100));
+			voiceInfoFromConfig.add(new VoiceInfo("another-vendor", "wrongvoice2", EN, MALE, 200));
+		}
+		VoiceManager vm = new VoiceManager(
+			singletonList(new SimplifiedProcessor(availableVoices)),
+			voiceInfoFromConfig,
+			false);
+		Iterator<Voice> vv = vm.findAvailableVoices("vendor", null, EN, FEMALE).iterator();
+		Assert.assertFalse(vv.hasNext());
+		vv = vm.findAvailableVoices("vendor", null, EN, MALE).iterator();
+		Assert.assertTrue(vv.hasNext());
+		Voice v = vv.next();
+		Assert.assertTrue(vm.matches(v, "vendor", null, EN, MALE));
+		Assert.assertEquals("voice1", v.getName());
+		Assert.assertFalse(vv.hasNext());
+	}
+
+	@Test
 	public void langVariant() {
 		List<Voice> availableVoices = new ArrayList<>(); {
 			availableVoices.add(new Voice("vendor", "voice-a"));
@@ -438,6 +462,63 @@ public class TTSRegistryTest {
 		Assert.assertTrue(vv.hasNext());
 		v = vv.next();
 		Assert.assertTrue(vm.matches(v, null, null, EN_IN, MALE));
+		Assert.assertEquals("voice-c", v.getName());
+		Assert.assertFalse(vv.hasNext());
+
+		// en-US and en-IN are not matches for "en" when the region info comes from the config
+		vv = vm.findAvailableVoices(null, null, EN, MALE).iterator();
+		Assert.assertTrue(vv.hasNext());
+		v = vv.next();
+		Assert.assertEquals("voice-a", v.getName());
+		Assert.assertFalse(vv.hasNext());
+	}
+
+	@Test
+	public void langVariantPriority2() {
+		// when the locale info comes from the voice providers, the region of a voice does not need
+		// to match the region specified in the text
+		// (the rationale is that we have control over the config but not over the voice providers)
+		List<Voice> availableVoices = new ArrayList<>(); {
+			availableVoices.add(new Voice("vendor", "voice-a", EN, MALE));
+			availableVoices.add(new Voice("vendor", "voice-b", EN_US, MALE));
+			availableVoices.add(new Voice("vendor", "voice-c", EN_IN, MALE));
+		}
+		List<VoiceInfo> voiceInfoFromConfig = new ArrayList<VoiceInfo>(); {
+			voiceInfoFromConfig.add(new VoiceInfo("vendor", "voice-a", EN, MALE, 1));
+			voiceInfoFromConfig.add(new VoiceInfo("vendor", "voice-b", EN_US, MALE, 2));
+			voiceInfoFromConfig.add(new VoiceInfo("vendor", "voice-c", EN_IN, MALE, 0));
+		}
+		VoiceManager vm = new VoiceManager(
+			singletonList(new SimplifiedProcessor(availableVoices)),
+			voiceInfoFromConfig);
+
+		// en-US voice is a match for en-IN in this case, but comes last dispite the higher priority
+		Iterator<Voice> vv = vm.findAvailableVoices(null, null, EN_IN, MALE).iterator();
+		Assert.assertTrue(vv.hasNext());
+		Voice v = vv.next();
+		Assert.assertTrue(vm.matches(v, null, null, EN_IN, MALE));
+		Assert.assertEquals("voice-a", v.getName());
+		Assert.assertTrue(vv.hasNext());
+		v = vv.next();
+		Assert.assertTrue(vm.matches(v, null, null, EN_IN, MALE));
+		Assert.assertEquals("voice-c", v.getName());
+		Assert.assertTrue(vv.hasNext());
+		v = vv.next();
+		Assert.assertTrue(vm.matches(v, null, null, EN_IN, MALE));
+		Assert.assertEquals("voice-b", v.getName());
+		Assert.assertFalse(vv.hasNext());
+
+		// even though region mismatches are allowed, (absence of) region wins from priority when
+		// the text specifies no region
+		vv = vm.findAvailableVoices(null, null, EN, MALE).iterator();
+		Assert.assertTrue(vv.hasNext());
+		v = vv.next();
+		Assert.assertEquals("voice-a", v.getName());
+		Assert.assertTrue(vv.hasNext());
+		v = vv.next();
+		Assert.assertEquals("voice-b", v.getName());
+		Assert.assertTrue(vv.hasNext());
+		v = vv.next();
 		Assert.assertEquals("voice-c", v.getName());
 		Assert.assertFalse(vv.hasNext());
 	}
@@ -642,10 +723,8 @@ public class TTSRegistryTest {
 		List<Voice> availableVoices = new ArrayList<>(); {
 			availableVoices.add(new Voice("vendor", "voice1", EN, Gender.ANY));
 		}
-		List<VoiceInfo> voiceInfoFromConfig = EMPTY_LIST;
 		VoiceManager vm = new VoiceManager(
-			singletonList(new SimplifiedProcessor(availableVoices)),
-			voiceInfoFromConfig);
+			singletonList(new SimplifiedProcessor(availableVoices)));
 		Iterator<Voice> vv = vm.findAvailableVoices(null, null, EN, null).iterator();
 		Assert.assertTrue(vv.hasNext());
 		Voice v = vv.next();
@@ -667,10 +746,8 @@ public class TTSRegistryTest {
 			availableVoices.add(new Voice("vendor", "voice1", EN, MALE));
 			availableVoices.add(new Voice("vendor", "voice2", EN, MALE));
 		}
-		List<VoiceInfo> voiceInfoFromConfig = EMPTY_LIST;
 		VoiceManager vm = new VoiceManager(
-			singletonList(new SimplifiedProcessor(availableVoices)),
-			voiceInfoFromConfig);
+			singletonList(new SimplifiedProcessor(availableVoices)));
 		Iterator<Voice> vv = vm.findAvailableVoices(null, null, EN, null).iterator();
 		Assert.assertTrue(vv.hasNext());
 		Voice v = vv.next();

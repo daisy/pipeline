@@ -6,12 +6,12 @@
   <parent>
     <groupId>org.daisy.pipeline.modules</groupId>
     <artifactId>modules-parent</artifactId>
-    <version>1.15.6-SNAPSHOT</version>
+    <version>1.15.6</version>
     <relativePath>../parent/</relativePath>
   </parent>
 
   <artifactId>daisy202-utils</artifactId>
-  <version>1.7.1-SNAPSHOT</version>
+  <version>1.8.0</version>
   <packaging>bundle</packaging>
 
   <name>DAISY Pipeline 2 module :: DAISY 2.02 Utils</name>
@@ -59,7 +59,9 @@
     <expose-services>
       org.daisy.pipeline.modules.impl.Module_daisy202_utils,
       org.daisy.pipeline.script.impl.XProcScript_daisy202_validator,
-      org.daisy.pipeline.script.impl.XProcScript_daisy202_unscrambler
+      org.daisy.pipeline.script.impl.XProcScript_daisy202_unscrambler,
+      org.daisy.pipeline.script.impl.XProcScript_daisy202_transcoder,
+      org.daisy.pipeline.datatypes.impl.Datatype_px_daisy202_audio_transcode_script_audio_format
     </expose-services>
   </properties>
   

@@ -26,7 +26,6 @@ import org.daisy.pipeline.tts.TTSEngine;
 import org.daisy.pipeline.tts.TTSRegistry.TTSResource;
 import org.daisy.pipeline.tts.TTSService.SynthesisException;
 import org.daisy.pipeline.tts.Voice;
-import org.daisy.pipeline.tts.VoiceInfo;
 import org.daisy.pipeline.tts.VoiceInfo.Gender;
 import org.daisy.pipeline.tts.acapela.impl.NscubeLibrary.PNSC_FNSPEECH_DATA;
 import org.daisy.pipeline.tts.acapela.impl.NscubeLibrary.PNSC_FNSPEECH_EVENT;
@@ -46,24 +45,17 @@ import com.sun.jna.ptr.PointerByReference;
  */
 public class AcapelaEngine extends TTSEngine {
 
-	//private Logger mLogger = LoggerFactory.getLogger(AcapelaEngine.class);
-
 	private static final URL ssmlTransformer = URLs.getResourceFromJAR("/transform-ssml.xsl", AcapelaEngine.class);
 
 	private final AudioFormat mAudioFormat;
 	private final LoadBalancer mLoadBalancer;
 	private final int mMsPerWord;
-	private final int mReserved;
-	private final int mPriority;
 
-	public AcapelaEngine(AcapelaService provider, AudioFormat format,
-	        LoadBalancer loadBalancer, int speed, int reserved, int priority)
+	public AcapelaEngine(AcapelaService provider, Map<String,String> params, AudioFormat format, LoadBalancer loadBalancer, int speed)
 	        throws SynthesisException {
-		super(provider);
-		mPriority = priority;
+		super(provider, params);
 		mAudioFormat = format;
 		mMsPerWord = speed;
-		mReserved = reserved;
 		mLoadBalancer = loadBalancer;
 	}
 
@@ -128,13 +120,11 @@ public class AcapelaEngine extends TTSEngine {
 	}
 
 	@Override
-	public TTSResource allocateThreadResources() throws SynthesisException,
-	        InterruptedException {
+	public TTSResource allocateThreadResources() throws SynthesisException, InterruptedException {
 		return allocateThreadResources(mLoadBalancer.selectHost());
 	}
 
-	ThreadResources allocateThreadResources(Host h) throws SynthesisException,
-	        InterruptedException {
+	ThreadResources allocateThreadResources(Host h) throws SynthesisException, InterruptedException {
 
 		NscubeLibrary lib = NscubeLibrary.INSTANCE;
 		ThreadResources th = new ThreadResources();
@@ -359,18 +349,6 @@ public class AcapelaEngine extends TTSEngine {
 		int end = 0;
 		for (; end < str.length && str[end] != 0; ++end);
 		return new String(str, 0, end);
-	}
-
-	@Override
-	public int getOverallPriority() {
-		return mPriority;
-	}
-
-	@Override
-	public int reservedThreadNum() {
-		//there is no point to use a lot of threads since the server's total output rate
-		//is constant: it will be divided by the number of channels (one thread per channel).
-		return mReserved;
 	}
 
 	@Override

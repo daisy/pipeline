@@ -190,9 +190,11 @@ public class OBFLWsNormalizer {
 				                                 ObflQName.STYLE,
 				                                 ObflQName.TOC_ENTRY,
 				                                 ObflQName.MARKER,
-				                                 ObflQName.ANCHOR)
+				                                 ObflQName.ANCHOR,
+				                                 ObflQName.EXTERNAL_REFERENCE)
 				           || isEndElement(event, ObflQName.MARKER,
-				                                  ObflQName.ANCHOR))
+				                                  ObflQName.ANCHOR,
+				                                  ObflQName.EXTERNAL_REFERENCE))
 					pendingTags.add(event);
 				else {
 					if (event.getEventType() == XMLStreamConstants.START_ELEMENT) {
@@ -330,6 +332,7 @@ public class OBFLWsNormalizer {
 		static final QName ANCHOR = new QName(OBFL_NS, "anchor");
 		static final QName BEFORE = new QName(OBFL_NS, "before");
 		static final QName BLOCK = new QName(OBFL_NS, "block");
+		static final QName EXTERNAL_REFERENCE = new QName(OBFL_NS, "external-reference");
 		static final QName ITEM = new QName(OBFL_NS, "item");
 		static final QName MARKER = new QName(OBFL_NS, "marker");
 		static final QName SPAN = new QName(OBFL_NS, "span");

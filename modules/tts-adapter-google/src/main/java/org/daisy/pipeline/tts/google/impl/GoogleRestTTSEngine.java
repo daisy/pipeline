@@ -55,17 +55,15 @@ public class GoogleRestTTSEngine extends TTSEngine {
 
 	private final AudioFormat mAudioFormat;
 	private final Scheduler<Schedulable> mRequestScheduler;
-	private final int mPriority;
 	private final GoogleRequestBuilder mRequestBuilder;
 	private final float speechRate;
 
 	private static final URL ssmlTransformer = URLs.getResourceFromJAR("/transform-ssml.xsl", GoogleRestTTSEngine.class);
 	private static final Logger logger = LoggerFactory.getLogger(GoogleRestTTSEngine.class);
 
-	public GoogleRestTTSEngine(GoogleTTSService googleService, String serverAddress, String apiKey, AudioFormat audioFormat, int priority,
-	                           float speechRate) {
-		super(googleService);
-		mPriority = priority;
+	public GoogleRestTTSEngine(GoogleTTSService googleService, Map<String,String> params, String serverAddress, String apiKey,
+	                           AudioFormat audioFormat, float speechRate) {
+		super(googleService, params);
 		mAudioFormat = audioFormat;
 		this.speechRate = speechRate;
 		mRequestScheduler = new ExponentialBackoffScheduler<Schedulable>();
@@ -243,11 +241,6 @@ public class GoogleRestTTSEngine extends TTSEngine {
 
 	private static boolean isChirpVoice(String name) {
 		return name.contains("-Chirp-") || name.contains("-Chirp3-");
-	}
-
-	@Override
-	public int getOverallPriority() {
-		return mPriority;
 	}
 
 	@Override

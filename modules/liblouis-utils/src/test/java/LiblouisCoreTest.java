@@ -1,6 +1,8 @@
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
+import java.util.Locale;
 import java.util.NoSuchElementException;
 
 import javax.inject.Inject;
@@ -130,6 +132,22 @@ public class LiblouisCoreTest extends AbstractTest {
 		                     .fromStyledTextToBraille().transform(
 		                         styledText("foo", "",
 		                                    "⠃⠁⠗", "text-transform: none")));
+		// really check that content is not tranlated twice
+		BrailleTranslator translator = provider.withContext(messageBus)
+		                                       .get(query("(locale:foo)(contraction:full)(charset:'foobar.dis')"))
+		                                       .iterator().next();
+		assertEquals(styledText("fu", "text-transform: none; braille-charset: custom",
+		                        "foo", "text-transform: none; braille-charset: custom"),
+		             translator.fromStyledTextToBraille().transform(
+		                 styledText("foo", "",
+		                            "foo", "text-transform: none; braille-charset: custom")));
+		// also without `text-transform: none' when content is braille
+		assertEquals(styledText("foo", "text-transform: none; braille-charset: custom"),
+		             translator.fromStyledTextToBraille().transform(
+		                 Collections.singleton(
+		                     new CSSStyledText("foo",
+		                                       cssParser.parse("braille-charset: custom"),
+		                                       Locale.forLanguageTag("und-Brai")))));
 	}
 	
 	@Test

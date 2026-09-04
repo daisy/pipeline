@@ -1,11 +1,11 @@
 package org.daisy.pipeline.braille.common;
 
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.net.URI;
 import java.net.URL;
-
-import static com.google.common.collect.Iterables.filter;
 
 import cz.vutbr.web.css.Declaration;
 import cz.vutbr.web.css.TermIdent;
@@ -13,11 +13,11 @@ import cz.vutbr.web.css.TermInteger;
 import cz.vutbr.web.css.TermURI;
 
 import org.daisy.braille.css.InlineStyle;
+import org.daisy.braille.css.BrailleCSSParserFactory.Context;
 import org.daisy.braille.css.LanguageRange;
 import org.daisy.braille.css.RuleHyphenationResource;
 import org.daisy.common.file.URLs;
 
-import org.daisy.pipeline.braille.common.Query;
 import org.daisy.pipeline.braille.common.Query.MutableQuery;
 import static org.daisy.pipeline.braille.common.Query.util.mutableQuery;
 
@@ -29,8 +29,20 @@ public class HyphenationResourceParser {
 	 */
 	public static Map<LanguageRange,Query> getHyphenatorQueries(String style, URI baseURI, Query baseQuery) {
 		if (style != null && !"".equals(style)) {
+			List<RuleHyphenationResource> hyphenationResourceRules = new ArrayList<>(); {
+				InlineStyle s = InlineStyle.factory().create(Context.ELEMENT, style).getNestedStyle("@hyphenation-resource");
+				if (s != null)
+					for (String sel : s.getSelectors()) {
+						if (!sel.startsWith("&:lang("))
+							throw new IllegalStateException("coding error");
+						InlineStyle ss = s.getNestedStyle(sel);
+						if (!(ss.underlyingObject instanceof RuleHyphenationResource))
+							throw new IllegalStateException("coding error");
+						hyphenationResourceRules.add((RuleHyphenationResource)ss.underlyingObject);
+					}
+			}
 			Map<LanguageRange,Query> queries = null;
-		  rules: for (RuleHyphenationResource rule : filter(new InlineStyle(style), RuleHyphenationResource.class)) {
+		  rules: for (RuleHyphenationResource rule : hyphenationResourceRules) {
 				String system = null; {
 					for (Declaration d : rule)
 						if (d.getProperty().equals("system")) {

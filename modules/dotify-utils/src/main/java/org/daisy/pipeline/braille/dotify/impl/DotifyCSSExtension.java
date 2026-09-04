@@ -20,7 +20,7 @@ import cz.vutbr.web.css.TermFactory;
 
 import org.daisy.braille.css.BrailleCSSExtension;
 import org.daisy.braille.css.BrailleCSSProperty.ListStyleType;
-import org.daisy.pipeline.css.CounterStyle;
+import org.daisy.braille.css.CounterStyle;
 
 import org.osgi.service.component.annotations.Component;
 

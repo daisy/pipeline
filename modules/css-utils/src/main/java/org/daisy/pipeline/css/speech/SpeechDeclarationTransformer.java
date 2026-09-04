@@ -15,10 +15,15 @@ import cz.vutbr.web.css.TermTime;
 import cz.vutbr.web.css.TermURI;
 import cz.vutbr.web.domassign.DeclarationTransformer;
 
+import org.daisy.braille.css.SupportedBrailleCSS;
+
 public class SpeechDeclarationTransformer extends DeclarationTransformer {
 
+	// we borrow -daisy-text-transform property from braille CSS
+	private final static DeclarationTransformer brailleCSS = new SupportedBrailleCSS();
+
 	@Override
-	public boolean parseDeclaration(Declaration d, Map<String, CSSProperty> properties, Map<String, Term<?>> values, MediaSpec medium) {
+	public boolean parseDeclaration(Declaration d, Map<String,CSSProperty> properties, Map<String,Term<?>> values, MediaSpec medium) {
 		String propertyName = d.getProperty().toLowerCase();
 		if ("cue-before".equals(propertyName) || "cue-after".equals(propertyName)) {
 			return genericTerm(TermURI.class, d.get(0), d.getProperty(), Cue.uri, false,
@@ -58,7 +63,9 @@ public class SpeechDeclarationTransformer extends DeclarationTransformer {
 				}
 			}
 			return super.parseDeclaration(d, properties, values, medium);
-		} else {
+		} else if ("-daisy-text-transform".equals(propertyName) || "text-transform".equals(propertyName))
+			return brailleCSS.parseDeclaration(d, properties, values, medium);
+		else {
 			return super.parseDeclaration(d, properties, values, medium);
 		}
 	}

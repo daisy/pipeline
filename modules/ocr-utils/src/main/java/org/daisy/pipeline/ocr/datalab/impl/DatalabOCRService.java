@@ -21,6 +21,7 @@ import org.daisy.common.messaging.MessageAppender;
 import org.daisy.common.messaging.MessageBuilder;
 import org.daisy.common.properties.Properties;
 import org.daisy.common.properties.Properties.Property;
+import org.daisy.common.properties.Properties.Type;
 import org.daisy.common.xproc.XProcEngine;
 import org.daisy.pipeline.common.rest.Request;
 import org.daisy.pipeline.common.rest.Response;
@@ -56,7 +57,7 @@ public class DatalabOCRService implements OCRService {
 	static {
 		// this is a hidden parameter, it is meant to be used in tests only
 		String BASE_URL = Properties.getProperty("org.daisy.pipeline.ocr.datalab.address",
-		                                         false,
+		                                         Type.STATIC,
 		                                         "Base URL of Datalab API",
 		                                         false,
 		                                         "https://www.datalab.to/api/v1")
@@ -71,7 +72,7 @@ public class DatalabOCRService implements OCRService {
 
 	/* package private for tests */
 	static final Property DATALAB_APIKEY = Properties.getProperty("org.daisy.pipeline.ocr.datalab.apikey",
-	                                                              true,
+	                                                              Type.CLIENT,
 	                                                              "API key for Datalab",
 	                                                              true,
 	                                                              null);
@@ -99,8 +100,7 @@ public class DatalabOCRService implements OCRService {
 		return options;
 	}
 
-	private String cacheKey = null;
-	private List<OCRProcessor> modelsCache = null;
+	private Map<String,List<OCRProcessor>> modelsCache = new HashMap<>();
 
 	@Override
 	public Collection<OCRProcessor> getAvailableProcessors(Map<String,String> properties)
@@ -108,9 +108,9 @@ public class DatalabOCRService implements OCRService {
 		String apiKey = DATALAB_APIKEY.getValue(properties);
 		if (apiKey == null || "".equals(apiKey))
 			throw new ServiceDisabledException("Property not set: " + DATALAB_APIKEY.getName());
-		synchronized (this) {
-			if (apiKey.equals(cacheKey))
-				return modelsCache;
+		synchronized (modelsCache) {
+			if (modelsCache.containsKey(apiKey))
+				return modelsCache.get(apiKey);
 		}
 		try {
 			Request request = new Request(USER_HEALTH_ENDPOINT)
@@ -126,9 +126,8 @@ public class DatalabOCRService implements OCRService {
 				models.add(new DatalabOCRModel(apiKey, ProcessingMode.BALANCED, properties));
 				models.add(new DatalabOCRModel(apiKey, ProcessingMode.FAST, properties));
 				models.add(new DatalabOCRModel(apiKey, ProcessingMode.ACCURATE, properties));
-				synchronized (this) {
-					modelsCache = Collections.unmodifiableList(models);
-					cacheKey = apiKey;
+				synchronized (modelsCache) {
+					modelsCache.put(apiKey, Collections.unmodifiableList(models));
 				}
 				return models;
 			case 401: // Unauthorized (invalid API key)

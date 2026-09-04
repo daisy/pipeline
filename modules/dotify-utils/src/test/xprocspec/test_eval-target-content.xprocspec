@@ -12,7 +12,7 @@
             <div style="text-transform: none">
               <css:content target="x"/>
             </div>
-            <div css:id="x">
+            <div css:id="x" style="white-space: pre-wrap">
               content
             </div>
           </body>
@@ -26,11 +26,11 @@
       <x:document type="inline">
         <body>
           <div style="text-transform: none">
-            <css:box type="inline" style="text-transform: auto">
+            <css:box type="inline" style="text-transform: auto; white-space: pre-wrap">
               content
             </css:box>
           </div>
-          <div css:id="x">
+          <div css:id="x" style="white-space: pre-wrap">
             content
           </div>
         </body>

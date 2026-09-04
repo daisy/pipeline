@@ -3,7 +3,8 @@
            xmlns:px="http://www.daisy.org/ns/pipeline/xproc"
            xmlns:html="http://www.w3.org/1999/xhtml"
            xmlns:ssml="http://www.w3.org/2001/10/synthesis"
-           xmlns:math="http://www.w3.org/1998/Math/MathML">
+           xmlns:math="http://www.w3.org/1998/Math/MathML"
+           xmlns:epub="http://www.idpf.org/2007/ops">
 
   <p:declare-step type="px:html-break-detect">
 
@@ -71,7 +72,12 @@
         exclusive-word-tag="false">
       <p:with-option name="sentence-attr" select="$sentence-attr"/>
       <p:with-option name="sentence-attr-val" select="$sentence-attr-val"/>
-      <p:with-option name="special-sentences" select="string-join(($existing-sentence-match-pattern,'math:math')[not(.='')],'|')"/>
+      <p:with-option name="special-sentences"
+                     select="string-join((
+                               $existing-sentence-match-pattern,
+                               'math:math',
+                               '*[@epub:type/tokenize(.,&quot;\s+&quot;)=&quot;pagebreak&quot;]'
+                             )[not(.='')],'|')"/>
       <p:with-option name="cannot-be-sentence-child"
                      select="if ($existing-sentence-match-pattern!='')
                              then concat('*[descendant-or-self::',$existing-sentence-match-pattern,']')

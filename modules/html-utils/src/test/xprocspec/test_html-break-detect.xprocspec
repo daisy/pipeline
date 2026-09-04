@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <x:description xmlns:x="http://www.daisy.org/ns/xprocspec"
                xmlns:px="http://www.daisy.org/ns/pipeline/xproc"
-               xmlns:d="http://www.daisy.org/ns/pipeline/data">
+               xmlns:d="http://www.daisy.org/ns/pipeline/data"
+               xmlns:epub="http://www.idpf.org/2007/ops">
 
 	<x:script>
 		<p:declare-step xmlns:p="http://www.w3.org/ns/xproc" version="1.0" type="px:sentence-detect">
@@ -100,6 +101,63 @@
 						</p>
 					</body>
 				</html>
+			</x:document>
+		</x:expect>
+	</x:scenario>
+
+	<x:scenario label="sentence detection with special sentence element in input">
+		<x:call step="px:sentence-detect">
+			<x:input port="source">
+				<x:document type="inline" xmlns:math="http://www.w3.org/1998/Math/MathML">
+					<html xmlns="http://www.w3.org/1999/xhtml">
+						<body>
+							<p>
+								<math:math>
+									<math:mrow>
+										<math:mn>2</math:mn>
+										<math:mi mathvariant="italic">ax</math:mi>
+									</math:mrow>
+								</math:math>
+							</p>
+							<p>
+								<div epub:type="pagebreak" title="iv" id="page_iv">page iv</div>
+							</p>
+						</body>
+					</html>
+				</x:document>
+			</x:input>
+		</x:call>
+		<x:context label="the result port">
+			<x:document type="port" port="result"/>
+		</x:context>
+		<x:expect label="the result" type="compare">
+			<x:document type="inline">
+				<html xmlns="http://www.w3.org/1999/xhtml">
+					<body>
+						<p>
+							<math:math xmlns:math="http://www.w3.org/1998/Math/MathML" id="id_1">
+								<math:mrow>
+									<math:mn>2</math:mn>
+									<math:mi mathvariant="italic">ax</math:mi>
+								</math:mrow>
+							</math:math>
+						</p>
+						<p>
+							<div epub:type="pagebreak" title="iv" id="page_iv">page iv</div>
+						</p>
+					</body>
+				</html>
+			</x:document>
+		</x:expect>
+		<x:context label="the sentence-ids port">
+			<x:document type="port" port="sentence-ids"/>
+		</x:context>
+		<x:expect label="the sentence-ids" type="compare">
+			<x:document type="inline">
+				<d:sentences>
+					<d:sentence id="id_1" recycled="1"/>
+					<d:sentence id="page_iv" recycled="1"/>
+				</d:sentences>
 			</x:document>
 		</x:expect>
 	</x:scenario>

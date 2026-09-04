@@ -9,7 +9,6 @@
                 xmlns:cx="http://xmlcalabash.com/ns/extensions"
                 xmlns:xs="http://www.w3.org/2001/XMLSchema"
                 xmlns:pef="http://www.daisy.org/ns/2008/pef"
-                xmlns:math="http://www.w3.org/1998/Math/MathML"
                 exclude-inline-prefixes="#all"
                 name="main">
     
@@ -52,7 +51,7 @@
     <p:option name="stylesheet" select="''"/>
     <p:option name="parameters" select="map{}"/> <!-- (map(xs:string,item()) | xs:string | document-node() | element())* -->
     <p:option name="transform" select="'(translator:liblouis)(formatter:dotify)'"/>
-    <p:option name="medium" select="'embossed'"> <!-- (xs:string | map(xs:string,item()) | item())* -->
+    <p:option name="medium" select="'embossed'"> <!-- xs:string | item() -->
         <p:documentation xmlns="http://www.w3.org/1999/xhtml">
             <p>The target medium</p>
         </p:documentation>
@@ -76,7 +75,6 @@
     <p:import href="http://www.daisy.org/pipeline/modules/braille/common-utils/library.xpl">
         <p:documentation>
             px:transform
-            px:parse-query
         </p:documentation>
     </p:import>
     <p:import href="http://www.daisy.org/pipeline/modules/braille/pef-utils/library.xpl">
@@ -104,19 +102,10 @@
         <!-- pf:css-parse-param-set takes first in case of duplicates -->
     </p:variable>
     
-    <!-- Parse transform query to a c:param-set -->
-    <px:parse-query name="transform-query">
-        <p:with-option name="query" select="$transform"/>
-    </px:parse-query>
-    <p:sink/>
-    
     <!-- Find the first and only DTBook file -->
     <p:group name="dtbook" px:message="Loading DTBook" px:progress=".04">
         <p:output port="result"/>
         <px:fileset-load media-types="application/x-dtbook+xml">
-            <p:input port="fileset">
-                <p:pipe step="main" port="source.fileset"/>
-            </p:input>
             <p:input port="in-memory">
                 <p:pipe step="main" port="source.in-memory"/>
             </p:input>
@@ -135,32 +124,7 @@
         </p:input>
     </px:css-cascade>
     
-    <p:choose px:progress=".04">
-        <p:when test="//math:math" px:message="Transforming MathML">
-            <p:variable name="document-locale" select="concat('(document-locale:',(/*/@xml:lang,'und')[1],')')">
-                <p:pipe step="dtbook" port="result"/>
-            </p:variable>
-            <p:viewport px:progress="1" match="math:math">
-                <px:transform px:progress="1">
-                    <p:with-option name="query" select="('(input:mathml)',
-                                                         //c:param[@name=('locale','math-code','math-translator')],
-                                                         $document-locale)">
-                        <p:pipe step="transform-query" port="result"/>
-                    </p:with-option>
-                    <p:input port="parameters">
-                        <p:pipe step="dtbook-with-css" port="result.parameters"/>
-                    </p:input>
-                    <p:with-param port="parameters" name="medium" select="$medium"/>
-                    <p:with-param port="parameters" name="temp-dir" select="$temp-dir"/>
-                </px:transform>
-            </p:viewport>
-        </p:when>
-        <p:otherwise>
-            <p:identity/>
-        </p:otherwise>
-    </p:choose>
-    
-    <p:choose name="transform" px:progress=".83">
+    <p:choose name="transform" px:progress=".87">
         <p:variable name="document-locale" select="concat('(document-locale:',(/*/@xml:lang,'und')[1],')')"/>
         <p:when test="$include-obfl='true'">
             <p:output port="result" primary="true" sequence="true"/>
@@ -179,11 +143,7 @@
                         </p:inline>
                     </p:output>
                     <px:transform px:progress="1">
-                        <p:with-option name="query" select="('(input:css)(output:obfl)',
-                                                             //c:param[not(@name=('math-code','math-translator'))],
-                                                             $document-locale)">
-                            <p:pipe step="transform-query" port="result"/>
-                        </p:with-option>
+                        <p:with-option name="query" select="('(input:css)(output:obfl)',$transform,$document-locale)"/>
                         <p:with-param port="parameters" name="medium" select="$medium"/>
                         <p:with-param port="parameters" name="temp-dir" select="$temp-dir"/>
                         <p:input port="parameters">
@@ -255,11 +215,7 @@
                 </p:inline>
             </p:output>
             <px:transform px:progress="1">
-                <p:with-option name="query" select="('(input:css)(output:pef)',
-                                                     //c:param[not(@name=('math-code','math-translator'))],
-                                                     $document-locale)">
-                    <p:pipe step="transform-query" port="result"/>
-                </p:with-option>
+                <p:with-option name="query" select="('(input:css)(output:pef)',$transform,$document-locale)"/>
                 <p:with-param port="parameters" name="medium" select="$medium"/>
                 <p:with-param port="parameters" name="temp-dir" select="$temp-dir"/>
                 <p:input port="parameters">

@@ -11,14 +11,12 @@
 		<xsl:variable name="lang" as="xs:string?" select="(@xml:lang,$lang)[1]"/>
 		<xsl:variable name="source-translate" as="xs:string?" select="(@translate,$source-translate)[1]"/>
 		<xsl:variable name="mode" as="xs:string" select="($source-translate,'')[1]"/>
-		<xsl:variable name="implied-mode-without-translate" as="xs:string"
-		              select="if ($lang[tokenize(.,'-')='Brai'])
-		                      then 'pre-translated-text-css'
-		                      else ($result-translate,'')[1]"/>
 		<xsl:copy>
 			<xsl:apply-templates select="@* except @translate"/>
 			<xsl:choose>
-				<xsl:when test="$mode=$implied-mode-without-translate">
+				<xsl:when test="$mode=(if ($lang[tokenize(.,'-')='Brai'])
+				                       then 'pre-translated-text-css'
+				                       else ($result-translate,'')[1])">
 					<xsl:apply-templates>
 						<xsl:with-param name="lang" tunnel="yes" select="$lang"/>
 						<xsl:with-param name="source-translate" tunnel="yes" select="$source-translate"/>
@@ -27,7 +25,7 @@
 				<xsl:otherwise>
 					<xsl:attribute name="translate" select="$mode"/>
 					<xsl:apply-templates>
-						<xsl:with-param name="lang" tunnel="yes" select="$lang"/>
+						<xsl:with-param name="lang" tunnel="yes" select="()"/>
 						<xsl:with-param name="source-translate" tunnel="yes" select="$source-translate"/>
 						<xsl:with-param name="result-translate" tunnel="yes" select="$mode"/>
 					</xsl:apply-templates>

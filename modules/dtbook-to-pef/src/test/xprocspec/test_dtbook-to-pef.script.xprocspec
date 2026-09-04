@@ -39,7 +39,7 @@
           </dtbook>
         </x:document>
       </x:input>
-      <x:option name="transform" select="'(translator:liblouis)(formatter:dotify)(grade:2)'"/>
+      <x:option name="transform" select="'(grade:2)'"/>
       <x:option name="result" select="''"/>
       <x:option name="include-pef" select="'true'"/>
       <x:option name="pef" select="resolve-uri('hauy_reset/output-dir',$temp-dir)"/>
@@ -75,7 +75,7 @@
   
   <x:scenario label="various options">
   <x:call step="px:dtbook-to-pef.script">
-    <x:option name="transform" select="'(translator:liblouis)(formatter:dotify)(grade:2)'"/>
+    <x:option name="transform" select="'(grade:2)'"/>
     <x:option name="include-pef" select="'true'"/>
     <x:option name="result" select="''"/>
   </x:call>
@@ -974,7 +974,7 @@
             </dtbook>
           </x:document>
         </x:input>
-        <x:option name="transform" select="'(translator:liblouis)(formatter:dotify)(type:literary)'"/>
+        <x:option name="transform" select="'(type:literary)'"/>
         <x:option name="result" select="resolve-uri('default-ascii-table/output-dir',$temp-dir)"/>
         <x:option name="preview" select="resolve-uri('default-ascii-table/output-dir',$temp-dir)"/>
         <x:option name="temp-dir" select="resolve-uri('default-ascii-table/temp-dir',$temp-dir)"/>
@@ -1021,7 +1021,7 @@
         </x:document>
       </x:input>
       <x:option name="stylesheet-parameters" select="'(my-string:&quot;simple\Atest&quot;)'"/>
-      <x:option name="transform" select="'(translator:liblouis)(formatter:dotify)(grade:2)'"/>
+      <x:option name="transform" select="'(grade:2)'"/>
       <x:option name="result" select="''"/>
       <x:option name="include-pef" select="'true'"/>
       <x:option name="pef" select="concat($temp-dir,'parameter/output-dir/')"/>
@@ -1075,14 +1075,65 @@
           </dtbook>
         </x:document>
       </x:input>
-      <x:option name="transform" select="'(translator:liblouis)(formatter:dotify)(grade:2)'"/>
+      <x:option name="transform" select="'(grade:2)'"/>
       <x:option name="include-pef" select="'true'"/>
       <x:option name="result" select="''"/>
-      <x:option name="pef" select="concat($temp-dir,'duplex2/output-dir/')"/>
-      <x:option name="temp-dir" select="concat($temp-dir,'duplex2/temp-dir/')"/>
+      <x:option name="pef" select="concat($temp-dir,'set-parameter/output-dir/')"/>
+      <x:option name="temp-dir" select="concat($temp-dir,'set-parameter/temp-dir/')"/>
     </x:call>
     <x:context label="result">
-      <x:document type="file" base-uri="temp-dir" href="duplex2/output-dir/test_dtbook-to-pef.script.pef"/>
+      <x:document type="file" base-uri="temp-dir" href="set-parameter/output-dir/test_dtbook-to-pef.script.pef"/>
+    </x:context>
+    <x:expect label="result" type="custom" href="http://www.daisy.org/pipeline/modules/braille/pef-utils/library.xpl" step="x:pef-compare">
+      <x:document type="inline">
+        <pef xmlns="http://www.daisy.org/ns/2008/pef" version="2008-1">
+          <head>
+            <meta xmlns:dc="http://purl.org/dc/elements/1.1/">
+              <dc:format>application/x-pef+xml</dc:format>
+              <dc:language>en-US</dc:language>
+            </meta>
+          </head>
+          <body>
+            <volume cols="40" rows="25" rowgap="0" duplex="true">
+              <section>
+                <page>
+                  <row>⠎⠊⠍⠏⠇⠑⠀⠞⠑⠌</row>
+                </page>
+              </section>
+            </volume>
+          </body>
+        </pef>
+      </x:document>
+    </x:expect>
+  </x:scenario>
+  
+  <x:scenario label="set translator query from CSS">
+    <x:call step="px:dtbook-to-pef.script">
+      <x:input port="source">
+        <x:document type="inline">
+          <dtbook xmlns="http://www.daisy.org/z3986/2005/dtbook/" xml:lang="en-US" version="2005-3">
+            <head>
+              <style type="text/css">
+                @-daisy-text-transform {
+                  grade: 2
+                }
+              </style>
+            </head>
+            <book>
+              <level1>
+                <h1>simple test</h1>
+              </level1>
+            </book>
+          </dtbook>
+        </x:document>
+      </x:input>
+      <x:option name="include-pef" select="'true'"/>
+      <x:option name="result" select="''"/>
+      <x:option name="pef" select="concat($temp-dir,'text-transform/output-dir/')"/>
+      <x:option name="temp-dir" select="concat($temp-dir,'text-transform/temp-dir/')"/>
+    </x:call>
+    <x:context label="result">
+      <x:document type="file" base-uri="temp-dir" href="text-transform/output-dir/test_dtbook-to-pef.script.pef"/>
     </x:context>
     <x:expect label="result" type="custom" href="http://www.daisy.org/pipeline/modules/braille/pef-utils/library.xpl" step="x:pef-compare">
       <x:document type="inline">

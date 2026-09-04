@@ -49,7 +49,7 @@
     <p:option name="parameters" select="map{}"/> <!-- (map(xs:string,item()) | xs:string | document-node() | element())* -->
     <p:option name="apply-document-specific-stylesheets" select="'false'" cx:as="xs:string"/>
     <p:option name="transform" select="'(translator:liblouis)(formatter:dotify)'"/>
-    <p:option name="medium" select="'embossed'"> <!-- (xs:string | map(xs:string,item()) | item())* -->
+    <p:option name="medium" select="'embossed'"> <!-- xs:string | item() -->
         <p:documentation xmlns="http://www.w3.org/1999/xhtml">
             <p>The target medium</p>
         </p:documentation>

@@ -8,12 +8,13 @@ import java.util.Map;
 import java.util.Set;
 
 import cz.vutbr.web.css.Term;
-import cz.vutbr.web.css.TermFunction;
-import cz.vutbr.web.css.TermIdent;
 import cz.vutbr.web.css.TermPair;
 import cz.vutbr.web.css.TermString;
 
 import org.daisy.braille.css.BrailleCSSProperty.Display;
+import org.daisy.braille.css.ContentList.CounterFunction;
+import org.daisy.braille.css.ContentList.CountersFunction;
+import org.daisy.braille.css.CounterStyle;
 
 /**
  * Traverses a document while keeping track of <a
@@ -76,7 +77,7 @@ public abstract class CounterEvaluator<E> {
 	 */
 	public void startElement(E elementStyle) {
 		if (listCounterStyle.isEmpty())
-			listCounterStyle.push(CounterStyle.DISC);
+			listCounterStyle.push(CounterStyle.predefined("disc"));
 		if (previousEventWasStartElement)
 			counterValues.push(null);
 		previousEventWasStartElement = true;
@@ -222,81 +223,20 @@ public abstract class CounterEvaluator<E> {
 	private String evaluateContent(Collection<Term<?>> content) throws IllegalArgumentException {
 		StringBuilder s = new StringBuilder();
 		for (Term<?> t : content) {
-			if (t instanceof TermString) {
+			if (t instanceof TermString)
 				s.append(((TermString)t).getValue());
-			} else if (t instanceof TermFunction) {
-				TermFunction f = (TermFunction)t;
-				if ("counter".equalsIgnoreCase(f.getFunctionName())) {
-					String name = null;
-					CounterStyle style = null;
-					for (Term<?> arg : f)
-						if (name == null)
-							if (arg instanceof TermIdent)
-								name = ((TermIdent)arg).getValue();
-							else
-								throw new IllegalArgumentException(
-									"invalid first argument of counter() function: should be the counter name");
-						else if (style == null) {
-							if (arg instanceof TermIdent)
-								style = getNamedCounterStyle(((TermIdent)arg).getValue());
-							else if (arg instanceof TermFunction)
-								try {
-									style = CounterStyle.fromSymbolsFunction((TermFunction)arg);
-								} catch (IllegalArgumentException e) {
-									throw new IllegalArgumentException(
-										"invalid second argument of counter() function: should be a counter style", e);
-								}
-							else
-								throw new IllegalArgumentException(
-									"invalid second argument of counter() function: should be a counter style"); }
-						else
-							throw new IllegalArgumentException(
-								"unexpected argument of counter() function: function takes at most two arguments");
-					if (name == null)
-						throw new IllegalArgumentException("counter() function requires at least one argument");
-					if (style == null)
-						style = CounterStyle.DECIMAL;
-					s.append(evaluateCounter(name, style, false));
-				} else if ("counters".equalsIgnoreCase(f.getFunctionName())) {
-					String name = null;
-					String separator = null;
-					CounterStyle style = null;
-					for (Term<?> arg : f)
-						if (name == null)
-							if (arg instanceof TermIdent)
-								name = ((TermIdent)arg).getValue();
-							else
-								throw new IllegalArgumentException(
-									"invalid first argument of counters() function: should be the counter name");
-						else if (separator == null) {
-							if (arg instanceof TermString)
-								separator = ((TermString)arg).getValue();
-							else
-								throw new IllegalArgumentException(
-									"invalid second argument of counters() function: should be a string"); }
-						else if (style == null) {
-							if (arg instanceof TermIdent)
-								style = getNamedCounterStyle(((TermIdent)arg).getValue());
-							else if (arg instanceof TermFunction)
-								try {
-									style = CounterStyle.fromSymbolsFunction((TermFunction)arg);
-								} catch (IllegalArgumentException e) {
-									throw new IllegalArgumentException(
-										"invalid third argument of counters() function: should be a counter style", e);
-								}
-							else
-								throw new IllegalArgumentException(
-									"invalid third argument of counters() function: should be a counter style"); }
-						else
-							throw new IllegalArgumentException(
-								"unexpected argument of counters() function: function takes at most three arguments");
-					if (name == null || separator == null)
-						throw new IllegalArgumentException("counters() function requires at least two arguments");
-					if (style == null)
-						style = CounterStyle.DECIMAL;
-					s.append(evaluateCounters(name, style, separator));
-				} else
-					throw new RuntimeException(f.getFunctionName() + "() function not supported in content list"); // FIXME
+			else if (t instanceof CounterFunction) {
+				CounterFunction f = (CounterFunction)t;
+				String name = f.getCounter();
+				CounterStyle style = f.getStyle().orElseGet(() -> f.getStyleName().map(x -> getNamedCounterStyle(x))
+				                                                                  .orElse(CounterStyle.predefined("decimal")));
+				s.append(evaluateCounter(name, style, false));
+			} else if (t instanceof CountersFunction) {
+				CountersFunction f = (CountersFunction)t;
+				String name = f.getCounter();
+				CounterStyle style = f.getStyle().orElseGet(() -> f.getStyleName().map(x -> getNamedCounterStyle(x))
+				                                                                  .orElse(CounterStyle.predefined("decimal")));
+				s.append(evaluateCounters(name, style, f.getSeparator()));
 			} else
 				throw new IllegalStateException(); // cannot happen
 		}

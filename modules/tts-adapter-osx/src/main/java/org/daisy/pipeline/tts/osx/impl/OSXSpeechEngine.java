@@ -10,6 +10,7 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.IllformedLocaleException;
 import java.util.Locale;
+import java.util.Map;
 
 import net.sf.saxon.s9api.SaxonApiException;
 import net.sf.saxon.s9api.XdmNode;
@@ -32,14 +33,12 @@ import org.slf4j.LoggerFactory;
 public class OSXSpeechEngine extends TTSEngine {
 
 	private final String mSayPath;
-	private final int mPriority;
 
 	private final static URL ssmlTransformer = URLs.getResourceFromJAR("/transform-ssml.xsl", OSXSpeechEngine.class);
 	private final static Logger mLogger = LoggerFactory.getLogger(OSXSpeechEngine.class);
 
-	public OSXSpeechEngine(OSXSpeechService service, String osxPath, int priority) {
-		super(service);
-		mPriority = priority;
+	public OSXSpeechEngine(OSXSpeechService service, Map<String,String> params, String osxPath) {
+		super(service, params);
 		mSayPath = osxPath;
 	}
 
@@ -79,9 +78,8 @@ public class OSXSpeechEngine extends TTSEngine {
 		}
 	}
 
-		@Override
-	public Collection<Voice> getAvailableVoices() throws SynthesisException,
-	        InterruptedException {
+	@Override
+	public Collection<Voice> getAvailableVoices() throws SynthesisException, InterruptedException {
 
 		Collection<Voice> result = new ArrayList<Voice>();
 		try {
@@ -113,10 +111,4 @@ public class OSXSpeechEngine extends TTSEngine {
 		}
 		return result;
 	}
-
-	@Override
-	public int getOverallPriority() {
-		return mPriority;
-	}
-
 }

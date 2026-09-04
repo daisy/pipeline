@@ -6,8 +6,10 @@ import java.util.Optional;
 
 import org.daisy.common.properties.Properties;
 import org.daisy.common.properties.Properties.Property;
+import org.daisy.common.properties.Properties.Type;
 import org.daisy.common.shell.BinaryFinder;
 import org.daisy.common.spi.ActivationException;
+import org.daisy.pipeline.tts.AbstractTTSService;
 import org.daisy.pipeline.tts.TTSEngine;
 import org.daisy.pipeline.tts.TTSService;
 
@@ -18,15 +20,20 @@ import org.osgi.service.component.annotations.Component;
 	name = "qfrency-tts-service",
 	service = { TTSService.class }
 )
-public class QfrencyService implements TTSService {
+public class QfrencyService extends AbstractTTSService {
 
 	private static final Property QFRENCY_PATH = Properties.getProperty("org.daisy.pipeline.tts.qfrency.path",
-	                                                                    false,
+	                                                                    Type.STATIC,
 	                                                                    "Path of `synth` client program for communicating with Qfrency server",
 	                                                                    false,
 	                                                                    null);
 	private static Property QFRENCY_ADDRESS = null;
-	private static Property QFRENCY_PRIORITY = null;
+
+	private static final int DEFAULT_PRIORITY = 2;
+
+	protected QfrencyService() {
+		super("qfrency", DEFAULT_PRIORITY, DEFAULT_THREADS);
+	}
 
 	private String qfrencyPath;
 
@@ -42,16 +49,10 @@ public class QfrencyService implements TTSService {
 		}
 		if (QFRENCY_ADDRESS == null)
 			QFRENCY_ADDRESS = Properties.getProperty("org.daisy.pipeline.tts.qfrency.address",
-			                                         false,
+			                                         Type.STATIC,
 			                                         "Address if Qfrency speech engine server",
 			                                         false,
 			                                         "localhost");
-		if (QFRENCY_PRIORITY == null)
-			QFRENCY_PRIORITY = Properties.getProperty("org.daisy.pipeline.tts.qfrency.priority",
-			                                          true,
-			                                          "Priority of Qfrency voices relative to voices of other speech engines",
-			                                          false,
-			                                          "2");
 	}
 
 	@Override
@@ -59,19 +60,11 @@ public class QfrencyService implements TTSService {
 		if (!new File(qfrencyPath).exists())
 			throw new SynthesisException("No executable at " + qfrencyPath);
 		String address = QFRENCY_ADDRESS.getValue(properties);
-		int priority; {
-			String prop = QFRENCY_PRIORITY.getValue(properties);
-			try {
-				priority = Integer.valueOf(prop);
-			} catch (NumberFormatException e) {
-				throw new SynthesisException(QFRENCY_PRIORITY.getName() + ": " + prop + "is not a valid number", e);
-			}
-		}
-		return new QfrencyEngine(this, qfrencyPath, address, priority);
+		return new QfrencyEngine(this, properties, qfrencyPath, address);
 	}
 
 	@Override
-	public String getName() {
-		return "qfrency_cli";
+	public String getDisplayName() {
+		return "Qfrency";
 	}
 }

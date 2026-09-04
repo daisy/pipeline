@@ -23,7 +23,9 @@
             css:text elements are replaced by the string value of their target element (the element
             whose css:id attribute corresponds with the css:text element's target attribute) and
             wrapped in an inline css:box element with a css:anchor attribute that matches the xml:id
-            attribute of the target element.
+            attribute of the target element. xml:lang attributes are added in the output so that for
+            each text segment, the indicated language in the output is equal to the language in the
+            input.
         </p:documentation>
     </p:output>
     

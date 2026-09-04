@@ -161,7 +161,7 @@ public class PxTransformStep implements XProcStep {
 						break; }}
 			catch (NoSuchElementException e) {}
 			if (xmlTransformer == null)
-				throw new XProcException(step, "Could not find a Transform for query: " + query);
+				throw new XProcException(step, "Could not find a transformer for query: " + query);
 			xmlTransformer.transform(
 				XMLCalabashInputValue.of(source),
 				XMLCalabashOutputValue.of(result, runtime),

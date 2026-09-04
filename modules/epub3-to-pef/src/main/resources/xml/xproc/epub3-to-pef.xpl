@@ -160,6 +160,11 @@ even though the provided CSS is more specific.
             px:epub3-to-pef.store
         </p:documentation>
     </p:import>
+    <p:import href="http://www.daisy.org/pipeline/modules/common-utils/library.xpl">
+        <p:documentation>
+            px:assert
+        </p:documentation>
+    </p:import>
     <p:import href="http://www.daisy.org/pipeline/modules/fileset-utils/library.xpl">
         <p:documentation>
             px:fileset-load
@@ -189,6 +194,11 @@ even though the provided CSS is more specific.
             <p:pipe step="load" port="in-memory.out"/>
         </p:input>
     </px:fileset-load>
+
+    <!-- display message in CLI format because the option is already hidden in the GUI -->
+    <px:assert message="The &quot;--transform&quot; option is deprecated. Please use the &quot;Braille code&quot; option for basic, and `@-daisy-text-transform' rules for more advanced transformer selection.">
+        <p:with-option name="test" select="$transform=''"/>
+    </px:assert>
     <p:sink/>
     
     <p:group name="convert-and-store" px:progress=".96">

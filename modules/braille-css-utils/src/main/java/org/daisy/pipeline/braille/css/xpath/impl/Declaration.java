@@ -60,7 +60,7 @@ public class Declaration extends Style {
 	protected String toString(Style parent) {
 		if (parent != null)
 			throw new UnsupportedOperationException();
-		return BrailleCssSerializer.getInstance().toString(declaration);
+		return declaration.toString();
 	}
 
 	@Override

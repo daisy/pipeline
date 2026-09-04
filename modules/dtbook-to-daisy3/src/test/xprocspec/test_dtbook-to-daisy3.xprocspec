@@ -115,6 +115,8 @@
 						        original-href="../../../target/xprocspec/test_dtbook-to-daisy3/shuffled_7019_xmldtbook_1/with-audio/audio/part0003_00_000.wav"/>
 						<d:file href="result/part0004_00_000.wav" media-type="audio/x-wav"
 						        original-href="../../../target/xprocspec/test_dtbook-to-daisy3/shuffled_7019_xmldtbook_1/with-audio/audio/part0004_00_000.wav"/>
+						<d:file href="result/part0005_00_000.wav" media-type="audio/x-wav"
+						        original-href="../../../target/xprocspec/test_dtbook-to-daisy3/shuffled_7019_xmldtbook_1/with-audio/audio/part0005_00_000.wav"/>
 					</d:fileset>
 				</x:document>
 			</x:expect>
@@ -135,6 +137,8 @@
 						        original-href="../../../target/xprocspec/test_dtbook-to-daisy3/shuffled_7019_xmldtbook_1/with-audio/audio/part0003_00_000.wav"/>
 						<d:file href="result/part0004_00_000.wav" to-delete="true"
 						        original-href="../../../target/xprocspec/test_dtbook-to-daisy3/shuffled_7019_xmldtbook_1/with-audio/audio/part0004_00_000.wav"/>
+						<d:file href="result/part0005_00_000.wav" to-delete="true"
+						        original-href="../../../target/xprocspec/test_dtbook-to-daisy3/shuffled_7019_xmldtbook_1/with-audio/audio/part0005_00_000.wav"/>
 					</d:fileset>
 				</x:document>
 			</x:expect>
@@ -184,6 +188,8 @@
 						        original-href="../../../target/xprocspec/test_dtbook-to-daisy3/shuffled_7019_xmldtbook_1/audio-only/audio/part0003_00_000.wav"/>
 						<d:file href="result/part0004_00_000.wav" media-type="audio/x-wav"
 						        original-href="../../../target/xprocspec/test_dtbook-to-daisy3/shuffled_7019_xmldtbook_1/audio-only/audio/part0004_00_000.wav"/>
+						<d:file href="result/part0005_00_000.wav" media-type="audio/x-wav"
+						        original-href="../../../target/xprocspec/test_dtbook-to-daisy3/shuffled_7019_xmldtbook_1/audio-only/audio/part0005_00_000.wav"/>
 					</d:fileset>
 				</x:document>
 			</x:expect>

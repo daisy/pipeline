@@ -48,7 +48,7 @@
     </p:import>
 
     <!-- store OBFL first so that if something goes wrong in px:pef-store we still have OBFL -->
-    <p:group>
+    <p:group px:progress=".50">
         <p:documentation>
             Store OBFL
         </p:documentation>
@@ -57,7 +57,7 @@
                 <p:pipe step="main" port="obfl"/>
             </p:input>
         </p:count>
-        <p:choose px:progress=".50">
+        <p:choose>
             <p:when px:message="Storing OBFL"
                     test="$obfl-output-dir!='' and number(string(/*)) &gt; 0"> <!-- must be 0 or 1 -->
                 <p:store encoding="utf-8" omit-xml-declaration="false">
@@ -73,7 +73,7 @@
         </p:choose>
     </p:group>
     
-    <p:group>
+    <p:group px:progress=".50">
         <p:documentation>
             Store PEF
         </p:documentation>
@@ -82,9 +82,9 @@
                 <p:pipe step="main" port="pef"/>
             </p:input>
         </p:count>
-        <p:choose px:progress=".50">
+        <p:choose px:progress="1">
             <p:when test="number(string(/*)) &gt; 0"> <!-- must be 0 or 1 -->
-                <px:pef-store>
+                <px:pef-store px:progress="1">
                     <p:input port="source">
                         <p:pipe step="main" port="pef"/>
                     </p:input>

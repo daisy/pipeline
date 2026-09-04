@@ -1,5 +1,6 @@
 package org.daisy.pipeline.tts;
 
+import java.util.Collections;
 import java.util.IllformedLocaleException;
 import java.util.Locale;
 import java.util.Map;
@@ -59,5 +60,16 @@ public interface TTSInputProcessor {
 				throw new IllegalArgumentException();
 			}
 		return Optional.empty();
+	}
+
+	public static Map<String,String> getOtherParameters(Map<QName,InputValue<?>> params) throws IllegalArgumentException {
+		InputValue<?> v = params.get(new QName("parameters"));
+		if (v != null)
+			try {
+				return v.asObject(Map.class);
+			} catch (UnsupportedOperationException e) {
+				throw new IllegalArgumentException();
+			}
+		return Collections.<String,String>emptyMap();
 	}
 }

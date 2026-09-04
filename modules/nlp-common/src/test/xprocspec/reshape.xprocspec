@@ -3,6 +3,7 @@
                xmlns:px="http://www.daisy.org/ns/pipeline/xproc"
                xmlns:tmp="http://www.daisy.org/ns/pipeline/tmp"
                xmlns:dtb="http://www.daisy.org/z3986/2005/dtbook/"
+               xmlns:d="http://www.daisy.org/ns/pipeline/data"
                xmlns="http://www.daisy.org/z3986/2005/dtbook/"
                script="../../main/resources/xml/reshape.xpl">
 
@@ -640,6 +641,49 @@
 	    </sent>
 	  </td>
 	</dtbook>
+      </x:document>
+    </x:expect>
+  </x:scenario>
+
+  <x:scenario label="Sentence IDs">
+    <x:call>
+      <x:input port="source">
+	<x:document type="inline">
+	  <dtbook>
+	    <level>
+	      <p><tmp:ss>Simple sentence</tmp:ss></p>
+	      <p>
+		<pagenum id="existing_id">
+		  <tmp:ss><tmp:ww>1</tmp:ww></tmp:ss>
+		</pagenum>
+	      </p>
+	    </level>
+	  </dtbook>
+        </x:document>
+      </x:input>
+    </x:call>
+    <x:context label="result">
+      <x:document type="port" port="result"/>
+    </x:context>
+    <x:expect label="result" type="compare">
+      <x:document type="inline">
+	<dtbook>
+	  <level>
+	    <p><sent id="id_1">Simple sentence</sent></p><p>
+	    <pagenum id="existing_id">1</pagenum></p>
+	  </level>
+	</dtbook>
+      </x:document>
+    </x:expect>
+    <x:context label="sentence-ids">
+      <x:document type="port" port="sentence-ids"/>
+    </x:context>
+    <x:expect label="sentence-ids" type="compare">
+      <x:document type="inline">
+	<d:sentences>
+	  <d:sentence id="id_1"/>
+	  <d:sentence id="existing_id" recycled="1"/>
+	</d:sentences>
       </x:document>
     </x:expect>
   </x:scenario>

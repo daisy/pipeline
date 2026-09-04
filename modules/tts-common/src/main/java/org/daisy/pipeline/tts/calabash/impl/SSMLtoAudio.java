@@ -35,6 +35,7 @@ import net.sf.saxon.trans.XPathException;
 import org.daisy.common.messaging.MessageAppender;
 import org.daisy.common.properties.Properties;
 import org.daisy.common.properties.Properties.Property;
+import org.daisy.common.properties.Properties.Type;
 import org.daisy.common.saxon.SaxonHelper;
 import org.daisy.common.saxon.SaxonInputValue;
 import org.daisy.common.saxon.SaxonOutputValue;
@@ -95,26 +96,34 @@ import com.google.common.collect.Iterables;
  */
 public class SSMLtoAudio implements FormatSpecifications {
 
-	private static final Property THREADS_NUMBER = Properties.getProperty("org.daisy.pipeline.tts.threads.number",
-	                                                                      false,
+	private static final Property THREADS_NUMBER = Properties.getProperty("org.daisy.pipeline.tts.threads",
+	                                                                      Type.STATIC,
 	                                                                      "Number of threads for speech synthesis and audio encoding",
 	                                                                      false,
-	                                                                      ""+Runtime.getRuntime().availableProcessors());
-	private static final Property ENCODING_THREADS_NUMBER = Properties.getProperty("org.daisy.pipeline.tts.threads.encoding.number",
-	                                                                               false,
+	                                                                      ""+Runtime.getRuntime().availableProcessors(),
+	                                                                      // aliases (backwards compatibility)
+	                                                                      "org.daisy.pipeline.tts.threads.number");
+	private static final Property ENCODING_THREADS_NUMBER = Properties.getProperty("org.daisy.pipeline.tts.threads.encoding",
+	                                                                               Type.STATIC,
 	                                                                               "Number of threads for audio encoding",
 	                                                                               false,
-	                                                                               null);
-	private static final Property SPEAKING_THREADS_NUMBER = Properties.getProperty("org.daisy.pipeline.tts.threads.speaking.number",
-	                                                                               false,
+	                                                                               null,
+	                                                                               // aliases (backwards compatibility)
+	                                                                               "org.daisy.pipeline.tts.threads.encoding.number");
+	private static final Property SPEAKING_THREADS_NUMBER = Properties.getProperty("org.daisy.pipeline.tts.threads.speaking",
+	                                                                               Type.STATIC,
 	                                                                               "Number of threads for speech synthesis",
 	                                                                               false,
-	                                                                               null);
-	private static final Property THREADS_MEMLIMIT = Properties.getProperty("org.daisy.pipeline.tts.threads.each.memlimit",
-	                                                                        false,
+	                                                                               null,
+	                                                                               // aliases (backwards compatibility)
+	                                                                               "org.daisy.pipeline.tts.threads.speaking.number");
+	private static final Property THREADS_MEMLIMIT = Properties.getProperty("org.daisy.pipeline.tts.threadmemlimit",
+	                                                                        Type.STATIC,
 	                                                                        "Maximum amount of memory consumed by each speech synthesis thread (in Mb)",
 	                                                                        false,
-	                                                                        "20"); // 20 Mb
+	                                                                        "20", // 20 Mb
+	                                                                        // aliases (backwards compatibility)
+	                                                                        "org.daisy.pipeline.tts.threads.each.memlimit");
 
 	private TTSEngine mLastTTS; //used if no TTS is found for the current sentence
 	private TTSRegistry mTTSRegistry;
@@ -251,12 +260,12 @@ public class SSMLtoAudio implements FormatSpecifications {
 			                +  ", name: " + preferredVoice.getName() + "}";
 			logEntry.addError(new TTSLog.Error(TTSLog.ErrorCode.AUDIO_MISSING, err));
 			return false;
-		}
-
-		if (!mVoiceManager.matches(preferredVoice, lang, voiceFamily)) {
+		} else if (!mVoiceManager.matches(preferredVoice, lang, voiceFamily))
+			// note that a selected voice may not match exactly even when not in fuzzy mode, notably
+			// when the user has explicitly configured the voice to do so: even though it was
+			// probably intentional, we still issue this warning
 			logEntry.addError(new TTSLog.Error(TTSLog.ErrorCode.UNEXPECTED_VOICE,
 			        "no voice matches exactly with the requested characteristics"));
-		}
 
 		/*
 		 * If a TTS engine has no reserved threads, its sentences are pushed to

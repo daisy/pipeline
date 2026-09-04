@@ -20,6 +20,7 @@ import net.sf.saxon.s9api.XdmNode;
 
 import org.daisy.common.properties.Properties;
 import org.daisy.common.properties.Properties.Property;
+import org.daisy.common.properties.Properties.Type;
 import org.daisy.pipeline.tts.TTSEngine.SynthesisResult;
 import org.daisy.pipeline.tts.TTSLog.ErrorCode;
 import org.daisy.pipeline.tts.TTSService;
@@ -171,10 +172,10 @@ public class TTSRegistry {
 			this.service = wrap;
 			this.name = wrap.getName();
 			this.enabled = Properties.getProperty("org.daisy.pipeline.tts." + name + ".enabled",
-		                                          true,
-		                                          "Enable " + wrap.getDisplayName(),
-		                                          false,
-		                                          "true");
+			                                      Type.CLIENT,
+			                                      "Enable " + wrap.getDisplayName(),
+			                                      false,
+			                                      "true");
 		}
 
 		@Override
@@ -209,6 +210,7 @@ public class TTSRegistry {
 					timeout.disable();
 				}
 			}
+
 			/*
 			 * Test the engine using a piece of SSML. Useless attributes and
 			 * namespaces are inserted on purpose. A <mark> is included for

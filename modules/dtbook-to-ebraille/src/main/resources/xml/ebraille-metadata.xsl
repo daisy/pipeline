@@ -16,6 +16,10 @@
 	<xsl:param name="brailleCellType" as="xs:string"/>
 	<xsl:param name="brailleSystem" as="xs:string*"/>
 
+	<!-- from ebraille-metadata input port (currently only for tests, and only for dc:identifier) -->
+	<!-- (currently not used in this stylesheet) -->
+	<xsl:variable name="metadata-input" as="document-node()?" select="collection()[2]"/>
+
 	<xsl:template match="/metadata">
 		<xsl:copy>
 			<xsl:sequence select="@*"/>

@@ -14,6 +14,10 @@
     <uri uri="../css/default-speech.scss" px:content-type="user-agent-stylesheet"
                                           px:stylesheet-for-content-type="application/xhtml+xml"
                                           px:stylesheet-for-media="speech"/>
+    <!-- style sheets -->
+    <uri uri="../css/default-braille.scss" px:content-type="user-agent-stylesheet"
+                                           px:stylesheet-for-content-type="application/xhtml+xml"
+                                           px:stylesheet-for-media="embossed, braille"/>
 
     <!-- DTD -->
 

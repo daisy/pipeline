@@ -27,7 +27,7 @@
           language information is available e.g. from "dc:language" meta data.
       -->
     </p:option>
-    <p:option name="text-transform" select="''"/>
+    <p:option name="default-mode" select="''"/>
     <p:option name="braille-charset" select="''"/>
     <p:option name="medium" select="()"/>
     <p:option name="skip-margin-top-of-page" select="false()" cx:as="xs:boolean"/>
@@ -967,7 +967,7 @@
                               return s:get($s,'@-obfl-volume-transition')">
             <p:pipe step="assert-volume-transition-only-on-root" port="result"/>
         </p:with-param>
-        <p:with-param name="default-text-transform" select="$text-transform">
+        <p:with-param name="default-mode" select="$default-mode">
             <p:empty/>
         </p:with-param>
         <p:with-param name="pages-per-sheet"

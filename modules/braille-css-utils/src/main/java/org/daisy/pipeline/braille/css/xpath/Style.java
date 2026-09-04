@@ -13,9 +13,10 @@ import cz.vutbr.web.css.Term;
 import cz.vutbr.web.csskit.TermStringImpl;
 
 import org.daisy.braille.css.BrailleCSSParserFactory.Context;
+import org.daisy.braille.css.InlineStyle;
+import org.daisy.braille.css.ContentList;
+import org.daisy.braille.css.SupportedBrailleCSS;
 import org.daisy.pipeline.braille.css.impl.BrailleCssParser;
-import org.daisy.pipeline.braille.css.impl.BrailleCssStyle;
-import org.daisy.pipeline.braille.css.impl.ContentList;
 import org.daisy.pipeline.braille.css.xpath.impl.Declaration;
 import org.daisy.pipeline.braille.css.xpath.impl.Stylesheet;
 import org.daisy.pipeline.braille.css.xpath.impl.Value;
@@ -77,7 +78,7 @@ public abstract class Style {
 					// assuming that the value is not "inherit"
 					// not assuming that attr() and content() values have already been evaluated (although normally they will)
 					Optional<cz.vutbr.web.css.Declaration> declaration
-						= PARSER.parseDeclaration(name, argStringValue, element, false);
+						= PARSER.parseDeclaration(name, argStringValue, element);
 					if (declaration.isPresent())
 						return Optional.of(new Declaration(declaration.get()));
 					else
@@ -85,7 +86,7 @@ public abstract class Style {
 				}
 			}
 		}
-		BrailleCssStyle s = concretizeInherit
+		InlineStyle s = concretizeInherit
 			? PARSER.parseInlineStyle(argStringValue, styleCtxt, parentStyle != null ? ((Stylesheet)parentStyle).style : null)
 			: PARSER.parseInlineStyle(argStringValue, styleCtxt);
 		if (s.isEmpty())
@@ -94,7 +95,7 @@ public abstract class Style {
 			if (styleCtxt == Context.ELEMENT)
 				s = s.evaluate(element);
 			else
-				s = BrailleCssStyle.of("@" + attr.getLocalName(), s);
+				s = PARSER.create("@" + attr.getLocalName(), s);
 		return Optional.of(Stylesheet.of(s));
 	}
 
@@ -283,15 +284,14 @@ public abstract class Style {
 		if (styles.hasNext()) {
 			Object s = styles.next();
 			if (s instanceof String)
-				head = new Value(ContentList.of(PARSER,
-				                                Context.ELEMENT,
+				head = new Value(ContentList.of(PARSER.getSupportedBrailleCSS(Context.ELEMENT).get(),
 				                                Collections.singletonList(stringTerm((String)s))));
 			else if (!(s instanceof Style))
 				throw new IllegalArgumentException();
 			else if (s instanceof Stylesheet)
 				head = (Stylesheet)s;
 			else if (s instanceof Declaration)
-				head = Stylesheet.of(BrailleCssStyle.of(((Declaration)s).declaration));
+				head = Stylesheet.of(PARSER.create(((Declaration)s).declaration));
 			else if (!(s instanceof Value))
 				throw new IllegalStateException(); // coding error
 			else if (!(((Value)s).value instanceof ContentList))
@@ -306,8 +306,7 @@ public abstract class Style {
 		while (styles.hasNext()) {
 			Object s = styles.next();
 			if (s instanceof String)
-				list.add(new Value(ContentList.of(PARSER,
-				                                  Context.ELEMENT,
+				list.add(new Value(ContentList.of(PARSER.getSupportedBrailleCSS(Context.ELEMENT).get(),
 				                                  Collections.singletonList(stringTerm((String)s)))));
 			else if (!(s instanceof Style))
 				throw new IllegalArgumentException();
@@ -321,7 +320,7 @@ public abstract class Style {
 		if (list.size() == 1)
 			return Optional.of(list.get(0));
 		if (head instanceof Stylesheet) {
-			List<Object> objects = new ArrayList<>(); // List<BrailleCssStyle|Declaration>
+			List<Object> objects = new ArrayList<>(); // List<InlineStyle|Declaration>
 			for (Style s : list) {
 				if (s instanceof Stylesheet)
 					objects.add(((Stylesheet)s).style);
@@ -331,28 +330,23 @@ public abstract class Style {
 					objects.add(((Value)s).value);
 			}
 			Iterator<Object> it = objects.iterator();
-			return Optional.of(Stylesheet.of(((BrailleCssStyle)it.next()).add(it)));
+			return Optional.of(Stylesheet.of(((InlineStyle)it.next()).add(it)));
 		} else { // head instanceof Value
 			List<Term<?>> content = new ArrayList<>();
-			BrailleCssParser parser = null;
-			Context context = null;
+			SupportedBrailleCSS css = null;
 			for (Style s : list) {
 				if (!(s instanceof Value))
 					throw new IllegalArgumentException();
 				Value v = (Value)s;
 				if (!(v.value instanceof ContentList))
 					throw new IllegalArgumentException();
-				if (parser == null)
-					parser = ((ContentList)v.value).getParser();
-				else if (parser != ((ContentList)v.value).getParser())
-					throw new IllegalArgumentException();
-				if (context == null)
-					context = ((ContentList)v.value).getContext();
-				else if (context != ((ContentList)v.value).getContext())
+				if (css == null)
+					css = ((ContentList)v.value).getSupportedBrailleCSS();
+				else if (css != ((ContentList)v.value).getSupportedBrailleCSS())
 					throw new IllegalArgumentException();
 				content.addAll(v.value);
 			}
-			return Optional.of(new Value(ContentList.of(parser, context, content)));
+			return Optional.of(new Value(ContentList.of(css, content)));
 		}
 	}
 

@@ -1,10 +1,11 @@
 package org.daisy.pipeline.tts.aws.impl;
 
 import java.util.Map;
-import java.util.Optional;
 
 import org.daisy.common.properties.Properties;
 import org.daisy.common.properties.Properties.Property;
+import org.daisy.common.properties.Properties.Type;
+import org.daisy.pipeline.tts.AbstractTTSService;
 import org.daisy.pipeline.tts.TTSService;
 
 import org.osgi.service.component.annotations.Component;
@@ -17,11 +18,11 @@ import org.osgi.service.component.annotations.Component;
 	name = "aws-tts-service",
 	service = { TTSService.class }
 )
-public class AWSPollyTTSService implements TTSService {
+public class AWSPollyTTSService extends AbstractTTSService {
 
 	private static final Property AWS_ACCESS_KEY = Properties.getProperty(
 		"org.daisy.pipeline.tts.aws.accesskey",
-		true,
+		Type.CLIENT,
 		"Access key for Amazon Polly speech engine",
 		true,
 		null
@@ -29,24 +30,23 @@ public class AWSPollyTTSService implements TTSService {
 
 	private static final Property AWS_SECRET_KEY = Properties.getProperty(
 		"org.daisy.pipeline.tts.aws.secretkey",
-		true,
+		Type.CLIENT,
 		"Secret key for Amazon Polly speech engine",
 		true,
 		null);
 
 	private static final Property AWS_REGION = Properties.getProperty(
 		"org.daisy.pipeline.tts.aws.region",
-		true,
+		Type.CLIENT,
 		"Region for Amazon Polly speech engine",
 		true,
 		null);
 
-	private static final Property AWS_PRIORITY = Properties.getProperty(
-		"org.daisy.pipeline.tts.aws.priority",
-		true,
-		"Priority of Amazon voices relative to voices of other engines",
-		false,
-		"15");
+	private static final int DEFAULT_PRIORITY = 15;
+
+	protected AWSPollyTTSService() {
+		super("aws", DEFAULT_PRIORITY, DEFAULT_THREADS);
+	}
 
 	@Override
 	public AWSPollyTTSEngine newEngine(Map<String,String> properties)
@@ -61,27 +61,7 @@ public class AWSPollyTTSService implements TTSService {
 		String region = AWS_REGION.getValue(properties);
 		if (region == null || "".equals(region))
 			throw new ServiceDisabledException("Property not set: " + AWS_REGION.getName());
-		int priority = getPropertyAsInt(properties, AWS_PRIORITY).get();
-		return new AWSPollyTTSEngine(this, accessKey, secretKey, region, priority);
-	}
-
-	private static Optional<Integer> getPropertyAsInt(Map<String,String> properties, Property prop)
-			throws SynthesisException {
-
-		String str = prop.getValue(properties);
-		if (str != null) {
-			try {
-				return Optional.of(Integer.valueOf(str));
-			} catch (NumberFormatException e) {
-				throw new SynthesisException(str + " is not a valid a value for property " + prop.getName());
-			}
-		}
-		return Optional.empty();
-	}
-
-	@Override
-	public String getName() {
-		return "aws";
+		return new AWSPollyTTSEngine(this, properties, accessKey, secretKey, region);
 	}
 
 	@Override

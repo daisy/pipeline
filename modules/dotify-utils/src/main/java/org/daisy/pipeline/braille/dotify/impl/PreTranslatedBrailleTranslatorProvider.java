@@ -38,6 +38,9 @@ public class PreTranslatedBrailleTranslatorProvider extends AbstractTransformPro
 		String brailleCharset = q.containsKey("braille-charset")
 			? q.removeOnly("braille-charset").getValue().get()
 			: null;
+		boolean useBrailleCharsetForInput = q.containsKey("use-braille-charset-for-input")
+			? q.removeOnly("use-braille-charset-for-input").getValue().orElse("true").equalsIgnoreCase("true")
+			: true;
 		boolean isPreTranslatedQuery = false; {
 			for (Query.Feature f : q) {
 				String key = f.getKey();
@@ -69,7 +72,7 @@ public class PreTranslatedBrailleTranslatorProvider extends AbstractTransformPro
 							               .iterator().next()
 							               .newBrailleConverter()
 							: null,
-						true));
+						useBrailleCharsetForInput));
 			} catch (NoSuchElementException e) {
 				// should not happen
 			}

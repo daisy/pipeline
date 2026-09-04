@@ -61,7 +61,7 @@ public interface TTSService {
 	 *         missing.
 	 * @throws Throwable if an engine could not be allocated for another reason.
 	 */
-	public TTSEngine newEngine(Map<String, String> params) throws ServiceDisabledException, Throwable;
+	public TTSEngine newEngine(Map<String,String> params) throws ServiceDisabledException, Throwable;
 
 	/**
 	 * @return the same name as in the CSS voice-family property. If several TTS

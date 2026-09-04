@@ -27,19 +27,20 @@ import cz.vutbr.web.csskit.RuleFactoryImpl;
 import cz.vutbr.web.domassign.StyleMap;
 
 import org.daisy.braille.css.BrailleCSSParserFactory;
+import org.daisy.braille.css.ContentList;
 import org.daisy.braille.css.BrailleCSSProperty.Content;
 import org.daisy.braille.css.BrailleCSSProperty.Display;
 import org.daisy.braille.css.BrailleCSSProperty.ListStyleType;
+import org.daisy.braille.css.CounterSetList;
+import org.daisy.braille.css.CounterStyle;
 import org.daisy.braille.css.RuleCounterStyle;
 import org.daisy.braille.css.SupportedBrailleCSS;
 import org.daisy.common.stax.BaseURIAwareXMLStreamWriter;
 import org.daisy.common.stax.XMLStreamWriterHelper;
 import org.daisy.common.transform.XMLTransformer;
 import org.daisy.pipeline.css.CounterEvaluator;
-import org.daisy.pipeline.css.CounterStyle;
 import org.daisy.pipeline.css.CssCascader;
 import org.daisy.pipeline.css.CssPreProcessor;
-import org.daisy.pipeline.css.CssSerializer;
 import org.daisy.pipeline.css.JStyleParserCssCascader;
 import org.daisy.pipeline.css.Medium;
 import org.daisy.pipeline.css.XsltProcessor;
@@ -138,7 +139,7 @@ public class DefaultCssCascader implements CssCascader {
 						protected Collection<TermPair<String,Integer>> getCounterReset(Element element) {
 							NodeData style = styleMap.get(element);
 							if (style.getProperty("counter-reset", false) == CounterReset.list_values) {
-								List<Term<?>> list = style.getValue(TermList.class, "counter-reset", false);
+								List<Term<?>> list = style.getValue(CounterSetList.class, "counter-reset", false);
 								if (list != null) {
 									for (Term<?> t : list) {
 										if (!(t instanceof TermPair))
@@ -158,7 +159,7 @@ public class DefaultCssCascader implements CssCascader {
 						protected Collection<TermPair<String,Integer>> getCounterSet(Element element) {
 							NodeData style = styleMap.get(element);
 							if (style.getProperty("counter-set", false) == CounterSet.list_values) {
-								List<Term<?>> list = style.getValue(TermList.class, "counter-set", false);
+								List<Term<?>> list = style.getValue(CounterSetList.class, "counter-set", false);
 								if (list != null) {
 									for (Term<?> t : list) {
 										if (!(t instanceof TermPair))
@@ -178,7 +179,7 @@ public class DefaultCssCascader implements CssCascader {
 						protected Collection<TermPair<String,Integer>> getCounterIncrement(Element element) {
 							NodeData style = styleMap.get(element);
 							if (style.getProperty("counter-increment", false) == CounterIncrement.list_values) {
-								List<Term<?>> list = style.getValue(TermList.class, "counter-increment", false);
+								List<Term<?>> list = style.getValue(CounterSetList.class, "counter-increment", false);
 								if (list != null) {
 									for (Term<?> t : list) {
 										if (!(t instanceof TermPair))
@@ -201,12 +202,11 @@ public class DefaultCssCascader implements CssCascader {
 						}
 						@Override
 						protected Collection<Term<?>> getMarkerContent(Element element) {
-							NodeData style = styleMap.get(element);
 							for (PseudoElement pseudo : styleMap.pseudoSet(element)) {
 								if ("marker".equals(pseudo.getName())) {
 									NodeData pseudoStyle = styleMap.get(element, pseudo);
 									if (pseudoStyle.getProperty("content", false) == Content.content_list) {
-										List<Term<?>> content = pseudoStyle.getValue(TermList.class, "content", false);
+										List<Term<?>> content = pseudoStyle.getValue(ContentList.class, "content", false);
 										if (content != null)
 											return content;
 									}
@@ -227,7 +227,7 @@ public class DefaultCssCascader implements CssCascader {
 									// should not happen
 									return parentListStyleType;
 								case INITIAL:
-									return CounterStyle.DISC; // see https://www.w3.org/TR/css-lists-3/#propdef-list-style-type
+									return CounterStyle.predefined("disc"); // see https://www.w3.org/TR/css-lists-3/#propdef-list-style-type
 								case counter_style_name:
 									return getNamedCounterStyle(style.getValue(TermIdent.class, "list-style-type").getValue());
 								case symbols_fn:
@@ -235,15 +235,15 @@ public class DefaultCssCascader implements CssCascader {
 								case braille_string: // note that braille CSS does not support any string, as standard CSS does
 									return null;
 								case DECIMAL:
-									return CounterStyle.DECIMAL;
+									return CounterStyle.predefined("decimal");
 								case LOWER_ALPHA:
-									return CounterStyle.LOWER_ALPHA;
+									return CounterStyle.predefined("lower-alpha");
 								case LOWER_ROMAN:
-									return CounterStyle.LOWER_ROMAN;
+									return CounterStyle.predefined("lower-roman");
 								case UPPER_ALPHA:
-									return CounterStyle.UPPER_ALPHA;
+									return CounterStyle.predefined("upper-alpha");
 								case UPPER_ROMAN:
-									return CounterStyle.UPPER_ROMAN;
+									return CounterStyle.predefined("upper-roman");
 								case NONE:
 								default:
 									return null;
@@ -255,7 +255,7 @@ public class DefaultCssCascader implements CssCascader {
 							if (namedCounterStyles == null)
 								namedCounterStyles = CounterStyle.parseCounterStyleRules(
 									Iterables.filter(getParsedStyleSheet(), RuleCounterStyle.class));
-							return namedCounterStyles.getOrDefault(name, CounterStyle.DECIMAL);
+							return namedCounterStyles.getOrDefault(name, CounterStyle.predefined("decimal"));
 						}
 					};
 			XMLStreamWriterHelper.writeStartElement(writer, element);
@@ -286,7 +286,7 @@ public class DefaultCssCascader implements CssCascader {
 		}
 
 		protected String serializeValue(Term<?> value, String property) {
-			return CssSerializer.getInstance().toString(value);
+			return value.toString();
 		}
 	}
 

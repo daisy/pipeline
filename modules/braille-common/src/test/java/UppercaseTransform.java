@@ -18,6 +18,9 @@ import org.daisy.pipeline.braille.common.AbstractBrailleTranslator;
 import org.daisy.pipeline.braille.common.BrailleTranslator;
 import org.daisy.pipeline.braille.common.BrailleTranslatorProvider;
 import org.daisy.pipeline.braille.common.Query;
+import org.daisy.pipeline.braille.common.Query.Feature;
+import org.daisy.pipeline.braille.common.Query.MutableQuery;
+import static org.daisy.pipeline.braille.common.Query.util.mutableQuery;
 import org.daisy.pipeline.braille.common.TransformProvider;
 import org.daisy.pipeline.braille.css.CSSStyledText;
 import org.daisy.pipeline.modules.Module;
@@ -77,13 +80,22 @@ public class UppercaseTransform extends AbstractBrailleTranslator implements Bra
 			stepProvider = from.stepProvider;
 		}
 		public Iterable<UppercaseTransform> get(Query query) {
-			if (query.toString().equals("(uppercase)")) {
+			MutableQuery q = mutableQuery(query);
+			for (Feature f : q.removeAll("input"))
+				if (!"text-css".equals(f.getValue().get()))
+					return empty;
+			if (!q.containsKey("uppercase"))
+				return empty;
+			if (!"true".equalsIgnoreCase(q.removeOnly("uppercase").getValue().orElse("true")))
+				return empty;
+			if (!q.isEmpty())
+				return empty;
+			else {
 				Iterable<UppercaseTransform> instance = Optional.of(new UppercaseTransform(stepProvider)).asSet();
 				if (logger != null)
 					logger.info("Selecting " + instance);
-				return instance; }
-			else
-				return empty;
+				return instance;
+			}
 		}
 		public TransformProvider<UppercaseTransform> withContext(Logger context) {
 			return new Provider(this, context);

@@ -29,3 +29,73 @@ $speak-image-alt: true !default;
 		}
 	}
 }
+
+/**
+ * @var $mathcat-speech-style
+ * @brief MathML speech mode
+ *
+ * Specify how math expression are spoken.
+ *
+ * <px:type xmlns:px="http://www.daisy.org/ns/pipeline/xproc">
+ *     <choice xmlns:a="http://relaxng.org/ns/compatibility/annotations/1.0">
+ *         <value>default</value>
+ *         <a:documentation xml:lang="en">-</a:documentation>
+ *         <value>ClearSpeak</value>
+ *         <a:documentation xml:lang="en">Expressions are spoken like a teacher would say them in a classroom.</a:documentation>
+ *         <value>SimpleSpeak</value>
+ *         <a:documentation xml:lang="en">Expressions are spoken more concicely.
+ *
+ * The reading is sometimes ambiguous.</a:documentation>
+ *     </choice>
+ * </px:type>
+*/
+$mathcat-speech-style: default !default;
+
+/**
+ * @var $mathcat-verbosity
+ * @brief MathML verbosity
+ *
+ * Specify the verbosity level of spoken math expressions.
+ *
+ * <px:type xmlns:px="http://www.daisy.org/ns/pipeline/xproc">
+ *     <choice xmlns:a="http://relaxng.org/ns/compatibility/annotations/1.0">
+ *         <value>default</value>
+ *         <a:documentation xml:lang="en">-</a:documentation>
+ *         <value>Verbose</value>
+ *         <a:documentation xml:lang="en">Everything is read out. The readout is unambiguous.</a:documentation>
+ *         <value>Medium</value>
+ *         <a:documentation xml:lang="en">A compromise between terse and verbose.</a:documentation>
+ *         <value>Terse</value>
+ *         <a:documentation xml:lang="en">“Extra” words such as “the” and “of” in “the square root of x” are left out.</a:documentation>
+ *     </choice>
+ * </px:type>
+ */
+$mathcat-verbosity: default !default;
+
+/**
+ * @var $mathcat-pause-factor
+ * @brief MathML pause factor
+ *
+ * Specify how long the pauses are when math is read out.
+ *
+ * Must be a percentage and can be adjusted between 0% and 1000%.
+ */
+$mathcat-pause-factor: 100% !default;
+
+@if $mathcat-speech-style != default or $mathcat-verbosity != default or $mathcat-pause-factor != 100% {
+	@-daisy-text-transform mathcat {
+		system: speech;
+		@if $mathcat-speech-style != default {
+			-mathcat-speech-style: $mathcat-speech-style;
+		}
+		@if $mathcat-verbosity != default {
+			-mathcat-verbosity: $mathcat-verbosity;
+		}
+		@if $mathcat-pause-factor != 100% {
+			-mathcat-pause-factor: $mathcat-pause-factor;
+		}
+	}
+	math {
+		-daisy-text-transform: mathcat;
+	}
+}

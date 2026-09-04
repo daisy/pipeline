@@ -220,4 +220,25 @@
 		</xsl:map>
 	</xsl:function>
 
+	<doc xmlns="http://www.oxygenxml.com/ns/doc/xsl">
+		<desc>
+			<p>Parse a speech CSS style sheet.</p>
+			<p>The style sheet must be specified as a collection of zero or more attribute nodes. A
+			`tts:text-transform` attribute is parsed as a `@text-transform` rule. A `tts:before` or
+			`tts:after` attribute is parsed as the content property of a nested `::before` or
+			`::after` rule. A `tts:*` attribute with the name of a property is parsed as a property
+			declaration. `attr()` values in `content` properties are evaluated.</p>
+			<p>The return value is an optional `InlineStyle` item.</p>
+		</desc>
+	</doc>
+	<xsl:function name="pf:css-speech-parse" as="item()?"
+	              xmlns:Style="org.daisy.pipeline.css.speech.saxon.impl.SpeechCssStyleFunctionProvider$Style">
+		<xsl:param name="style" as="attribute(*)*"/>
+		<xsl:sequence select="Style:parse($style)">
+			<!--
+			    Implemented in ../../java/org/daisy/pipeline/css/speech/saxon/impl/SpeechCssStyleFunctionProvider.java
+			-->
+		</xsl:sequence>
+	</xsl:function>
+
 </xsl:stylesheet>

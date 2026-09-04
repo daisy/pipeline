@@ -66,7 +66,7 @@
 				<xsl:variable name="style" as="item()" select="."/>
 				<xsl:next-iteration>
 					<xsl:with-param name="nested" select="if (exists($nested))
-					                                      then s:put($nested,'&amp;::after',$style)
+					                                      then s:put($style,'&amp;::after',$nested)
 					                                      else $style"/>
 				</xsl:next-iteration>
 			</xsl:iterate>

@@ -2,6 +2,7 @@ package org.daisy.pipeline.tts.qfrency.impl;
 
 import java.io.StringReader;
 import java.util.Collection;
+import java.util.Collections;
 
 import javax.sound.sampled.AudioInputStream;
 import javax.xml.transform.sax.SAXSource;
@@ -44,7 +45,7 @@ public class QfrencyTest {
 
 	@Before
 	public void setUp() throws SynthesisException, InterruptedException {
-		tts = new QfrencyEngine(new QfrencyService(), "qfrency-client", "localhost", 0);
+		tts = new QfrencyEngine(new QfrencyService(), Collections.emptyMap(), "qfrency-client", "localhost");
 	}
 
 	@Test

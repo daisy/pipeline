@@ -59,45 +59,78 @@ head {
 	contraction: no;
 }
 
-/**
- * @var $hyphenation
- *
- * @brief Hyphenation
- *
- * Hyphenation policy.
- *
- * The following CSS rule is included by default (where `$hyphenation` is the value of this option):
- *
- * ~~~sass
- * :root {
- *   hyphens: $hyphenation;
- * }
- * ~~~
- *
- * This means that words are hyphenated according to the specified policy, except where overridden by
- * more specific CSS rules. See the CSS specification for more info:
- *
- * - the [`hyphens`](http://braillespecs.github.io/braille-css/#the-hyphens-property) property
- *
- * In addition, special rules may apply at page boundaries, see the "Hyphenation at page boundaries"
- * option.
- *
- * <px:type xmlns:px="http://www.daisy.org/ns/pipeline/xproc">
- *     <choice xmlns:a="http://relaxng.org/ns/compatibility/annotations/1.0">
- *         <value>auto</value>
- *         <a:documentation xml:lang="en">Hyphenate words</a:documentation>
- *         <value>manual</value>
- *         <a:documentation xml:lang="en">Only hyphenate words where there are soft hyphens (U+00AD)</a:documentation>
- *         <value>none</value>
- *         <a:documentation xml:lang="en">Never hyphenate words</a:documentation>
- *     </choice>
- * </px:type>
- */
-$hyphenation: manual !default;
+@media embossed {
 
-@if $hyphenation != manual {
-	:root {
-		hyphens: $hyphenation;
+	/**
+	 * @var $hyphenation
+	 *
+	 * @brief Hyphenation
+	 *
+	 * Hyphenation policy.
+	 *
+	 * The following CSS rule is included by default (where `$hyphenation` is the value of this option):
+	 *
+	 * ~~~sass
+	 * :root {
+	 *   hyphens: $hyphenation;
+	 * }
+	 * ~~~
+	 *
+	 * This means that words are hyphenated according to the specified policy, except where overridden by
+	 * more specific CSS rules. See the CSS specification for more info:
+	 *
+	 * - the [`hyphens`](http://braillespecs.github.io/braille-css/#the-hyphens-property) property
+	 *
+	 * In addition, special rules may apply at page boundaries, see the "Hyphenation at page boundaries"
+	 * option.
+	 *
+	 * <px:type xmlns:px="http://www.daisy.org/ns/pipeline/xproc">
+	 *     <choice xmlns:a="http://relaxng.org/ns/compatibility/annotations/1.0">
+	 *         <value>auto</value>
+	 *         <a:documentation xml:lang="en">Hyphenate words</a:documentation>
+	 *         <value>manual</value>
+	 *         <a:documentation xml:lang="en">Only hyphenate words where there are soft hyphens (U+00AD)</a:documentation>
+	 *         <value>none</value>
+	 *         <a:documentation xml:lang="en">Never hyphenate words</a:documentation>
+	 *     </choice>
+	 * </px:type>
+	 */
+	$hyphenation: manual !default;
+
+	@if $hyphenation != manual {
+		:root {
+			hyphens: $hyphenation;
+		}
+	}
+}
+
+@media not embossed {
+	// Same option, but different description
+
+	/**
+	 * @var $hyphenation
+	 *
+	 * @brief Hyphenation
+	 *
+	 * Hyphenation policy.
+	 *
+	 * <px:type xmlns:px="http://www.daisy.org/ns/pipeline/xproc">
+	 *     <choice xmlns:a="http://relaxng.org/ns/compatibility/annotations/1.0">
+	 *         <value>auto</value>
+	 *         <a:documentation xml:lang="en">Hyphenate words</a:documentation>
+	 *         <value>manual</value>
+	 *         <a:documentation xml:lang="en">Only hyphenate words where there are soft hyphens (U+00AD)</a:documentation>
+	 *         <value>none</value>
+	 *         <a:documentation xml:lang="en">Never hyphenate words</a:documentation>
+	 *     </choice>
+	 * </px:type>
+	 */
+	$hyphenation: manual !default;
+
+	@if $hyphenation != manual {
+		:root {
+			hyphens: $hyphenation;
+		}
 	}
 }
 
@@ -119,7 +152,7 @@ ol[type="i"] { list-style-type: lower-roman; }
 ol[type="I"] { list-style-type: upper-roman; }
 
 /* handle ol[start] and li[value] */
-@-daisy-xslt "lists.xsl";
+@-daisy-xslt "braille/lists.xsl";
 
 /* ======= Simple braille formatting ======= */
 
@@ -201,5 +234,5 @@ wbr::before {
 // Note that having a media query should in theory be enough to make it a plain CSS import (see
 // https://sass-lang.com/documentation/at-rules/import/#plain-css-imports), but the url() function
 // appears to be also needed in practice.
-@import url("_volume-breaking.scss") embossed;
-@import url("_notes.scss") embossed;
+@import url("braille/_volume-breaking.scss") embossed;
+@import url("braille/_notes.scss") embossed;

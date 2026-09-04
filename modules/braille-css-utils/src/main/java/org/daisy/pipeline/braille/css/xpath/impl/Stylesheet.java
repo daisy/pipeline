@@ -10,13 +10,9 @@ import javax.xml.stream.XMLStreamWriter;
 import com.google.common.collect.Iterables;
 import com.google.common.collect.Iterators;
 
-import org.daisy.braille.css.BrailleCSSParserFactory.Context;
-import org.daisy.braille.css.BrailleCSSProperty.Content;
-import org.daisy.braille.css.PropertyValue;
-import org.daisy.pipeline.braille.css.impl.BrailleCssParser;
+import org.daisy.braille.css.InlineStyle;
+import org.daisy.braille.css.ContentList;
 import org.daisy.pipeline.braille.css.impl.BrailleCssSerializer;
-import org.daisy.pipeline.braille.css.impl.BrailleCssStyle;
-import org.daisy.pipeline.braille.css.impl.ContentList;
 import org.daisy.pipeline.braille.css.xpath.Style;
 
 public class Stylesheet extends Style {
@@ -24,10 +20,10 @@ public class Stylesheet extends Style {
 	// for use in Style.toString() and Style.put() only
 	public final static Stylesheet EMPTY = new Stylesheet();
 
-	public final BrailleCssStyle style;
+	public final InlineStyle style;
 
-	public static Stylesheet of(BrailleCssStyle style) {
-		if (style != null && style.underlyingObject instanceof org.daisy.pipeline.css.CounterStyle)
+	public static Stylesheet of(InlineStyle style) {
+		if (style != null && style.underlyingObject instanceof org.daisy.braille.css.CounterStyle)
 			return new CounterStyle(style);
 		else if (style == null || style.isEmpty())
 			return EMPTY;
@@ -35,7 +31,7 @@ public class Stylesheet extends Style {
 			return new Stylesheet(style);
 	}
 
-	protected Stylesheet(BrailleCssStyle style) {
+	protected Stylesheet(InlineStyle style) {
 		if (style == null || style.isEmpty())
 			throw new IllegalArgumentException();
 		this.style = style;
@@ -88,7 +84,7 @@ public class Stylesheet extends Style {
 			cz.vutbr.web.css.Declaration d = style.getDeclaration(key);
 			if (d != null)
 				return Optional.of(new Value(d));
-			BrailleCssStyle s = style.getNestedStyle(key);
+			InlineStyle s = style.getNestedStyle(key);
 			if (s != null)
 				return Optional.of(Stylesheet.of(s));
 		}
@@ -109,7 +105,7 @@ public class Stylesheet extends Style {
 	protected Optional<Style> remove(Iterator<String> keys) {
 		if (style == null)
 			return Optional.empty();
-		BrailleCssStyle s = style.remove(keys);
+		InlineStyle s = style.remove(keys);
 		if (s.isEmpty())
 			return Optional.empty();
 		else if (s != style)
@@ -134,12 +130,12 @@ public class Stylesheet extends Style {
 			return this.style != null ? Optional.of(this) : Optional.empty();
 		Style s = style.get();
 		if (s instanceof Stylesheet)
-			return Optional.of(Stylesheet.of((this.style != null ? this.style : BrailleCssStyle.EMPTY)
+			return Optional.of(Stylesheet.of((this.style != null ? this.style : InlineStyle.EMPTY)
 			                                 .add(key, ((Stylesheet)s).style)));
 		else if (s instanceof Value) {
 			Value v = (Value)s;
 			if (v.value instanceof ContentList)
-				return Optional.of(Stylesheet.of((this.style != null ? this.style : BrailleCssStyle.EMPTY)
+				return Optional.of(Stylesheet.of((this.style != null ? this.style : InlineStyle.EMPTY)
 				                                 .add(key, (ContentList)v.value)));
 		}
 		throw new IllegalArgumentException();
@@ -147,8 +143,8 @@ public class Stylesheet extends Style {
 
 	@Override
 	protected String toString(Style parent) {
-		BrailleCssStyle style = this.style;
-		BrailleCssStyle relativeTo; {
+		InlineStyle style = this.style;
+		InlineStyle relativeTo; {
 			if (parent != null) {
 				if (!(parent instanceof Stylesheet))
 					throw new IllegalArgumentException("Unexpected type for second argument: " + parent);
@@ -160,25 +156,25 @@ public class Stylesheet extends Style {
 			return "";
 		else if (style == null)
 			// we may need to add declarations to cancel parent declarations
-			style = BrailleCssStyle.EMPTY;
+			style = InlineStyle.EMPTY;
 		else if (relativeTo == null && parent != null)
 			// we may want to remove unneeded declarations
-			relativeTo = BrailleCssStyle.EMPTY;
-		return BrailleCssSerializer.getInstance().toString(style, relativeTo);
+			relativeTo = InlineStyle.EMPTY;
+		return style.toString(relativeTo);
 	}
 
 	@Override
 	protected String toPrettyString(String indentation) {
 		if (style != null)
-			return BrailleCssSerializer.getInstance().toString(style, indentation);
+			return style.toPrettyString(indentation);
 		else
 			return "";
 	}
 
 	@Override
 	protected void toAttributes(Style parent, XMLStreamWriter writer) throws XMLStreamException {
-		BrailleCssStyle style = this.style;
-		BrailleCssStyle relativeTo; {
+		InlineStyle style = this.style;
+		InlineStyle relativeTo; {
 			if (parent != null) {
 				if (!(parent instanceof Stylesheet))
 					throw new IllegalArgumentException("Unexpected type for second argument: " + parent);
@@ -190,10 +186,10 @@ public class Stylesheet extends Style {
 			return;
 		else if (style == null)
 			// we may need to add declarations to cancel parent declarations
-			style = BrailleCssStyle.EMPTY;
+			style = InlineStyle.EMPTY;
 		else if (relativeTo == null && parent != null)
 			// we may want to remove unneeded declarations
-			relativeTo = BrailleCssStyle.EMPTY;
+			relativeTo = InlineStyle.EMPTY;
 		BrailleCssSerializer.getInstance().toAttributes(style, relativeTo, writer);
 	}
 

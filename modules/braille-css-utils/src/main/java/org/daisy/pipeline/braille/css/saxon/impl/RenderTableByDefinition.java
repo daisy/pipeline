@@ -17,6 +17,7 @@ import net.sf.saxon.value.SequenceType;
 import org.daisy.common.saxon.SaxonInputValue;
 import org.daisy.common.saxon.SaxonOutputValue;
 import org.daisy.common.transform.TransformerException;
+import org.daisy.pipeline.braille.css.impl.TableAsList;
 
 import org.osgi.service.component.annotations.Component;
 

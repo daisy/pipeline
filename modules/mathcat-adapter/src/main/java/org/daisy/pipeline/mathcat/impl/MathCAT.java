@@ -9,6 +9,8 @@ import java.io.StringWriter;
 import java.net.URI;
 import java.net.URL;
 import java.nio.file.Files;
+import java.util.Collections;
+import java.util.HashMap;
 import java.util.Iterator;
 import java.util.Map;
 import java.util.NoSuchElementException;
@@ -18,6 +20,7 @@ import javax.xml.namespace.QName;
 import static javax.xml.stream.XMLStreamConstants.START_DOCUMENT;
 import static javax.xml.stream.XMLStreamConstants.START_ELEMENT;
 import javax.xml.stream.XMLStreamException;
+import javax.xml.XMLConstants;
 
 import javax.xml.parsers.DocumentBuilderFactory;
 import javax.xml.parsers.ParserConfigurationException;
@@ -47,6 +50,7 @@ import org.daisy.pipeline.braille.common.AbstractTransform;
 import org.daisy.pipeline.braille.common.AbstractTransformProvider;
 import org.daisy.pipeline.braille.common.AbstractTransformProvider.util.Iterables;
 import static org.daisy.pipeline.braille.common.AbstractTransformProvider.util.logCreate;
+import org.daisy.pipeline.braille.common.BrailleCode;
 import org.daisy.pipeline.braille.common.Query;
 import org.daisy.pipeline.braille.common.Query.Feature;
 import org.daisy.pipeline.braille.common.Query.MutableQuery;
@@ -62,6 +66,9 @@ import org.osgi.service.component.annotations.Component;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import org.w3c.dom.Attr;
+import org.w3c.dom.Document;
+import org.w3c.dom.NamedNodeMap;
 import org.w3c.dom.Node;
 
 import org.xml.sax.InputSource;
@@ -76,16 +83,37 @@ public class MathCAT extends SingleInSingleOutXMLTransformer implements TTSInput
 	private final static Logger logger = LoggerFactory.getLogger(MathCAT.class);
 	private final static String MIME_MATHML = "application/mathml+xml";
 	private static File rulesDir = null;
-	private final String brailleCode;
+	private final MathCode brailleCode;
+	private final boolean includeBrailleCodeInLanguage;
+
+	public enum MathCode {
+		NEMETH("Nemeth"),
+		UEB("UEB"),
+		VIETNAM("Vietnam"),
+		CMU("CMU"),
+		FINNISH("Finnish"),
+		SWEDISH("Swedish");
+
+		private final String stringValue;
+
+		MathCode(String stringValue) {
+			this.stringValue = stringValue;
+		}
+
+		@Override
+		public String toString() {
+			return stringValue;
+		}
+	}
 
 	public MathCAT() {
-		this(null);
+		this(null, false);
 	}
 
 	/**
 	 * @param brailleCode If not {@code null}, output braille, otherwise output speech.
 	 */
-	private MathCAT(String brailleCode) {
+	private MathCAT(MathCode brailleCode, boolean includeBrailleCodeInLanguage) {
 		if (rulesDir == null)
 			try {
 				String version = mathCAT(MathCat::getVersion);
@@ -103,6 +131,7 @@ public class MathCAT extends SingleInSingleOutXMLTransformer implements TTSInput
 				throw new IllegalStateException("Failed to initialize MathCAT", e);
 			}
 		this.brailleCode = brailleCode;
+		this.includeBrailleCodeInLanguage = includeBrailleCodeInLanguage;
 	}
 
 	@Override
@@ -142,19 +171,26 @@ public class MathCAT extends SingleInSingleOutXMLTransformer implements TTSInput
 			source = source.ensureSingleItem();
 			Locale language = params != null ? TTSInputProcessor.getLanguage(params).orElse(null) : null;
 			// drop unneeded namespace declarations in order to work around a bug in MathCAT
+			// also drop foreign (notably tts:*) attributes
 			SaxonBuffer buf = new SaxonBuffer(new Configuration());
 			deleteNamespaces(source, buf.asOutput());
 			buf.done();
 			source = buf.asInput();
 			Node mathmlNode = source.asNodeIterator().next();
+			if (mathmlNode instanceof Document)
+				mathmlNode = ((Document)mathmlNode).getDocumentElement();
 			String mathml = serializeXML(mathmlNode);
+			Attr langAttr = null; {
+				if (includeBrailleCodeInLanguage) {
+					NamedNodeMap attrs = mathmlNode.getAttributes();
+					if (attrs != null)
+						langAttr = (Attr)attrs.getNamedItemNS(XMLConstants.XML_NS_URI, "lang"); }}
 			try {
 				if (brailleCode != null) {
-					String mml = mathml;
 					String braille = mathCAT(m -> {
 							m.setRulesDir(rulesDir.getAbsolutePath());
 							m.setMathml(mathml);
-							m.setPreference("BrailleCode", brailleCode);
+							m.setPreference("BrailleCode", brailleCode.toString());
 							if (language != null)
 								m.setPreference("Language", language.toLanguageTag());
 							return m.getBraille("");
@@ -163,20 +199,63 @@ public class MathCAT extends SingleInSingleOutXMLTransformer implements TTSInput
 					try (BaseURIAwareXMLStreamWriter writer = result.asXMLStreamWriter()) {
 						writer.setBaseURI(URI.create(mathmlNode.getBaseURI()));
 						writer.writeStartDocument();
-						XMLStreamWriterHelper.writeStartElement(writer, new QName("http://www.w3.org/ns/xproc-step", "result", "c"));
+						XMLStreamWriterHelper.writeStartElement(
+							writer, new QName("http://www.w3.org/ns/xproc-step", "result", "c"));
+						if (langAttr != null)
+							XMLStreamWriterHelper.writeAttribute(
+								writer,
+								new QName(XMLConstants.XML_NS_URI, "lang", XMLConstants.XML_NS_PREFIX),
+								new BrailleCode(
+									brailleCode.toString(),
+									BrailleCode.Grade.NO_GRADE,
+									BrailleCode.Specialization.MATH
+								).toLanguageTag(parseLocale(langAttr.getNodeValue())).toLanguageTag());
 						writer.writeCharacters(braille);
 						writer.writeEndElement();
 						writer.writeEndDocument();
-					} catch (XMLStreamException e) {
-						throw new TransformerException(e);
 					}
 				} else {
+					Map<String,String> otherParams = new HashMap<>(); {
+						otherParams.put("speech-style", "ClearSpeak");
+						otherParams.put("verbosity", "Verbose");
+						otherParams.put("pause-factor", "100.0");
+						if (params != null) {
+							Map<String,String> m = TTSInputProcessor.getOtherParameters(params);
+							if (m != null) {
+								String prefix = "-mathcat-";
+								for (Map.Entry<String,String> param : m.entrySet()) {
+									String key = param.getKey();
+									String val = param.getValue();
+									if (key.startsWith(prefix))
+										key = key.substring(prefix.length());
+									if ("speech-style".equals(key)) {
+										if (val.equalsIgnoreCase("SimpleSpeak"))
+											otherParams.put(key, "SimpleSpeak");
+									} else if ("verbosity".equals(key)) {
+										if (val.equalsIgnoreCase("Terse"))
+											otherParams.put(key, "Terse");
+										else if (val.equalsIgnoreCase("Medium"))
+											otherParams.put(key, "Medium");
+									} else if ("pause-factor".equals(key)) {
+										if (val.endsWith("%"))
+											try {
+												float v = Float.parseFloat(val.substring(0, val.length() - 1));
+												if (v >= 0 && v <= 1000)
+													otherParams.put(key, "" + v);
+											} catch (NumberFormatException e) {
+											}
+									}
+								}
+							}
+						}
+					}
 					String ssml = mathCAT(m -> {
 							m.setRulesDir(rulesDir.getAbsolutePath());
 							m.setMathml(mathml);
 							m.setPreference("TTS", "SSML");
-							m.setPreference("SpeechStyle", "ClearSpeak");
-							m.setPreference("Verbosity", "Verbose");
+							m.setPreference("SpeechStyle", otherParams.get("speech-style"));
+							m.setPreference("Verbosity", otherParams.get("verbosity"));
+							m.setPreference("PauseFactor", otherParams.get("pause-factor"));
 							if (language != null)
 								m.setPreference("Language", language.toLanguageTag());
 							return m.getSpokenText();
@@ -210,10 +289,16 @@ public class MathCAT extends SingleInSingleOutXMLTransformer implements TTSInput
 					switch (event) {
 					case START_DOCUMENT:
 						writer.setBaseURI(reader.getBaseURI());
-						XMLStreamWriterHelper.writeDocument(writer, reader);
+						writer.writeStartDocument();
 						break;
 					case START_ELEMENT:
-						XMLStreamWriterHelper.writeElement(writer, reader);
+						XMLStreamWriterHelper.writeStartElement(writer, reader.getName());
+						for (int i = 0; i < reader.getAttributeCount(); i++)
+							if ("".equals(reader.getAttributeName(i).getNamespaceURI())
+							    || XMLConstants.XML_NS_URI.equals(reader.getAttributeName(i).getNamespaceURI()))
+								XMLStreamWriterHelper.writeAttribute(writer,
+								                                     reader.getAttributeName(i),
+								                                     reader.getAttributeValue(i));
 						break;
 					default:
 						XMLStreamWriterHelper.writeEvent(writer, reader);
@@ -309,9 +394,12 @@ public class MathCAT extends SingleInSingleOutXMLTransformer implements TTSInput
 			try {
 				if ("mathml".equals(q.removeOnly("input").getValue().get())) {
 					if (q.containsKey("math-translator"))
-						if (!"mathcat".equals(q.removeOnly("math-translator").getValue().get()))
+						if (!"mathcat".equalsIgnoreCase(q.removeOnly("math-translator").getValue().get()))
 							return empty;
-					for (Feature f : q.get("output"))
+					if (q.containsKey("translator"))
+						if (!"mathcat".equalsIgnoreCase(q.removeOnly("translator").getValue().get()))
+							return empty;
+					for (Feature f : q.removeAll("output"))
 						if (!"braille".equals(f.getValue().get()))
 							return empty;
 					Locale locale = null; {
@@ -333,20 +421,59 @@ public class MathCAT extends SingleInSingleOutXMLTransformer implements TTSInput
 								q.removeAll("document-locale");
 						}
 					}
-					String code = null; {
+					MathCode code = null; {
 						if (q.containsKey("math-code"))
-							code = q.removeOnly("math-code").getValue().get();
+							try {
+								code = MathCode.valueOf(MathCode.class, q.removeOnly("math-code").getValue().get().toUpperCase());
+							} catch (IllegalArgumentException e) {
+								return empty;
+							}
 					}
+					if (q.containsKey("system")) {
+						String system = q.removeOnly("system").getValue().get();
+						if ("braille".equals(system) || "braille-translator".equals(system))
+							;
+						else if (code == null)
+							try {
+								code = MathCode.valueOf(MathCode.class, system.toUpperCase());
+							} catch (IllegalArgumentException e) {
+								return empty;
+							}
+						else
+							return empty;
+					}
+					boolean includeBrailleCodeInLanguage = q.containsKey("include-braille-code-in-language")
+						&& q.removeOnly("include-braille-code-in-language").getValue().orElse("true").equalsIgnoreCase("true");
 					if (q.isEmpty()) {
-						if (code == null)
-							code = "Nemeth";
-						return Iterables.of(logCreate((Transform)new TransformImpl(new MathCAT(code))));
+						if (code == null) {
+							if (locale != null)
+								code = mathCodeFromLocale(locale);
+							if (code == null)
+								code = MathCode.NEMETH;
+						}
+						return Iterables.of(logCreate((Transform)new TransformImpl(new MathCAT(code, includeBrailleCodeInLanguage))));
 					}
 				}
 			} catch (IllegalStateException e) {
 				// thrown by Query.getOnly()
 			}
 			return empty;
+		}
+
+		private static MathCode mathCodeFromLocale(Locale locale) {
+			String language = locale.getLanguage().toLowerCase();
+			if (language.equals("en"))
+				return MathCode.NEMETH;
+			else if (language.equals("vi"))
+				return MathCode.VIETNAM;
+			else if (language.equals("es"))
+				return MathCode.CMU;
+			else if (language.equals("sv"))
+				return MathCode.SWEDISH;
+			else if (language.equals("fi"))
+				return MathCode.FINNISH;
+			else
+				return null;
 		}
 
 		private static class TransformImpl extends AbstractTransform implements XMLTransform {

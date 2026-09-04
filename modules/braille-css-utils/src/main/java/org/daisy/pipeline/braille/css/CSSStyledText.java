@@ -4,8 +4,9 @@ import java.util.HashMap;
 import java.util.Locale;
 import java.util.Map;
 
+import cz.vutbr.web.css.Declaration;
+
 import org.daisy.braille.css.SimpleInlineStyle;
-import org.daisy.pipeline.braille.css.impl.BrailleCssSerializer;
 
 /**
  * Note that <code>CSSStyledText</code> objects are not immutable because {@link SimpleInlineStyle}
@@ -82,7 +83,7 @@ public class CSSStyledText implements Cloneable {
 	public String toString() {
 		String s = text;
 		if (style != null && !style.isEmpty())
-			s += "{" + BrailleCssSerializer.getInstance().serializeDeclarationList(style) + "}";
+			s += "{" + Declaration.serializeDeclarationList(style, "; ") + "}";
 		if (language != null && !"und".equals(language.toLanguageTag()))
 			s += "{" + language.toLanguageTag() + "}";
 		return s;

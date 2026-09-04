@@ -39,15 +39,13 @@ public class ESpeakEngine extends TTSEngine {
 
 	private final String[] mCmd;
 	private final String mESpeakPath;
-	private final int mPriority;
 
 	private final static URL ssmlTransformer = URLs.getResourceFromJAR("/transform-ssml.xsl", ESpeakEngine.class);
 	private final static Logger mLogger = LoggerFactory.getLogger(ESpeakEngine.class);
 
-	public ESpeakEngine(ESpeakService eSpeakService, File eSpeakPath, int priority) {
-		super(eSpeakService);
+	public ESpeakEngine(ESpeakService eSpeakService, Map<String,String> params, File eSpeakPath) {
+		super(eSpeakService, params);
 		mESpeakPath = eSpeakPath.getAbsolutePath();
-		mPriority = priority;
 		mCmd = new String[]{
 		        mESpeakPath, "-m", "--stdout", "--stdin"
 		};
@@ -95,8 +93,7 @@ public class ESpeakEngine extends TTSEngine {
 	}
 
 	@Override
-	public Collection<Voice> getAvailableVoices() throws SynthesisException,
-	        InterruptedException {
+	public Collection<Voice> getAvailableVoices() throws SynthesisException, InterruptedException {
 		Collection<Voice> result;
 		try {
 			// First: get the list of all the available languages
@@ -121,7 +118,7 @@ public class ESpeakEngine extends TTSEngine {
 				)
 				.consumeError(mLogger)
 				.run();
-			
+
 			// Second: get the list of the voices for the found languages.
 			// White spaces are not allowed in voice names
 			result = new ArrayList<Voice>();
@@ -164,18 +161,11 @@ public class ESpeakEngine extends TTSEngine {
 		} catch (Throwable e) {
 			throw new SynthesisException(e);
 		}
-
 		return result;
 	}
 
 	@Override
-	public int getOverallPriority() {
-		return mPriority;
-	}
-
-	@Override
-	public TTSResource allocateThreadResources() throws SynthesisException,
-	        InterruptedException {
+	public TTSResource allocateThreadResources() throws SynthesisException, InterruptedException {
 		return new TTSResource();
 	}
 }

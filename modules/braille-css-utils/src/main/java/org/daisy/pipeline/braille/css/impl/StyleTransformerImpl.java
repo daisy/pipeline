@@ -6,20 +6,15 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
-import java.util.Optional;
 import java.util.Set;
 
 import cz.vutbr.web.css.CSSProperty;
 import cz.vutbr.web.css.Declaration;
 import cz.vutbr.web.css.Term;
 
-import org.daisy.braille.css.BrailleCSSParserFactory;
-import org.daisy.braille.css.BrailleCSSParserFactory.Context;
 import org.daisy.braille.css.PropertyValue;
 import org.daisy.braille.css.SimpleInlineStyle;
 import org.daisy.braille.css.SupportedBrailleCSS;
-import org.daisy.pipeline.braille.css.impl.BrailleCssParser.ParsedDeclaration;
-import org.daisy.pipeline.braille.css.impl.BrailleCssParser.ParsedDeclarations;
 import org.daisy.pipeline.braille.css.StyleTransformer;
 import org.daisy.pipeline.braille.css.xpath.Style;
 import org.daisy.pipeline.braille.css.xpath.impl.Stylesheet;
@@ -33,21 +28,12 @@ public class StyleTransformerImpl implements StyleTransformer {
 
 	private final SupportedBrailleCSS fromSupportedBrailleCSS;
 	private final SupportedBrailleCSS toSupportedBrailleCSS;
-	private final BrailleCssParser parser;
 	private final Set<String> propertiesWithDifferentDefault;
 
 	public StyleTransformerImpl(SupportedBrailleCSS fromSupportedBrailleCSS,
 	                            SupportedBrailleCSS toSupportedBrailleCSS) {
 		this.fromSupportedBrailleCSS = fromSupportedBrailleCSS;
 		this.toSupportedBrailleCSS = toSupportedBrailleCSS;
-		this.parser = new BrailleCssParser() {
-				@Override
-				public BrailleCSSParserFactory getBrailleCSSParserFactory() {
-					return null; }; // should be fine to return null (assuming parseInlineStyle() will not
-					                // be called on this parser object)
-				@Override
-				public Optional<SupportedBrailleCSS> getSupportedBrailleCSS(Context context) {
-					return Optional.of(toSupportedBrailleCSS); }};
 		this.propertiesWithDifferentDefault = new HashSet<>(); {
 			for (String p : toSupportedBrailleCSS.getDefinedPropertyNames())
 				if (fromSupportedBrailleCSS.isSupportedCSSProperty(p))
@@ -69,7 +55,7 @@ public class StyleTransformerImpl implements StyleTransformer {
 		Map<String,CSSProperty> properties = new HashMap<>();
 		Map<String,Term<?>> values = new HashMap<>();
 		Map<String,Declaration> sourceDeclarations = new HashMap<>();
-		List<ParsedDeclaration> declarations = new ArrayList<>();
+		List<PropertyValue> declarations = new ArrayList<>();
 		for (PropertyValue d : style) {
 			if (d.getSupportedBrailleCSS() != fromSupportedBrailleCSS)
 				throw new IllegalArgumentException();
@@ -95,24 +81,20 @@ public class StyleTransformerImpl implements StyleTransformer {
 				sourceDeclarations.put(p, d.getSourceDeclaration());
 		}
 		for (String p : toSupportedBrailleCSS.getDefinedPropertyNames()) {
-			CSSProperty property = null;
-			Term<?> value = null;
 			if (properties.containsKey(p))
-				declarations.add(new ParsedDeclaration(parser,
-				                                       Context.ELEMENT,
-				                                       p,
-				                                       properties.get(p),
-				                                       values.get(p),
-				                                       sourceDeclarations.get(p)));
+				declarations.add(new PropertyValue(p,
+				                                   properties.get(p),
+				                                   values.get(p),
+				                                   sourceDeclarations.get(p),
+				                                   toSupportedBrailleCSS));
 			else if (propertiesWithDifferentDefault.contains(p))
-				declarations.add(new ParsedDeclaration(parser,
-				                                       Context.ELEMENT,
-				                                       p,
-				                                       toSupportedBrailleCSS.getDefaultProperty(p),
-				                                       toSupportedBrailleCSS.getDefaultValue(p),
-				                                       null));
+				declarations.add(new PropertyValue(p,
+				                                   toSupportedBrailleCSS.getDefaultProperty(p),
+				                                   toSupportedBrailleCSS.getDefaultValue(p),
+				                                   null,
+				                                   toSupportedBrailleCSS));
 		}
-		return new ParsedDeclarations(parser, Context.ELEMENT, declarations);
+		return new SimpleInlineStyle(declarations);
 	}
 
 	@Override
@@ -124,6 +106,6 @@ public class StyleTransformerImpl implements StyleTransformer {
 			? fs.style.asSimpleInlineStyle(false)
 			: SimpleInlineStyle.EMPTY;
 		s = transform(s);
-		return Stylesheet.of(BrailleCssStyle.of(s));
+		return Stylesheet.of(BrailleCssParser.getInstance().create(s));
 	}
 }

@@ -70,7 +70,7 @@
 		         and namespace-uri()=namespace-uri-from-QName($tmp-sentence-tag)]"
 		mode="sentence-elements" priority="2">
     <d:sentence element="{generate-id(.)}">
-      <xsl:copy-of select="@xml:lang"/> <!-- doesn't always exist -->
+      <xsl:copy-of select="@xml:lang|@id"/> <!-- doesn't always exist -->
     </d:sentence>
   </xsl:template>
 
@@ -82,8 +82,9 @@
   <xsl:template mode="sentence-elements" priority="3"
       match="*[@pxi:special-sentence or
 	     ($exclusive-sentence-tag = 'true' and local-name() = $output-sentence-tag)]">
-    <!-- TODO: copy the @xml:lang -->
-    <d:sentence element="{generate-id(.)}" recycled="1"/>
+    <d:sentence element="{generate-id(.)}" recycled="1">
+      <xsl:copy-of select="@xml:lang|@id"/> <!-- doesn't always exist -->
+    </d:sentence>
     <!-- Warning: a 'special-sentence', such as noteref, is unlikely
          to be stamped as 'recycled' because it is usually the child
          of a tmp:sentence (not the other way around). -->
@@ -92,7 +93,7 @@
   <xsl:template match="d:sentences" mode="sentence-ids" priority="1">
     <xsl:call-template name="pf:next-match-with-generated-ids">
       <xsl:with-param name="prefix" select="'id_'"/>
-      <xsl:with-param name="for-elements" select="*"/>
+      <xsl:with-param name="for-elements" select="*[not(@id)]"/>
       <xsl:with-param name="in-use" select="collection()[1]//*/@id"/>
     </xsl:call-template>
   </xsl:template>
@@ -105,7 +106,9 @@
 
   <xsl:template match="d:sentence" mode="sentence-ids">
     <xsl:copy>
-      <xsl:call-template name="pf:generate-id"/>
+      <xsl:if test="not(@id)">
+	<xsl:call-template name="pf:generate-id"/>
+      </xsl:if>
       <xsl:sequence select="@*|node()"/>
     </xsl:copy>
   </xsl:template>

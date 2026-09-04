@@ -36,7 +36,7 @@ public class MockTTS implements TTSService {
 	
 	@Override
 	public TTSEngine newEngine(Map<String,String> params) throws Throwable {
-		return new TTSEngine(MockTTS.this) {
+		return new TTSEngine(MockTTS.this, params) {
 			
 			@Override
 			public SynthesisResult synthesize(XdmNode sentence, Voice voice, TTSResource threadResources)

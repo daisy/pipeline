@@ -6,12 +6,12 @@
   <parent>
     <groupId>org.daisy.pipeline.modules</groupId>
     <artifactId>modules-parent</artifactId>
-    <version>1.15.6-SNAPSHOT</version>
+    <version>1.15.6</version>
     <relativePath>../parent/</relativePath>
   </parent>
 
   <artifactId>dtbook-to-daisy3</artifactId>
-  <version>4.1.2-SNAPSHOT</version>
+  <version>4.1.2</version>
   <packaging>bundle</packaging>
 
   <name>DAISY Pipeline 2 module :: DTBook to DAISY 3</name>
@@ -173,6 +173,24 @@
   <build>
     <plugins>
       <plugin>
+        <groupId>org.daisy.pipeline.build</groupId>
+        <artifactId>ds-to-spi-maven-plugin</artifactId>
+        <executions>
+          <execution>
+            <id>generate-spi-test-classes</id>
+            <phase>process-test-sources</phase>
+            <goals>
+              <goal>generate-spi-test-classes</goal>
+            </goals>
+            <configuration>
+              <includes>
+                  MockEncoder
+              </includes>
+            </configuration>
+          </execution>
+        </executions>
+      </plugin>
+      <plugin>
         <groupId>org.apache.maven.plugins</groupId>
         <artifactId>maven-surefire-plugin</artifactId>
         <configuration>
@@ -180,32 +198,6 @@
             <target.dir>${project.build.directory}</target.dir>
           </systemPropertyVariables>
         </configuration>
-        <!--
-            for some reason XProcSpecTest fails with OSGi if FullConversionTest is also present,
-            therefore run them in separate phases
-        -->
-        <executions>
-          <execution>
-            <id>default-test</id>
-            <configuration>
-              <excludes>
-                <exclude>**/FullConversionTest.java</exclude>
-              </excludes>
-            </configuration>
-          </execution>
-          <execution>
-            <id>FullConversionTest</id>
-            <phase>test</phase>
-            <goals>
-              <goal>test</goal>
-            </goals>
-            <configuration>
-              <includes>
-                <include>**/FullConversionTest.java</include>
-              </includes>
-            </configuration>
-          </execution>
-        </executions>
       </plugin>
     </plugins>
   </build>

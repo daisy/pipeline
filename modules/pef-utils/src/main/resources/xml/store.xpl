@@ -123,8 +123,8 @@
     <!-- ============ -->
     
     <p:choose px:progress=".01">
-        <p:when test="not($pef-href='')">
-            <p:identity px:message="Storing PEF">
+        <p:when test="not($pef-href='')" px:message="Storing PEF">
+            <p:identity>
                 <p:input port="source">
                     <p:pipe step="store" port="source"/>
                 </p:input>
