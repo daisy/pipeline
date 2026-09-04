@@ -168,7 +168,7 @@
         <dtbook version="2005-3" xml:lang="en" xmlns="http://www.daisy.org/z3986/2005/dtbook/">
           <head>
             <meta name="dtb:uid" content="test"/>
-            <meta name="dtb:generator" content="DAISY Pipeline - Word to DTBook 1.1.3-SNAPSHOT"/>
+            <meta name="dtb:generator" content="DAISY Pipeline - Word to DTBook 1.1.3"/>
             <meta name="dc:Title" content="doctitle"/>
             <meta name="dc:Creator" content="docauthor"/>
             <meta name="dc:Identifier" content="test"/>
