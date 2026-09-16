@@ -16,9 +16,11 @@ import com.xmlcalabash.core.XProcRuntime;
 import com.xmlcalabash.runtime.XAtomicStep;
 
 import org.daisy.common.file.URLs;
+import org.daisy.common.saxon.SaxonInputValue;
 import org.daisy.common.transform.InputValue;
 import org.daisy.common.transform.Mult;
 import org.daisy.common.transform.SingleInSingleOutXMLTransformer;
+import org.daisy.common.transform.TransformerException;
 import org.daisy.common.transform.XMLInputValue;
 import org.daisy.common.transform.XMLOutputValue;
 import org.daisy.common.xproc.calabash.XProcBasedTransformer;
@@ -30,8 +32,6 @@ import org.daisy.pipeline.braille.common.AbstractTransform;
 import org.daisy.pipeline.braille.common.AbstractTransformProvider;
 import org.daisy.pipeline.braille.common.AbstractTransformProvider.util.Iterables;
 import static org.daisy.pipeline.braille.common.AbstractTransformProvider.util.logCreate;
-import static org.daisy.pipeline.braille.common.AbstractTransformProvider.util.logSelect;
-import org.daisy.pipeline.braille.common.BrailleTranslator;
 import org.daisy.pipeline.braille.common.BrailleTranslatorRegistry;
 import org.daisy.pipeline.braille.common.Query;
 import org.daisy.pipeline.braille.common.Query.Feature;
@@ -48,9 +48,11 @@ import org.osgi.service.component.annotations.Reference;
 import org.osgi.service.component.annotations.ReferenceCardinality;
 import org.osgi.service.component.annotations.ReferencePolicy;
 
-import static org.slf4j.helpers.NOPLogger.NOP_LOGGER;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+
+import org.w3c.dom.Document;
+import org.w3c.dom.Node;
 
 /**
  * @see <a href="../../../../../../../../../doc/">User documentation</a>.
@@ -102,23 +104,20 @@ public interface DotifyCSSStyledDocumentTransform {
 						forcePretranslation = true;
 						q.removeOnly("force-pre-translation");
 					}
+
+					// not checking (yet) whether these queries return something because we want to
+					// allow specifying the query in the input (@text-transform rules)
 					Query textTransformQuery = mutableQuery(q).add("input", "text-css").add("output", "braille");
-					if (logSelect(textTransformQuery, translatorRegistry.getWithHyphenator(textTransformQuery)).apply(NOP_LOGGER)
-					                                                                                           .iterator()
-					                                                                                           .hasNext()) {
-						MutableQuery blockTransformQuery = null; {
-							// only pre-translate if an intermediary OBFL with braille content is requested
-							if (obfl && braille || forcePretranslation) {
-								blockTransformQuery = mutableQuery(q).add("input", "css")
-								                                     .add("output", "css")
-								                                     .add("output", "braille");
-								if (!logSelect(blockTransformQuery, translatorRegistry).apply(NOP_LOGGER).iterator().hasNext())
-									return empty;
-							}
-						}
-						return AbstractTransformProvider.util.Iterables.of(
-							logCreate(new TransformImpl(obfl, blockTransformQuery, textTransformQuery))); }}}
-			catch (IllegalStateException e) {}
+					MutableQuery blockTransformQuery = null; {
+						// only pre-translate if an intermediary OBFL with braille content is requested
+						if (obfl && braille || forcePretranslation)
+							blockTransformQuery = mutableQuery(q).add("input", "css")
+							                                     .add("output", "css")
+							                                     .add("output", "braille"); }
+					return AbstractTransformProvider.util.Iterables.of(
+						logCreate(new TransformImpl(obfl, blockTransformQuery, textTransformQuery)));
+				}
+			} catch (IllegalStateException e) {}
 			return empty;
 		}
 		
@@ -127,31 +126,17 @@ public interface DotifyCSSStyledDocumentTransform {
 			private final String output;
 			private final Query blockTransformQuery;
 			private final Query textTransformQuery;
-			private final Map<String,String> options;
-			
+
+			/**
+			 * Note that the braille translator used by this transformer is determined by the given
+			 * {@code textTransformQuery}, and the input XML (possibly containing CSS
+			 * {@code @text-transform} rules). It is not guaranteed that the transformer can handle
+			 * all input because it may fail to select a braille translator for it.
+			 */
 			private TransformImpl(boolean obfl,
 			                      Query blockTransformQuery,
 			                      Query textTransformQuery) {
-				MutableQuery mode = mutableQuery(textTransformQuery);
-				String locale = "und";
-				if (mode.containsKey("document-locale"))
-					locale = mode.removeOnly("document-locale").getValue().get();
-				// (input:text-css) is assumed
-				Iterator<Feature> input = mode.get("input").iterator();
-				while (input.hasNext())
-					if ("text-css".equals(input.next().getValue().get()))
-						input.remove();
-				// (output:braille) is assumed
-				Iterator<Feature> output = mode.get("output").iterator();
-				while (output.hasNext())
-					if ("braille".equals(output.next().getValue().get()))
-						output.remove();
 				this.output = obfl ? "obfl" : "pef";
-				options = ImmutableMap.of(
-					"output", this.output,
-					"css-block-transform", blockTransformQuery != null ? blockTransformQuery.toString() : "",
-					"document-locale", locale,
-					"text-transform", mode.toString());
 				this.blockTransformQuery = blockTransformQuery;
 				this.textTransformQuery = textTransformQuery;
 			}
@@ -163,9 +148,32 @@ public interface DotifyCSSStyledDocumentTransform {
 						public Runnable transform(XMLInputValue<?> source, XMLOutputValue<?> result, InputValue<?> params) {
 							return () -> {
 								Map<QName,InputValue<?>> options = new HashMap<>();
-								for (String option : TransformImpl.this.options.keySet())
-									options.put(new QName(option), new InputValue<>(TransformImpl.this.options.get(option)));
+								options.put(new QName("output"), new InputValue<>(TransformImpl.this.output));
+
+								// analyze the input to get CSS and check if a translator can be selected
+								XMLInputValue<?> sourceCopy = source;
+								String style = null;
+								URI styleBaseURI = null;
+								{
+									if (!(source instanceof SaxonInputValue))
+										throw new IllegalArgumentException();
+									Mult<SaxonInputValue> m = ((SaxonInputValue)source).mult(2);
+									sourceCopy = m.get();
+									Node doc = m.get().ensureSingleItem().asNodeIterator().next();
+									if (!(doc instanceof Document))
+										throw new TransformerException(new IllegalArgumentException());
+									style = (((Document)doc).getDocumentElement()).getAttribute("style");
+									styleBaseURI = URLs.asURI(((Document)doc).getBaseURI());
+									if (!translatorRegistry.getWithHyphenator(textTransformQuery, style, styleBaseURI, false)
+									                       .iterator().hasNext())
+										throw new TransformerException(
+											new IllegalArgumentException(
+												"No translator available for query '" + textTransformQuery + "' and given input CSS."));
+								}
+
+								// process parameters
 								InputValue<?> paramsCopy = params;
+								String brailleCharset = null;
 								try {
 									Mult<? extends InputValue<?>> m = params.mult(2); // multiply params input
 									paramsCopy = m.get();
@@ -207,19 +215,15 @@ public interface DotifyCSSStyledDocumentTransform {
 														Table previewTable = tableRegistry.get(query((String)v)).iterator().next();
 														// Check if the output charset of the braille translator can be
 														// set to this table. If not, ignore preview-table.
-														MutableQuery q = mutableQuery(textTransformQuery).add("braille-charset",
-														                                                      previewTable.getIdentifier());
-														if (logSelect(q, translatorRegistry).apply(NOP_LOGGER).iterator().hasNext()) {
-															q.removeAll("document-locale");
-															options.put(new QName("css-block-transform"),
-															            new InputValue<>(
-															                blockTransformQuery != null
-															                    ? mutableQuery(blockTransformQuery)
-															                          .add("braille-charset", previewTable.getIdentifier())
-															                          .toString()
-															                    : ""));
-															options.put(new QName("braille-charset"),
-															            new InputValue<>(previewTable.getIdentifier()));
+														if (translatorRegistry.getWithHyphenator(
+														        mutableQuery(textTransformQuery).add("braille-charset",
+														                                             previewTable.getIdentifier()),
+														        style,
+														        styleBaseURI,
+														        false)
+														    .iterator().hasNext()) {
+															brailleCharset = previewTable.getIdentifier();
+															options.put(new QName("braille-charset"), new InputValue<>(brailleCharset));
 														}
 													} catch (NoSuchElementException e) {
 													}
@@ -229,12 +233,34 @@ public interface DotifyCSSStyledDocumentTransform {
 										}
 								} catch (UnsupportedOperationException e) {
 								}
+								MutableQuery mode = mutableQuery(textTransformQuery);
+								String locale = "und"; {
+									if (mode.containsKey("document-locale"))
+										locale = mode.removeOnly("document-locale").getValue().get();
+									// (input:text-css) is assumed
+									Iterator<Feature> input = mode.get("input").iterator();
+									while (input.hasNext())
+										if ("text-css".equals(input.next().getValue().get()))
+											input.remove();
+									// (output:braille) is assumed
+									Iterator<Feature> output = mode.get("output").iterator();
+									while (output.hasNext())
+										if ("braille".equals(output.next().getValue().get()))
+											output.remove();
+								}
+								options.put(new QName("document-locale"), new InputValue<>(locale));
+								options.put(new QName("default-mode"), new InputValue<>(mode.toString()));
+								if (blockTransformQuery != null)
+									options.put(new QName("css-block-transform"),
+									            new InputValue<>(brailleCharset != null
+									                             ? mutableQuery(blockTransformQuery).add("braille-charset", brailleCharset).toString()
+									                             : blockTransformQuery.toString()));
 								new XProcBasedTransformer(
 									href,
 									options
 								).newStep(runtime, step, monitor, properties).transform(
 									ImmutableMap.of(
-										new QName("source"), source,
+										new QName("source"), sourceCopy,
 										new QName("parameters"), paramsCopy),
 									ImmutableMap.of(
 										new QName("result"), result)

@@ -15,9 +15,9 @@
 	<p:input port="parameters" kind="parameter" primary="false"/>
 	
 	<p:option name="output" select="pef"/> <!-- pef | obfl -->
-	<p:option name="css-block-transform" required="true"/> <!-- empty means disable pre-translation -->
 	<p:option name="document-locale" required="true"/>
-	<p:option name="text-transform" required="true"/>
+	<p:option name="default-mode" required="true"/>
+	<p:option name="css-block-transform" select="()"/> <!-- empty means disable pre-translation -->
 	<p:option name="braille-charset" select="''"/>
 	<p:option name="medium" select="'embossed'"/>
 	<p:option name="skip-margin-top-of-page" select="false()"/>
@@ -49,7 +49,7 @@
 	</cx:import>
 	
 	<p:choose px:progress=".12">
-		<p:when test="$css-block-transform!=''">
+		<p:when test="exists($css-block-transform)">
 			<px:transform px:message="Pre-translating document with {
 			                            replace($css-block-transform,'\((input|output):css\)','')}">
 				<p:with-option name="query" select="$css-block-transform"/>
@@ -65,7 +65,7 @@
 	
 	<pxi:css-to-obfl px:message="Transforming from CSS to OBFL" px:progress=".83">
 		<p:with-option name="document-locale" select="$document-locale"/>
-		<p:with-option name="text-transform" select="$text-transform"/>
+		<p:with-option name="default-mode" select="$default-mode"/>
 		<p:with-option name="braille-charset" select="$braille-charset"/>
 		<p:with-option name="medium" select="pf:css-parse-medium($medium)"/>
 		<p:with-option name="skip-margin-top-of-page" select="$skip-margin-top-of-page"/>

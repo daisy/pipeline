@@ -19,7 +19,7 @@
       <p:output port="obfl" sequence="false">
         <p:pipe step="obfl-final" port="result"/>
       </p:output>
-      <p:option name="text-transform" select="'(input:braille)'"/>
+      <p:option name="default-mode" select="'(input:braille)'"/>
       <p:option name="braille-charset" select="''"/>
       <p:option name="skip-margin-top-of-page" select="'false'"/>
       <p:variable name="allow-text-overflow-trimming" select="'true'"/>
@@ -31,7 +31,7 @@
       <pxi:css-to-obfl px:message="css-to-obfl" px:progress=".89">
         <p:with-option name="medium" select="pf:css-parse-medium('(width:40) AND (height:25) AND (-daisy-duplex)')"/>
         <p:with-option name="document-locale" select="(/*/@xml:lang,'und')[1]"/>
-        <p:with-option name="text-transform" select="$text-transform"/>
+        <p:with-option name="default-mode" select="$default-mode"/>
         <p:with-option name="braille-charset" select="$braille-charset"/>
         <p:with-option name="skip-margin-top-of-page" select="$skip-margin-top-of-page"/>
       </pxi:css-to-obfl>
@@ -581,7 +581,7 @@
           </doc>
         </x:document>
       </x:input>
-      <x:option name="text-transform" select="'(number-translator)'"/>
+      <x:option name="default-mode" select="'(number-translator)'"/>
     </x:call>
     <x:context label="obfl">
       <x:document type="port" port="obfl"/>
@@ -2242,7 +2242,7 @@
           </ul>
         </x:document>
       </x:input>
-      <x:option name="text-transform" select="'(number-translator)'"/>
+      <x:option name="default-mode" select="'(number-translator)'"/>
     </x:call>
     <x:context label="obfl">
       <x:document type="port" port="obfl"/>
@@ -2353,7 +2353,7 @@
           </doc>
         </x:document>
       </x:input>
-      <x:option name="text-transform" select="'(number-translator)'"/>
+      <x:option name="default-mode" select="'(number-translator)'"/>
     </x:call>
     <x:context label="obfl">
       <x:document type="port" port="obfl"/>
@@ -2552,7 +2552,7 @@
           </doc>
         </x:document>
       </x:input>
-      <x:option name="text-transform" select="'(number-translator)'"/>
+      <x:option name="default-mode" select="'(number-translator)'"/>
     </x:call>
     <x:context label="obfl">
       <x:document type="port" port="obfl"/>
@@ -2713,7 +2713,7 @@
           </doc>
         </x:document>
       </x:input>
-      <x:option name="text-transform" select="'(number-translator)'"/>
+      <x:option name="default-mode" select="'(number-translator)'"/>
     </x:call>
     <x:context label="obfl">
       <x:document type="port" port="obfl"/>
@@ -4073,7 +4073,7 @@
           </doc>
         </x:document>
       </x:input>
-      <x:option name="text-transform" select="'(number-translator)'"/>
+      <x:option name="default-mode" select="'(number-translator)'"/>
     </x:call>
     <x:context label="obfl">
       <x:document type="port" port="obfl"/>
@@ -4160,7 +4160,7 @@
           </doc>
         </x:document>
       </x:input>
-      <x:option name="text-transform" select="'(number-translator)'"/>
+      <x:option name="default-mode" select="'(number-translator)'"/>
     </x:call>
     <x:context label="obfl">
       <x:document type="port" port="obfl"/>
@@ -4884,7 +4884,7 @@
           </doc>
         </x:document>
       </x:input>
-      <x:option name="text-transform" select="'(number-translator)'"/>
+      <x:option name="default-mode" select="'(number-translator)'"/>
     </x:call>
     <x:context label="obfl">
       <x:document type="port" port="obfl"/>
@@ -5140,7 +5140,7 @@
           </doc>
         </x:document>
       </x:input>
-      <x:option name="text-transform" select="'(number-translator)'"/>
+      <x:option name="default-mode" select="'(number-translator)'"/>
     </x:call>
     <x:context label="obfl">
       <x:document type="port" port="obfl"/>
@@ -5293,7 +5293,7 @@
           </doc>
         </x:document>
       </x:input>
-      <x:option name="text-transform" select="'(number-translator)'"/>
+      <x:option name="default-mode" select="'(number-translator)'"/>
     </x:call>
     <x:context label="obfl">
       <x:document type="port" port="obfl"/>
@@ -6484,7 +6484,7 @@
           </table>
         </x:document>
       </x:input>
-      <x:option name="text-transform" select="'(number-translator)'"/>
+      <x:option name="default-mode" select="'(number-translator)'"/>
     </x:call>
     <x:context label="obfl">
       <x:document type="port" port="obfl"/>
@@ -7184,7 +7184,7 @@
           </body>
         </x:document>
       </x:input>
-      <x:option name="text-transform" select="'(number-translator)'"/>
+      <x:option name="default-mode" select="'(number-translator)'"/>
     </x:call>
     <x:context label="obfl">
       <x:document type="port" port="obfl"/>
@@ -7430,7 +7430,7 @@
           </body>
         </x:document>
       </x:input>
-      <x:option name="text-transform" select="'(number-translator)'"/>
+      <x:option name="default-mode" select="'(number-translator)'"/>
     </x:call>
     <x:context label="obfl">
       <x:document type="port" port="obfl"/>
@@ -7903,7 +7903,7 @@
           </doc>
         </x:document>
       </x:input>
-      <x:option name="text-transform" select="'(number-translator)'"/>
+      <x:option name="default-mode" select="'(number-translator)'"/>
     </x:call>
     <x:context label="obfl">
       <x:document type="port" port="obfl"/>
@@ -8251,7 +8251,7 @@
           </doc>
         </x:document>
       </x:input>
-      <x:option name="text-transform" select="'(number-translator)'"/>
+      <x:option name="default-mode" select="'(number-translator)'"/>
     </x:call>
     <x:context label="obfl">
       <x:document type="port" port="obfl"/>
@@ -8543,7 +8543,7 @@
           </body>
         </x:document>
       </x:input>
-      <x:option name="text-transform" select="'(number-translator)'"/>
+      <x:option name="default-mode" select="'(number-translator)'"/>
     </x:call>
     <x:context label="obfl">
       <x:document type="port" port="obfl"/>
@@ -8655,7 +8655,7 @@
           </doc>
         </x:document>
       </x:input>
-      <x:option name="text-transform" select="'(number-translator)'"/>
+      <x:option name="default-mode" select="'(number-translator)'"/>
     </x:call>
     <x:context label="obfl">
       <x:document type="port" port="obfl"/>
@@ -9462,7 +9462,7 @@
           </body>
         </x:document>
       </x:input>
-      <x:option name="text-transform" select="'(number-translator)'"/>
+      <x:option name="default-mode" select="'(number-translator)'"/>
     </x:call>
     <x:context label="obfl">
       <x:document type="port" port="obfl"/>
@@ -9705,7 +9705,7 @@
           </doc>
         </x:document>
       </x:input>
-      <x:option name="text-transform" select="'(number-translator)'"/>
+      <x:option name="default-mode" select="'(number-translator)'"/>
     </x:call>
     <x:context label="obfl">
       <x:document type="port" port="obfl"/>
@@ -9888,7 +9888,7 @@
           </doc>
         </x:document>
       </x:input>
-      <x:option name="text-transform" select="'(number-translator)'"/>
+      <x:option name="default-mode" select="'(number-translator)'"/>
     </x:call>
     <x:context label="obfl">
       <x:document type="port" port="obfl"/>
@@ -10163,7 +10163,7 @@
           </doc>
         </x:document>
       </x:input>
-      <x:option name="text-transform" select="'(number-translator)'"/>
+      <x:option name="default-mode" select="'(number-translator)'"/>
     </x:call>
     <x:context label="obfl">
       <x:document type="port" port="obfl"/>
@@ -10237,7 +10237,7 @@
           </doc>
         </x:document>
       </x:input>
-      <x:option name="text-transform" select="'(number-translator)'"/>
+      <x:option name="default-mode" select="'(number-translator)'"/>
     </x:call>
     <x:context label="obfl">
       <x:document type="port" port="obfl"/>
@@ -10330,7 +10330,7 @@
           </doc>
         </x:document>
       </x:input>
-      <x:option name="text-transform" select="'(number-translator)'"/>
+      <x:option name="default-mode" select="'(number-translator)'"/>
     </x:call>
     <x:context label="obfl">
       <x:document type="port" port="obfl"/>
@@ -11451,7 +11451,7 @@
           </doc>
         </x:document>
       </x:input>
-      <x:option name="text-transform" select="'(number-translator)'"/>
+      <x:option name="default-mode" select="'(number-translator)'"/>
     </x:call>
     <x:context label="obfl">
       <x:document type="port" port="obfl"/>
@@ -11697,7 +11697,7 @@
           </doc>
         </x:document>
       </x:input>
-      <x:option name="text-transform" select="'(number-translator)'"/>
+      <x:option name="default-mode" select="'(number-translator)'"/>
     </x:call>
     <x:context label="obfl">
       <x:document type="port" port="obfl"/>
@@ -12039,7 +12039,7 @@
           </doc>
         </x:document>
       </x:input>
-      <x:option name="text-transform" select="'(number-translator)'"/>
+      <x:option name="default-mode" select="'(number-translator)'"/>
     </x:call>
     <x:context label="obfl">
       <x:document type="port" port="obfl"/>
@@ -12673,7 +12673,7 @@
           </doc>
         </x:document>
       </x:input>
-      <x:option name="text-transform" select="'(number-translator)'"/>
+      <x:option name="default-mode" select="'(number-translator)'"/>
     </x:call>
     <x:context label="obfl">
       <x:document type="port" port="obfl"/>
@@ -12885,7 +12885,7 @@
           </doc>
         </x:document>
       </x:input>
-      <x:option name="text-transform" select="'(number-translator)'"/>
+      <x:option name="default-mode" select="'(number-translator)'"/>
     </x:call>
     <x:context label="obfl">
       <x:document type="port" port="obfl"/>
@@ -13445,7 +13445,7 @@
           </doc>
         </x:document>
       </x:input>
-      <x:option name="text-transform" select="'(number-translator)'"/>
+      <x:option name="default-mode" select="'(number-translator)'"/>
     </x:call>
     <x:context label="obfl">
       <x:document type="port" port="obfl"/>
@@ -13986,7 +13986,7 @@
           </body>
         </x:document>
       </x:input>
-      <x:option name="text-transform" select="'(number-translator)'"/>
+      <x:option name="default-mode" select="'(number-translator)'"/>
     </x:call>
     <x:context label="obfl">
       <x:document type="port" port="obfl"/>
@@ -14819,7 +14819,7 @@
           </doc>
         </x:document>
       </x:input>
-      <x:option name="text-transform" select="'(number-translator)'"/>
+      <x:option name="default-mode" select="'(number-translator)'"/>
     </x:call>
     <x:context label="obfl">
       <x:document type="port" port="obfl"/>
@@ -15317,7 +15317,7 @@
           </doc>
         </x:document>
       </x:input>
-      <x:option name="text-transform" select="'(number-translator)'"/>
+      <x:option name="default-mode" select="'(number-translator)'"/>
     </x:call>
     <x:context label="obfl">
       <x:document type="port" port="obfl"/>
@@ -16142,7 +16142,7 @@
           </body>
         </x:document>
       </x:input>
-      <x:option name="text-transform" select="'(number-translator)'"/>
+      <x:option name="default-mode" select="'(number-translator)'"/>
     </x:call>
     <x:context label="obfl">
       <x:document type="port" port="obfl"/>
@@ -16672,7 +16672,7 @@
            select NumberBrailleTranslator using @text-transform. We can't do this with
            "(input:braille)".
        -->
-      <x:option name="text-transform" select="'(document-locale:und-Brai)'"/>
+      <x:option name="default-mode" select="'(document-locale:und-Brai)'"/>
     </x:call>
     <x:context label="obfl">
       <x:document type="port" port="obfl"/>
@@ -17211,7 +17211,7 @@
           </doc>
         </x:document>
       </x:input>
-      <x:option name="text-transform" select="'(system:ueb)(grade:1)'"/>
+      <x:option name="default-mode" select="'(system:ueb)(grade:1)'"/>
     </x:call>
     <x:context label="obfl">
       <x:document type="port" port="obfl"/>
@@ -17437,7 +17437,7 @@
           </doc>
         </x:document>
       </x:input>
-      <x:option name="text-transform" select="'(system:ueb)(grade:1)'"/>
+      <x:option name="default-mode" select="'(system:ueb)(grade:1)'"/>
     </x:call>
     <x:context label="obfl">
       <x:document type="port" port="obfl"/>

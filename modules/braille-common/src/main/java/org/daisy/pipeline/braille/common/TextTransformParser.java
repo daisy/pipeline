@@ -25,6 +25,9 @@ public class TextTransformParser {
 	/**
 	 * Parse <code>@text-transform</code> rules with <code>system: braille-translator</code> and
 	 * return them as a set of named queries.
+	 *
+	 * @param baseQuery When not {@code null}, will be used as the base query for adding the
+	 *                  features defined in the {@code @text-transform} rules.
 	 */
 	public static Map<String,Query> getBrailleTranslatorQueries(String style, URI baseURI, Query baseQuery) {
 		if (style != null && !"".equals(style)) {
@@ -48,7 +51,7 @@ public class TextTransformParser {
 				if ("liblouis".equals(system)) {
 					system = "braille";
 					translator = "liblouis"; }
-				MutableQuery query = mutableQuery(baseQuery);
+				MutableQuery query = baseQuery != null ? mutableQuery(baseQuery) : mutableQuery();
 				// System could be "braille" or something else. Because at this point DAISY Pipeline
 				// does not support any other systems than braille systems, we assume that
 				// "something else" could be a feature that Liblouis or another translator provider

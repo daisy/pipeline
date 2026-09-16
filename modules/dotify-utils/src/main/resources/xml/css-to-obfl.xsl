@@ -26,7 +26,7 @@
     <xsl:param name="braille-charset-table" as="xs:string" required="yes"/>
     <xsl:param name="page-counters" as="xs:string*" required="yes"/>
     <xsl:param name="volume-transition" as="item()?" required="no"/>
-    <xsl:param name="default-text-transform" as="xs:string" required="yes"/>
+    <xsl:param name="default-mode" as="xs:string" required="yes"/>
     <xsl:param name="text-transforms" as="item()?" required="no"/>
     <xsl:param name="hyphenation-resources" as="item()?" required="no"/>
     <xsl:param name="counter-styles" as="item()?" required="no"/>
@@ -302,8 +302,8 @@
                 <xsl:if test="$braille-charset-table!=''">
                     <daisy:braille-charset><xsl:value-of select="$braille-charset-table"/></daisy:braille-charset>
                 </xsl:if>
-                <xsl:if test="$default-text-transform!=''">
-                    <daisy:default-mode><xsl:value-of select="$default-text-transform"/></daisy:default-mode>
+                <xsl:if test="$default-mode!=''">
+                    <daisy:default-mode><xsl:value-of select="$default-mode"/></daisy:default-mode>
                 </xsl:if>
                 <xsl:if test="$pages-per-sheet!=2">
                     <daisy:pages-per-sheet><xsl:value-of select="$pages-per-sheet"/></daisy:pages-per-sheet>
