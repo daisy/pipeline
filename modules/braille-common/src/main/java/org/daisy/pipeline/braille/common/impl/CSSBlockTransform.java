@@ -3,6 +3,7 @@ package org.daisy.pipeline.braille.common.impl;
 import java.net.URI;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.NoSuchElementException;
 
 import javax.xml.namespace.QName;
 
@@ -27,11 +28,7 @@ import org.daisy.common.xproc.calabash.XProcStepProvider;
 import org.daisy.common.xproc.XProcMonitor;
 import org.daisy.pipeline.braille.common.AbstractBrailleTranslator;
 import org.daisy.pipeline.braille.common.AbstractTransformProvider;
-import org.daisy.pipeline.braille.common.AbstractTransformProvider.util.Function;
 import org.daisy.pipeline.braille.common.AbstractTransformProvider.util.Iterables;
-import static org.daisy.pipeline.braille.common.AbstractTransformProvider.util.Iterables.transform;
-import static org.daisy.pipeline.braille.common.AbstractTransformProvider.util.logCreate;
-import static org.daisy.pipeline.braille.common.AbstractTransformProvider.util.logSelect;
 import org.daisy.pipeline.braille.common.BrailleTranslator;
 import org.daisy.pipeline.braille.common.BrailleTranslatorProvider;
 import org.daisy.pipeline.braille.common.BrailleTranslatorRegistry;
@@ -43,7 +40,6 @@ import org.daisy.pipeline.braille.common.Query.MutableQuery;
 import static org.daisy.pipeline.braille.common.Query.util.mutableQuery;
 import org.daisy.pipeline.braille.common.TransformProvider;
 import org.daisy.pipeline.braille.common.util.Function0;
-import org.daisy.pipeline.braille.common.util.Functions;
 
 import org.osgi.service.component.annotations.Activate;
 import org.osgi.service.component.annotations.Component;
@@ -107,17 +103,8 @@ public interface CSSBlockTransform {
 			q.add("input", "text-css");
 			if (braille)
 				q.add("output", "braille");
-			return transform(
-				logSelect(q, translatorRegistry.getWithHyphenator(q)),
-				new Function<BrailleTranslator,BrailleTranslator>() {
-					public BrailleTranslator _apply(BrailleTranslator translator) {
-						return __apply(
-							logCreate(new TransformImpl(translator, false, brailleCharset,
-							                            includeBrailleCodeInLanguage, q))
-						);
-					}
-				}
-			);
+			return Iterables.of(
+				new TransformImpl(brailleCharset, includeBrailleCodeInLanguage, q));
 		}
 			
 		@Override
@@ -128,35 +115,27 @@ public interface CSSBlockTransform {
 		private class TransformImpl extends AbstractBrailleTranslator implements XProcStepProvider {
 			
 			private final Query mainQuery;
-			private final BrailleTranslator mainTranslator;
-			private final boolean forceMainTranslator;
 			private final Map<String,String> options;
 			private final String brailleCharset;
 			
 			/**
-			 * @param mainTranslator translator to be used for the parts of the document that do
-			 *                       not have their own sub-translator
-			 * @param forceMainTranslator if true, the main translator is used even if a default
-			 *                            translator has been defined in CSS
+			 * Note that the braille translator used by this transformer is determined by the given
+			 * {@code query}, and the input XML (possibly containing CSS {@code @text-transform}
+			 * rules). It is not guaranteed that the transformer can handle all input because it may
+			 * fail to select a braille translator for it.
 			 */
-			// FIXME: mainTranslator is optional if default translator has been defined in CSS (which we can not know in advance)
-			private TransformImpl(BrailleTranslator mainTranslator, boolean forceMainTranslator,
-			                      String brailleCharset, boolean includeBrailleCodeInLanguage, Query query) {
+			private TransformImpl(String brailleCharset, boolean includeBrailleCodeInLanguage, Query query) {
 				options = ImmutableMap.of("braille-charset", brailleCharset != null ? brailleCharset : "",
 				                          "include-braille-code-in-language", "" + includeBrailleCodeInLanguage);
-				this.mainTranslator = mainTranslator;
-				this.forceMainTranslator = forceMainTranslator;
 				mainQuery = query;
 				this.brailleCharset = brailleCharset;
 			}
 			
 			private Hyphenator hyphenator = null;
 			
-			private TransformImpl(TransformImpl from, BrailleTranslator mainTranslator) {
+			private TransformImpl(TransformImpl from) {
 				super(from);
 				this.mainQuery = from.mainQuery;
-				this.mainTranslator = mainTranslator;
-				this.forceMainTranslator = from.forceMainTranslator;
 				this.options = from.options;
 				this.brailleCharset = from.brailleCharset;
 			}
@@ -167,7 +146,8 @@ public interface CSSBlockTransform {
 			 */
 			@Override
 			public TransformImpl _withHyphenator(Hyphenator hyphenator) throws UnsupportedOperationException {
-				TransformImpl t = new TransformImpl(this, mainTranslator.withHyphenator(hyphenator));
+				TransformImpl t = new TransformImpl(this);
+				t.hyphenator = hyphenator;
 				Provider.this.rememberId(t);
 				return t;
 			}
@@ -188,18 +168,22 @@ public interface CSSBlockTransform {
 									throw new TransformerException(new IllegalArgumentException());
 								String style = (((Document)doc).getDocumentElement()).getAttribute("style");
 								URI styleBaseURI = URLs.asURI(((Document)doc).getBaseURI());
-								BrailleTranslator compoundTranslator
-									= translatorRegistry.getWithHyphenator(mainQuery, style, styleBaseURI, forceMainTranslator)
-									                    .iterator().next();
-								if (hyphenator != null)
-									compoundTranslator = compoundTranslator.withHyphenator(hyphenator);
-								Function0<Void> evictTempTranslator; {
-									if (compoundTranslator != mainTranslator)
-										// translatorRegistry.get() call above probably returned an object that was not cached
-										evictTempTranslator = Provider.this.provideTemporarily(compoundTranslator);
-									else
-										evictTempTranslator = Functions.noOp;
+								BrailleTranslator compoundTranslator; {
+									try {
+										compoundTranslator = translatorRegistry
+											.getWithHyphenator(mainQuery, style, styleBaseURI, false)
+											.iterator().next();
+									} catch (NoSuchElementException e) {
+										throw new TransformerException(
+											new IllegalArgumentException(
+												"No translator available for query '" + mainQuery + "' and given input CSS."));
+									}
 								}
+								if (hyphenator != null)
+									// override hyphenator of translator if needed
+									compoundTranslator = compoundTranslator.withHyphenator(hyphenator);
+								// make translator available to other transformers in case it was not cached (see BrailleTranslatorRegistry)
+								Function0<Void> evictTempTranslator = Provider.this.provideTemporarily(compoundTranslator);
 
 								// run the transformation
 								Map<QName,InputValue<?>> options = new HashMap<>();
@@ -207,7 +191,7 @@ public interface CSSBlockTransform {
 									options.put(new QName(option), new InputValue<>(TransformImpl.this.options.get(option)));
 								options.put(new QName("text-transform"),
 								            new InputValue<>(
-									            mutableQuery().add("id", compoundTranslator.getIdentifier()).toString()));
+								                mutableQuery().add("id", compoundTranslator.getIdentifier()).toString()));
 								new XProcBasedTransformer(
 									href,
 									options
@@ -230,7 +214,7 @@ public interface CSSBlockTransform {
 			@Override
 			public ToStringHelper toStringHelper() {
 				return MoreObjects.toStringHelper("CSSBlockTransform$Provider$TransformImpl")
-					.add("translator", mainTranslator);
+					.add("translator", mainQuery);
 			}
 		}
 		

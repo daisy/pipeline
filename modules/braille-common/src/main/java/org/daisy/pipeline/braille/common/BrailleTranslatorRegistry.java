@@ -131,9 +131,9 @@ public class BrailleTranslatorRegistry extends Memoize<BrailleTranslator>
 	                                                             Provider<Query,Hyphenator> hyphenatorProvider,
 	                                                             Query query,
 	                                                             Logger context) {
-		if (query.containsKey("id"))
+		if (query != null && query.containsKey("id"))
 			return translatorProvider.get(query);
-		MutableQuery q = mutableQuery(query);
+		MutableQuery q = query != null ? mutableQuery(query) : mutableQuery();
 
 		// select hyphenator
 		MutableQuery hyphenatorQuery = mutableQuery();
@@ -191,6 +191,8 @@ public class BrailleTranslatorRegistry extends Memoize<BrailleTranslator>
 	 * Contrary to {@link #get(Query)}, this method is not memoized, and the returned objects may
 	 * not be selectable based on their identifier.
 	 *
+	 * @param query Allowed to be empty or {@code null}, in which case the lookup happens solely
+	 *              based on CSS.
 	 * @param baseURI Base URI for resolving relative paths in CSS against.
 	 * @param forceMainTranslator if {@code true}, the translator defined in {@code query} is used
 	 *                            even if a default translator has been defined in CSS.
@@ -202,14 +204,16 @@ public class BrailleTranslatorRegistry extends Memoize<BrailleTranslator>
 				Query mainQuery = subQueries.remove("auto");
 				if (mainQuery == null || forceMainTranslator)
 					mainQuery = query;
+				if (mainQuery == null)
+					return Collections.emptyList();
 				if (subQueries.isEmpty())
 					return get(mainQuery);
 				else {
 					Map<String,Supplier<BrailleTranslator>> subTranslators
 						= Maps.transformValues(
 							subQueries,
-							// using getWithHyphenator() because @text-transform rules may contain "hyphenator"
-							// descriptor (though it should be deprecated)
+							// FIXME: using getWithHyphenator() because @text-transform rules may contain
+							// "hyphenator" descriptor (though it should be deprecated)
 							q -> () -> BrailleTranslatorRegistry.this.getWithHyphenator(q).iterator().next());
 					return Iterables.transform(
 						get(mainQuery),
@@ -217,6 +221,8 @@ public class BrailleTranslatorRegistry extends Memoize<BrailleTranslator>
 				}
 			}
 		}
+		if (query == null)
+			return Collections.emptyList();
 		return get(query);
 	}
 
@@ -228,6 +234,9 @@ public class BrailleTranslatorRegistry extends Memoize<BrailleTranslator>
 	 * Contrary to {@link #get(Query)} and similar to {@link #get(Query, String, URI, boolean)},
 	 * this method is not memoized, and the returned objects may not be selectable based on their
 	 * identifier.
+	 *
+	 * @param query Allowed to be empty or {@code null}, in which case the lookup happens solely
+	 *              based on CSS.
 	 */
 	public Iterable<BrailleTranslator> getWithHyphenator(Query query, String style, URI baseURI, boolean forceMainTranslator) {
 		return getWithHyphenator(

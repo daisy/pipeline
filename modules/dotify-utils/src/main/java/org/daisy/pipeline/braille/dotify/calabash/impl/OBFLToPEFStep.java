@@ -178,7 +178,7 @@ public class OBFLToPEFStep extends DefaultStep implements XProcStep {
 			
 			XdmNode obflNode = source.read();
 			String styleType = getOption(_style_type, "");
-			String mode = getOption(_mode).getString();
+			String mode = getOption(_mode, "");
 			String locale = getOption(_locale).getString();
 			String brailleCharset = getOption(_braille_charset, "");
 			int pagesPerSheet = getOption(_pages_per_sheet, 2);
