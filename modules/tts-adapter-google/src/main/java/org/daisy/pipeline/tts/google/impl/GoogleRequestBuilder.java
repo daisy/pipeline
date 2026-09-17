@@ -125,7 +125,7 @@ public class GoogleRequestBuilder {
 		JSONObject parameters = null;
 
 		headers.put("Accept", "application/json");
-		headers.put("Content-Type", "application/json; utf-8");
+		headers.put("Content-Type", "application/json; charset=utf-8");
 
 		switch(action) {
 		case VOICES:
