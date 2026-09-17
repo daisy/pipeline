@@ -17,7 +17,7 @@
 	<!--
 	    mapping from noteref pars to sequence of associated note pars
 	-->
-	<xsl:variable name="noterefs" as="map(xs:string,xs:string*)"
+	<xsl:variable name="noterefs" as="map(xs:string,xs:string)"
 	              select="parse-json(xml-to-json(collection()[last()]))"/>
 
 	<xsl:template match="/" priority="1">
@@ -25,18 +25,18 @@
 		<xsl:variable name="all-smils" select="collection()[position()&gt;1]"/>
 		<xsl:variable name="notes-in-this-smil" as="xs:string*"
 		              select="for $noteref in map:keys($noterefs) return
-		                      for $note in $noterefs($noteref)[starts-with(.,concat($base-uri,'#'))] return
-		                      substring-after($note,'#')"/>
+		                      for $note in tokenize($noterefs($noteref),'\s+')[starts-with(.,concat($base-uri,'#'))]
+		                      return substring-after($note,'#')"/>
 		<xsl:variable name="noterefs-in-this-smil" as="map(xs:string,element()*)">
 			<xsl:map>
 				<xsl:for-each select="map:keys($noterefs)[starts-with(.,concat($base-uri,'#'))]">
-					<xsl:variable name="noteref" select="."/>
-					<xsl:for-each select="$noterefs($noteref)">
-						<xsl:variable name="file-uri" select="substring-before(.,'#')"/>
-						<xsl:variable name="id" select="substring-after(.,'#')"/>
-						<xsl:map-entry key="substring-after($noteref,'#')"
-						               select="$all-smils[pf:normalize-uri(pf:base-uri(/*))=$file-uri]/key('id',$id)"/>
-					</xsl:for-each>
+					<xsl:map-entry key="substring-after(.,'#')">
+						<xsl:for-each select="tokenize($noterefs(.),'\s+')">
+							<xsl:variable name="file-uri" select="substring-before(.,'#')"/>
+							<xsl:variable name="id" select="substring-after(.,'#')"/>
+							<xsl:sequence select="$all-smils[pf:normalize-uri(pf:base-uri(/*))=$file-uri]/key('id',$id)"/>
+						</xsl:for-each>
+					</xsl:map-entry>
 				</xsl:for-each>
 			</xsl:map>
 		</xsl:variable>
