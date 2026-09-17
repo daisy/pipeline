@@ -23,7 +23,7 @@
 
 	<xsl:template match="/d:fileset">
 		<xsl:variable name="noterefs" select="."/>
-		<xsl:variable name="noterefs" as="map(xs:string,xs:string*)">
+		<xsl:variable name="noterefs" as="map(xs:string,xs:string)">
 			<xsl:map>
 				<xsl:for-each select="$noterefs//d:file">
 					<xsl:variable name="html-uri" select="pf:normalize-uri(resolve-uri(@href,base-uri(.)))"/>
@@ -52,7 +52,9 @@
 										<xsl:if test="exists($note-par-elements)">
 											<!-- all pars have an @id after pxi:create-ncc -->
 											<xsl:map-entry key="$noteref-par-elements[last()]/pf:normalize-uri(concat(base-uri(.),'#',@id))"
-											               select="$note-par-elements/pf:normalize-uri(concat(base-uri(.),'#',@id))"/>
+											               select="string-join(
+											                         $note-par-elements/pf:normalize-uri(concat(base-uri(.),'#',@id)),
+											                         ' ')"/>
 										</xsl:if>
 									</xsl:if>
 								</xsl:if>
