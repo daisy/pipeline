@@ -473,7 +473,7 @@ you can control that variable with the following parameters list: `(foo:true)`.<
 
 If set, [braille transcription](http://daisy.github.io/pipeline/Get-Help/User-Guide/Braille/) is
 done using the selected braille code. If left empty, the braille code is determined by the document
-language. Note that braille transcription can also be controlled through CSS `@text-transform`
+language. Note that braille transcription can also be controlled through CSS `@-daisy-text-transform`
 rules.</p>
 		</p:documentation>
 	</p:option>
@@ -483,14 +483,17 @@ rules.</p>
 	    html-to-pef
 	    epub3-to-pef
 	-->
-	<p:option name="transform" required="false" px:type="transform-query" select="'(translator:liblouis)(formatter:dotify)'">
+	<p:option name="transform" required="false" px:type="transform-query" select="''">
 		<p:documentation xmlns="http://www.w3.org/1999/xhtml">
 			<h2 px:role="name">Transformer features</h2>
-			<p px:role="desc" xml:space="preserve">Features of the braille transformer.
+			<p px:role="desc" xml:space="preserve">Features of the braille transformer (DEPRECATED).
 
 Features of the [braille transformer](http://daisy.github.io/pipeline/Get-Help/User-Guide/Braille/)
 to be used for creating the paginated braille document from the CSS styled input document. Together
-with the "Braille code" option this determines the transformer that is selected.</p>
+with the "Braille code" option this determines the transformer that is selected.
+
+This option has been deprecated: please use the "Braille code" option for basic, and
+`@-daisy-text-transform` rules for more advanced transformer selection.</p>
 		</p:documentation>
 	</p:option>
 
