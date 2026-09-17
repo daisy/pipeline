@@ -99,23 +99,18 @@ public interface DotifyCSSStyledDocumentTransform {
 							return empty;
 					if ((pef && obfl) || !(pef || obfl))
 						return empty;
-					boolean forcePretranslation = false;
+					boolean forcePreTranslation = false;
 					if (q.containsKey("force-pre-translation")) {
-						forcePretranslation = true;
+						forcePreTranslation = true;
 						q.removeOnly("force-pre-translation");
 					}
-
-					// not checking (yet) whether these queries return something because we want to
-					// allow specifying the query in the input (@text-transform rules)
-					Query textTransformQuery = mutableQuery(q).add("input", "text-css").add("output", "braille");
-					MutableQuery blockTransformQuery = null; {
-						// only pre-translate if an intermediary OBFL with braille content is requested
-						if (obfl && braille || forcePretranslation)
-							blockTransformQuery = mutableQuery(q).add("input", "css")
-							                                     .add("output", "css")
-							                                     .add("output", "braille"); }
 					return AbstractTransformProvider.util.Iterables.of(
-						logCreate(new TransformImpl(obfl, blockTransformQuery, textTransformQuery)));
+						logCreate(new TransformImpl(obfl,
+						                            // only pre-translate if an intermediary OBFL with braille content is requested
+						                            obfl && braille || forcePreTranslation,
+						                            // not checking (yet) whether this query returns something because we want to
+						                            // allow specifying the query in the input (@text-transform rules)
+						                            mutableQuery(q).add("input", "text-css").add("output", "braille"))));
 				}
 			} catch (IllegalStateException e) {}
 			return empty;
@@ -124,7 +119,7 @@ public interface DotifyCSSStyledDocumentTransform {
 		private class TransformImpl extends AbstractTransform implements XProcStepProvider {
 			
 			private final String output;
-			private final Query blockTransformQuery;
+			private final boolean enablePreTranslation;
 			private final Query textTransformQuery;
 
 			/**
@@ -134,10 +129,10 @@ public interface DotifyCSSStyledDocumentTransform {
 			 * all input because it may fail to select a braille translator for it.
 			 */
 			private TransformImpl(boolean obfl,
-			                      Query blockTransformQuery,
+			                      boolean enablePreTranslation,
 			                      Query textTransformQuery) {
 				this.output = obfl ? "obfl" : "pef";
-				this.blockTransformQuery = blockTransformQuery;
+				this.enablePreTranslation = enablePreTranslation;
 				this.textTransformQuery = textTransformQuery;
 			}
 			
@@ -174,6 +169,7 @@ public interface DotifyCSSStyledDocumentTransform {
 								// process parameters
 								InputValue<?> paramsCopy = params;
 								String brailleCharset = null;
+								boolean forcePreTranslation = false;
 								try {
 									Mult<? extends InputValue<?>> m = params.mult(2); // multiply params input
 									paramsCopy = m.get();
@@ -231,6 +227,23 @@ public interface DotifyCSSStyledDocumentTransform {
 											} catch (UnsupportedOperationException e) {
 											}
 										}
+									// check if force-pre-translation is a parameter instead of a query feature
+									v = paramsMap.get(new QName("force-pre-translation"));
+									if (v != null)
+										if (v instanceof InputValue) {
+											m = ((InputValue<?>)v).mult(2); // multiply value
+											paramsMap.put(new QName("force-pre-translation"), m.get());
+											try {
+												v = m.get().asObject();
+												if (v instanceof Boolean)
+													forcePreTranslation = (Boolean)v;
+												else if (v instanceof String)
+													forcePreTranslation = "true".equalsIgnoreCase((String)v);
+												// otherwise just ignore silently
+												paramsMap.remove(new QName("force-pre-translation"));
+											} catch (UnsupportedOperationException e) {
+											}
+										}
 								} catch (UnsupportedOperationException e) {
 								}
 								MutableQuery mode = mutableQuery(textTransformQuery);
@@ -250,11 +263,15 @@ public interface DotifyCSSStyledDocumentTransform {
 								}
 								options.put(new QName("document-locale"), new InputValue<>(locale));
 								options.put(new QName("default-mode"), new InputValue<>(mode.toString()));
-								if (blockTransformQuery != null)
-									options.put(new QName("css-block-transform"),
-									            new InputValue<>(brailleCharset != null
-									                             ? mutableQuery(blockTransformQuery).add("braille-charset", brailleCharset).toString()
-									                             : blockTransformQuery.toString()));
+								if (enablePreTranslation || forcePreTranslation) {
+									MutableQuery blockTransformQuery = mutableQuery(mode).add("document-locale", locale)
+									                                                     .add("input", "css")
+									                                                     .add("output", "css")
+									                                                     .add("output", "braille");
+									if (brailleCharset != null)
+										blockTransformQuery = blockTransformQuery.add("braille-charset", brailleCharset);
+									options.put(new QName("css-block-transform"), new InputValue<>(blockTransformQuery.toString()));
+								}
 								new XProcBasedTransformer(
 									href,
 									options
