@@ -143,7 +143,7 @@ sheet modules) are available for use in Sass style sheets:
     <!-- hidden options -->
     <p:option name="handle-xinclude" px:type="boolean" select="'false'" px:hidden="true">
         <p:documentation xmlns="http://www.w3.org/1999/xhtml">
-            <p>Apply XInclude processing on the source document.</p>
+	        <p>Apply XIhitenclude processing on the source document.</p>
             <p>If this option is set, it is assumed that the source document is XHTML.</p>
         </p:documentation>
     </p:option>
@@ -152,6 +152,11 @@ sheet modules) are available for use in Sass style sheets:
         <p:documentation>
             px:html-to-pef
             px:html-to-pef.store
+        </p:documentation>
+    </p:import>
+    <p:import href="http://www.daisy.org/pipeline/modules/common-utils/library.xpl">
+        <p:documentation>
+            px:assert
         </p:documentation>
     </p:import>
     <p:import href="http://www.daisy.org/pipeline/modules/fileset-utils/library.xpl">
@@ -175,6 +180,11 @@ sheet modules) are available for use in Sass style sheets:
         </p:documentation>
     </cx:import>
     
+    <!-- display message in CLI format because the option is already hidden in the GUI -->
+    <px:assert message="The &quot;--transform&quot; option is deprecated. Please use the &quot;Braille code&quot; option for basic, and `@-daisy-text-transform' rules for more advanced transformer selection.">
+        <p:with-option name="test" select="$transform=''"/>
+    </px:assert>
+
     <!-- ========= -->
     <!-- LOAD HTML -->
     <!-- ========= -->
