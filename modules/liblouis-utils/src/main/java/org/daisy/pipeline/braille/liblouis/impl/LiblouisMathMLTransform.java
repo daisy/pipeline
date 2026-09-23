@@ -67,7 +67,10 @@ public interface LiblouisMathMLTransform {
 			try {
 				if ("mathml".equals(q.removeOnly("input").getValue().get())) {
 					if (q.containsKey("math-translator"))
-						if (!"liblouis".equals(q.removeOnly("math-translator").getValue().get()))
+						if (!"liblouis".equalsIgnoreCase(q.removeOnly("math-translator").getValue().get()))
+							return empty;
+					if (q.containsKey("translator"))
+						if (!"liblouis".equalsIgnoreCase(q.removeOnly("translator").getValue().get()))
 							return empty;
 					for (Feature f : q.removeAll("output"))
 						if (!"braille".equals(f.getValue().get()))
@@ -98,12 +101,27 @@ public interface LiblouisMathMLTransform {
 							} catch (IllegalArgumentException e) {
 								return empty;
 							}
-						else if (locale != null)
-							code = mathCodeFromLocale(locale);
+					}
+					if (q.containsKey("system")) {
+						String system = q.removeOnly("system").getValue().get();
+						if ("braille".equals(system) || "braille-translator".equals(system))
+							;
+						else if (code == null)
+							try {
+								code = MathCode.valueOf(MathCode.class, system.toUpperCase());
+							} catch (IllegalArgumentException e) {
+								return empty;
+							}
+						else
+							return empty;
 					}
 					if (q.isEmpty()) {
-						if (code == null)
-							code = MathCode.NEMETH;
+						if (code == null) {
+							if (locale != null)
+								code = mathCodeFromLocale(locale);
+							if (code == null)
+								code = MathCode.NEMETH;
+						}
 						return of(logCreate((Transform)new TransformImpl(code)));
 					}
 				}

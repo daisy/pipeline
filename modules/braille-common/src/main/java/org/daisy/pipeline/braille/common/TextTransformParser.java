@@ -16,7 +16,6 @@ import org.daisy.braille.css.InlineStyle;
 import org.daisy.braille.css.RuleTextTransform;
 import org.daisy.common.file.URLs;
 
-import org.daisy.pipeline.braille.common.Query;
 import org.daisy.pipeline.braille.common.Query.MutableQuery;
 import static org.daisy.pipeline.braille.common.Query.util.mutableQuery;
 
@@ -48,9 +47,12 @@ public class TextTransformParser {
 				if ("braille-translator".equals(system))
 					system = "braille";
 				String translator = null;
-				if ("liblouis".equals(system)) {
+				if ("liblouis".equalsIgnoreCase(system)) {
 					system = "braille";
 					translator = "liblouis"; }
+				else if ("mathcat".equalsIgnoreCase(system)) {
+					system = "braille";
+					translator = "mathcat"; }
 				MutableQuery query = baseQuery != null ? mutableQuery(baseQuery) : mutableQuery();
 				// System could be "braille" or something else. Because at this point DAISY Pipeline
 				// does not support any other systems than braille systems, we assume that

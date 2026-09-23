@@ -2,11 +2,6 @@
 <p:library xmlns:p="http://www.w3.org/ns/xproc" version="1.0"
            xmlns:px="http://www.daisy.org/ns/pipeline/xproc">
 
-    <p:import href="mark-transitions.xpl"/>
-    <p:import href="select-by-base.xpl"/>
-    <p:import href="select-by-position.xpl"/>
-    <p:import href="xslt-for-each.xpl"/>
-
     <p:declare-step type="px:transform">
         <p:documentation xmlns="http://www.w3.org/1999/xhtml">
             <p>Apply an <a
@@ -40,5 +35,13 @@
             Implemented in ../../java/org/daisy/pipeline/braille/common/calabash/impl/PxParseQueryStep.java
         -->
     </p:declare-step>
+
+    <p:import href="replaced-elements-to-braille.xpl"/>
+
+    <!-- FIXME: these are not used anywhere -->
+    <p:import href="mark-transitions.xpl"/>
+    <p:import href="select-by-base.xpl"/>
+    <p:import href="select-by-position.xpl"/>
+    <p:import href="xslt-for-each.xpl"/>
 
 </p:library>

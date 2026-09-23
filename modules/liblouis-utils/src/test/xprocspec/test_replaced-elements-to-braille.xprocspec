@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<x:description xmlns:x="http://www.daisy.org/ns/xprocspec"
+               xmlns:px="http://www.daisy.org/ns/pipeline/xproc"
+               xmlns:c="http://www.w3.org/ns/xproc-step"
+               xmlns="http://www.w3.org/1998/Math/MathML"
+               script="http://www.daisy.org/pipeline/modules/braille/common-utils/library.xpl">
+
+	<x:scenario label="root">
+		<x:call step="px:replaced-elements-to-braille">
+			<x:input port="source">
+				<x:document type="inline" xmlns="http://www.daisy.org/z3986/2005/dtbook/">
+					<dtbook xml:lang="en" style="@-daisy-text-transform nemeth { system: nemeth; translator: liblouis }">
+						<math xmlns="http://www.w3.org/1998/Math/MathML" style="text-transform: nemeth">
+							<mroot>
+								<mfrac>
+									<mn>3</mn>
+									<mn>4</mn>
+								</mfrac>
+								<mi>n</mi>
+							</mroot>
+						</math>
+					</dtbook>
+				</x:document>
+			</x:input>
+			<x:option name="query" select="'(document-locale:en)'"/>
+			<x:option name="parameters" select="map{'temp-dir':$temp-dir}"/>
+		</x:call>
+		<x:context label="result">
+			<x:document type="port" port="result"/>
+		</x:context>
+		<x:expect label="the MathML is transformed to braille" type="compare">
+			<x:document type="inline" xmlns="http://www.daisy.org/z3986/2005/dtbook/">
+				<dtbook xml:lang="en" style="@-daisy-text-transform nemeth { system: nemeth; translator: liblouis }">
+					<span xml:lang="en-Brai" style="text-transform: none">⠣⠝⠜⠹⠒⠌⠲⠼⠻</span>
+				</dtbook>
+			</x:document>
+		</x:expect>
+	</x:scenario>
+
+</x:description>

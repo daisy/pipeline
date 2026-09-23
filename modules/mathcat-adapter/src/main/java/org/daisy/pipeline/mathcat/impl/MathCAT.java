@@ -163,12 +163,11 @@ public class MathCAT extends SingleInSingleOutXMLTransformer implements TTSInput
 					try (BaseURIAwareXMLStreamWriter writer = result.asXMLStreamWriter()) {
 						writer.setBaseURI(URI.create(mathmlNode.getBaseURI()));
 						writer.writeStartDocument();
-						XMLStreamWriterHelper.writeStartElement(writer, new QName("http://www.w3.org/ns/xproc-step", "result", "c"));
+						XMLStreamWriterHelper.writeStartElement(
+							writer, new QName("http://www.w3.org/ns/xproc-step", "result", "c"));
 						writer.writeCharacters(braille);
 						writer.writeEndElement();
 						writer.writeEndDocument();
-					} catch (XMLStreamException e) {
-						throw new TransformerException(e);
 					}
 				} else {
 					String ssml = mathCAT(m -> {
@@ -309,9 +308,12 @@ public class MathCAT extends SingleInSingleOutXMLTransformer implements TTSInput
 			try {
 				if ("mathml".equals(q.removeOnly("input").getValue().get())) {
 					if (q.containsKey("math-translator"))
-						if (!"mathcat".equals(q.removeOnly("math-translator").getValue().get()))
+						if (!"mathcat".equalsIgnoreCase(q.removeOnly("math-translator").getValue().get()))
 							return empty;
-					for (Feature f : q.get("output"))
+					if (q.containsKey("translator"))
+						if (!"mathcat".equalsIgnoreCase(q.removeOnly("translator").getValue().get()))
+							return empty;
+					for (Feature f : q.removeAll("output"))
 						if (!"braille".equals(f.getValue().get()))
 							return empty;
 					Locale locale = null; {
@@ -336,6 +338,15 @@ public class MathCAT extends SingleInSingleOutXMLTransformer implements TTSInput
 					String code = null; {
 						if (q.containsKey("math-code"))
 							code = q.removeOnly("math-code").getValue().get();
+					}
+					if (q.containsKey("system")) {
+						String system = q.removeOnly("system").getValue().get();
+						if ("braille".equals(system) || "braille-translator".equals(system))
+							;
+						else if (code == null)
+							code = system;
+						else
+							return empty;
 					}
 					if (q.isEmpty()) {
 						if (code == null)

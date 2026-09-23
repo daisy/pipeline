@@ -88,6 +88,7 @@
       org.daisy.pipeline.braille.common.BrailleTranslatorRegistry,
       org.daisy.pipeline.braille.common.HyphenatorRegistry,
       org.daisy.pipeline.braille.common.saxon.impl.BrailleCodeFunctionProvider,
+      org.daisy.pipeline.braille.common.saxon.impl.ReplacedElementsBrailleTranslatorFunctionProvider,
       org.daisy.pipeline.braille.common.saxon.impl.TextTransformDefinition,
       org.daisy.pipeline.braille.common.saxon.impl.TransformDefinition,
       org.daisy.pipeline.braille.common.calabash.impl.PxParseQueryStep$StepProvider,
