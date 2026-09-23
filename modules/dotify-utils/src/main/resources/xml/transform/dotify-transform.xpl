@@ -7,6 +7,7 @@
                 xmlns:cx="http://xmlcalabash.com/ns/extensions"
                 xmlns:xs="http://www.w3.org/2001/XMLSchema"
                 xmlns:obfl="http://www.daisy.org/ns/2011/obfl"
+                xmlns:m="http://www.w3.org/1998/Math/MathML"
                 exclude-inline-prefixes="#all">
 	
 	<p:input port="source"/>
@@ -16,8 +17,11 @@
 	
 	<p:option name="output" select="pef"/> <!-- pef | obfl -->
 	<p:option name="document-locale" required="true"/>
-	<p:option name="default-mode" required="true"/>
+	<p:option name="default-mode" required="true"/> <!-- braille translator query without document-locale,
+	                                                     input:text-css, output:braille, math-code and
+	                                                     math-translator -->
 	<p:option name="css-block-transform" select="()"/> <!-- empty means disable pre-translation -->
+	<p:option name="mathml-transform" select="()"/> <!-- only required if pre-translation disabled -->
 	<p:option name="braille-charset" select="''"/>
 	<p:option name="medium" select="'embossed'"/>
 	<p:option name="skip-margin-top-of-page" select="false()"/>
@@ -25,6 +29,7 @@
 	<p:import href="http://www.daisy.org/pipeline/modules/braille/common-utils/library.xpl">
 		<p:documentation>
 			px:transform
+			px:replaced-elements-to-braille
 		</p:documentation>
 	</p:import>
 	<p:import href="../library.xpl">
@@ -45,6 +50,7 @@
 	<cx:import href="http://www.daisy.org/pipeline/modules/css-utils/library.xsl" type="application/xslt+xml">
 		<p:documentation>
 			pf:css-parse-medium
+			pf:css-parse-param-set
 		</p:documentation>
 	</cx:import>
 	
@@ -58,6 +64,14 @@
 					<p:pipe step="main" port="parameters"/>
 				</p:input>
 			</px:transform>
+		</p:when>
+		<p:when test="//m:math" px:message="Translating MathML" px:message-severity="DEBUG">
+			<px:replaced-elements-to-braille>
+				<p:with-option name="query" select="$mathml-transform"/>
+				<p:with-option name="parameters" select="pf:css-parse-param-set(collection())">
+					<p:pipe step="main" port="parameters"/>
+				</p:with-option>
+			</px:replaced-elements-to-braille>
 		</p:when>
 		<p:otherwise>
 			<p:identity/>

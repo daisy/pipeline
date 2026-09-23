@@ -68,7 +68,10 @@
         </p:with-option>
     </louis:translate-file>
     
-    <p:string-replace match="/louis:result/text()"
+    <p:delete match="/*/@pages"/>
+    <p:rename match="/*" new-name="c:result"/>
+    
+    <p:string-replace match="/c:result/text()"
                       replace="translate(replace(., '&#x0A;&#x0C;$', ''), ' ', '&#x2800;')"/>
     
 </p:pipeline>

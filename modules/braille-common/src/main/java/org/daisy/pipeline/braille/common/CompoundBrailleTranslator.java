@@ -47,7 +47,8 @@ public class CompoundBrailleTranslator extends AbstractBrailleTranslator {
 			try {
 				translators.put(t.getKey(), t.getValue().get());
 			} catch (NoSuchElementException e) {
-				logger.warn("No braille translator found for handling text-transform '" + t.getKey() + "'");
+				// disabled because this text-transform may be meant for (input:mathml) or other cases requiring specific handling
+				//logger.warn("No braille translator found for handling text-transform '" + t.getKey() + "'");
 			}
 		implementsFromStyledTextToBraille = Iterables.all(
 			translators.values(),

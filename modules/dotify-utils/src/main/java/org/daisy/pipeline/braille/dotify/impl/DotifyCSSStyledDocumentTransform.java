@@ -260,6 +260,9 @@ public interface DotifyCSSStyledDocumentTransform {
 									while (output.hasNext())
 										if ("braille".equals(output.next().getValue().get()))
 											output.remove();
+									// drop math specific features because math is handled before pxi:css-to-obfl
+									mode.removeAll("math-code");
+									mode.removeAll("math-translator");
 								}
 								options.put(new QName("document-locale"), new InputValue<>(locale));
 								options.put(new QName("default-mode"), new InputValue<>(mode.toString()));
@@ -271,6 +274,12 @@ public interface DotifyCSSStyledDocumentTransform {
 									if (brailleCharset != null)
 										blockTransformQuery = blockTransformQuery.add("braille-charset", brailleCharset);
 									options.put(new QName("css-block-transform"), new InputValue<>(blockTransformQuery.toString()));
+								} else {
+									MutableQuery mathmlTransformQuery = mutableQuery().add("document-locale", locale)
+									                                                  .addAll(textTransformQuery.get("locale"))
+									                                                  .addAll(textTransformQuery.get("math-translator"))
+									                                                  .addAll(textTransformQuery.get("math-code"));
+									options.put(new QName("mathml-transform"), new InputValue<>(mathmlTransformQuery.toString()));
 								}
 								new XProcBasedTransformer(
 									href,

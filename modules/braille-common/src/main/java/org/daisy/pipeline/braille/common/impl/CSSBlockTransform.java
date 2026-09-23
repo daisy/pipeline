@@ -169,14 +169,17 @@ public interface CSSBlockTransform {
 								String style = (((Document)doc).getDocumentElement()).getAttribute("style");
 								URI styleBaseURI = URLs.asURI(((Document)doc).getBaseURI());
 								BrailleTranslator compoundTranslator; {
+									MutableQuery textTransformQuery = mutableQuery(mainQuery);
+									textTransformQuery.removeAll("math-code");
+									textTransformQuery.removeAll("math-translator");
 									try {
 										compoundTranslator = translatorRegistry
-											.getWithHyphenator(mainQuery, style, styleBaseURI, false)
+											.getWithHyphenator(textTransformQuery, style, styleBaseURI, false)
 											.iterator().next();
 									} catch (NoSuchElementException e) {
 										throw new TransformerException(
 											new IllegalArgumentException(
-												"No translator available for query '" + mainQuery + "' and given input CSS."));
+												"No translator available for query '" + textTransformQuery + "' and given input CSS."));
 									}
 								}
 								if (hyphenator != null)
@@ -192,6 +195,13 @@ public interface CSSBlockTransform {
 								options.put(new QName("text-transform"),
 								            new InputValue<>(
 								                mutableQuery().add("id", compoundTranslator.getIdentifier()).toString()));
+								options.put(new QName("mathml-transform"),
+								            new InputValue<>(
+								                mutableQuery().addAll(mainQuery.get("document-locale"))
+								                              .addAll(mainQuery.get("locale"))
+								                              .addAll(mainQuery.get("math-translator"))
+								                              .addAll(mainQuery.get("math-code"))
+								                              .toString()));
 								new XProcBasedTransformer(
 									href,
 									options
