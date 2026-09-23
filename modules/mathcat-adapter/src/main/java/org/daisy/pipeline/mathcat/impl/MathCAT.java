@@ -76,7 +76,27 @@ public class MathCAT extends SingleInSingleOutXMLTransformer implements TTSInput
 	private final static Logger logger = LoggerFactory.getLogger(MathCAT.class);
 	private final static String MIME_MATHML = "application/mathml+xml";
 	private static File rulesDir = null;
-	private final String brailleCode;
+	private final MathCode brailleCode;
+
+	public enum MathCode {
+		NEMETH("Nemeth"),
+		UEB("UEB"),
+		VIETNAM("Vietnam"),
+		CMU("CMU"),
+		FINNISH("Finnish"),
+		SWEDISH("Swedish");
+
+		private final String stringValue;
+
+		MathCode(String stringValue) {
+			this.stringValue = stringValue;
+		}
+
+		@Override
+		public String toString() {
+			return stringValue;
+		}
+	}
 
 	public MathCAT() {
 		this(null);
@@ -85,7 +105,7 @@ public class MathCAT extends SingleInSingleOutXMLTransformer implements TTSInput
 	/**
 	 * @param brailleCode If not {@code null}, output braille, otherwise output speech.
 	 */
-	private MathCAT(String brailleCode) {
+	private MathCAT(MathCode brailleCode) {
 		if (rulesDir == null)
 			try {
 				String version = mathCAT(MathCat::getVersion);
@@ -154,7 +174,7 @@ public class MathCAT extends SingleInSingleOutXMLTransformer implements TTSInput
 					String braille = mathCAT(m -> {
 							m.setRulesDir(rulesDir.getAbsolutePath());
 							m.setMathml(mathml);
-							m.setPreference("BrailleCode", brailleCode);
+							m.setPreference("BrailleCode", brailleCode.toString());
 							if (language != null)
 								m.setPreference("Language", language.toLanguageTag());
 							return m.getBraille("");
@@ -335,22 +355,34 @@ public class MathCAT extends SingleInSingleOutXMLTransformer implements TTSInput
 								q.removeAll("document-locale");
 						}
 					}
-					String code = null; {
+					MathCode code = null; {
 						if (q.containsKey("math-code"))
-							code = q.removeOnly("math-code").getValue().get();
+							try {
+								code = MathCode.valueOf(MathCode.class, q.removeOnly("math-code").getValue().get().toUpperCase());
+							} catch (IllegalArgumentException e) {
+								return empty;
+							}
 					}
 					if (q.containsKey("system")) {
 						String system = q.removeOnly("system").getValue().get();
 						if ("braille".equals(system) || "braille-translator".equals(system))
 							;
 						else if (code == null)
-							code = system;
+							try {
+								code = MathCode.valueOf(MathCode.class, system.toUpperCase());
+							} catch (IllegalArgumentException e) {
+								return empty;
+							}
 						else
 							return empty;
 					}
 					if (q.isEmpty()) {
-						if (code == null)
-							code = "Nemeth";
+						if (code == null) {
+							if (locale != null)
+								code = mathCodeFromLocale(locale);
+							if (code == null)
+								code = MathCode.NEMETH;
+						}
 						return Iterables.of(logCreate((Transform)new TransformImpl(new MathCAT(code))));
 					}
 				}
@@ -358,6 +390,22 @@ public class MathCAT extends SingleInSingleOutXMLTransformer implements TTSInput
 				// thrown by Query.getOnly()
 			}
 			return empty;
+		}
+
+		private static MathCode mathCodeFromLocale(Locale locale) {
+			String language = locale.getLanguage().toLowerCase();
+			if (language.equals("en"))
+				return MathCode.NEMETH;
+			else if (language.equals("vi"))
+				return MathCode.VIETNAM;
+			else if (language.equals("es"))
+				return MathCode.CMU;
+			else if (language.equals("sv"))
+				return MathCode.SWEDISH;
+			else if (language.equals("fi"))
+				return MathCode.FINNISH;
+			else
+				return null;
 		}
 
 		private static class TransformImpl extends AbstractTransform implements XMLTransform {
