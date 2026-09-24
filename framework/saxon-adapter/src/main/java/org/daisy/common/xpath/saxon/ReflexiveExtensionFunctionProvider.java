@@ -92,17 +92,18 @@ public abstract class ReflexiveExtensionFunctionProvider implements ExtensionFun
 
 	private Collection<ExtensionFunctionDefinition> extensionFunctionDefinitionsFromClass(Class<?> definition, Object object) {
 		Map<String,List<Executable>> methods = new HashMap<>();
-		for (Constructor<?> constructor : definition.getConstructors()) {
-			if (Modifier.isPublic(constructor.getModifiers())) {
-				List<Executable> list = methods.get("new");
-				if (list == null) {
-					list = new ArrayList<>();
+		if (object == null)
+			for (Constructor<?> constructor : definition.getConstructors()) {
+				if (Modifier.isPublic(constructor.getModifiers())) {
+					List<Executable> list = methods.get("new");
+					if (list == null) {
+						list = new ArrayList<>();
+						methods.put("new", list);
+					}
+					list.add(constructor);
 					methods.put("new", list);
 				}
-				list.add(constructor);
-				methods.put("new", list);
 			}
-		}
 		for (Method method : definition.getDeclaredMethods()) {
 			if (Modifier.isPublic(method.getModifiers())) {
 				if ("toString".equals(method.getName())
