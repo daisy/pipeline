@@ -278,7 +278,8 @@ public interface DotifyCSSStyledDocumentTransform {
 									MutableQuery mathmlTransformQuery = mutableQuery().add("document-locale", locale)
 									                                                  .addAll(textTransformQuery.get("locale"))
 									                                                  .addAll(textTransformQuery.get("math-translator"))
-									                                                  .addAll(textTransformQuery.get("math-code"));
+									                                                  .addAll(textTransformQuery.get("math-code"))
+									                                                  .addAll(textTransformQuery.get("include-braille-code-in-language"));
 									options.put(new QName("mathml-transform"), new InputValue<>(mathmlTransformQuery.toString()));
 								}
 								new XProcBasedTransformer(

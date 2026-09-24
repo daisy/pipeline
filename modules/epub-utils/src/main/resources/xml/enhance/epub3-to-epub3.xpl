@@ -126,11 +126,9 @@
     <p:output port="tts-log" sequence="true">
         <p:pipe step="add-mediaoverlays" port="log"/>
     </p:output>
-    <p:option name="temp-dir" required="false" select="''">
+    <p:option name="temp-dir" required="true">
         <p:documentation xmlns="http://www.w3.org/1999/xhtml">
-            <p>Empty directory dedicated to this step. If set, the directory will be used to store
-            audio files. If not set, the audio files will be stored in temporary directory that is
-            automatically created.</p>
+            <p>Empty directory dedicated to this step.</p>
         </p:documentation>
     </p:option>
     
@@ -755,7 +753,7 @@
                         <p:with-option name="lexicon" select="$lexicon"/>
                         <p:with-option name="audio-file-type" select="$tts-audio-file-type"/>
                         <p:with-option name="include-log" select="$include-tts-log"/>
-                        <p:with-option name="temp-dir" select="if ($temp-dir='') then $temp-dir else concat($temp-dir,'tts/')"/>
+                        <p:with-option name="temp-dir" select="concat($temp-dir,'tts/')"/>
                         <p:with-option name="sentence-class" select="$sentence-class"/>
                     </px:tts-for-epub3>
                     <p:sink/>
@@ -1234,8 +1232,8 @@
                     <!-- style -->
                     <p:choose>
                         <p:when test="$apply-document-specific-stylesheets='true'">
-                            <px:message severity="DEBUG" message="Inlining document-specific CSS"/>
-                            <px:css-cascade type="text/css text/x-scss" media="braille">
+                            <px:css-cascade type="text/css text/x-scss" media="braille"
+                                            px:messageseverity="DEBUG" px:message="Inlining document-specific CSS">
                                 <p:input port="source.in-memory">
                                     <p:pipe step="maybe-move-default-rendition" port="in-memory"/>
                                 </p:input>
@@ -1256,6 +1254,7 @@
                                                                    $braille-translator,
                                                                    '(document-locale:',$lang,')')"/>
                         <p:with-param port="parameters" name="translate-attributes" select="'@alt|@abbr|@title'"/>
+                        <p:with-param port="parameters" name="temp-dir" select="concat($temp-dir,'braille/')"/>
                     </px:transform>
                     <p:choose>
                         <p:when test="$ebraille-compatibility and $base=$nav-base">

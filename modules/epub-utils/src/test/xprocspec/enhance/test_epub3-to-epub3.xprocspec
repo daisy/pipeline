@@ -185,6 +185,14 @@
 							<p id="note_1">
 								This is a note.
 							</p>
+							<p>
+								<math:math xmlns:math="http://www.w3.org/1998/Math/MathML">
+									<math:mrow>
+										<math:mn>2</math:mn>
+										<math:mi mathvariant="italic">ax</math:mi>
+									</math:mrow>
+								</math:math>
+							</p>
 						</body>
 					</html>
 				</x:document>
@@ -200,7 +208,6 @@
 			<x:call>
 				<x:option name="tts" select="true()"/>
 				<x:option name="tts-audio-file-type" select="'audio/x-wav'"/>
-				<x:option name="temp-dir" select="resolve-uri('../../../../target/xprocspec/test_epub3-to-epub3/minimal/')"/>
 				<x:input port="tts-config">
 					<x:document type="inline">
 						<config>
@@ -209,6 +216,7 @@
 					</x:document>
 				</x:input>
 				<x:option name="include-tts-log" select="'true'"/> <!-- log can be found in "tts-log" output -->
+				<x:option name="temp-dir" select="resolve-uri('../../../../target/xprocspec/test_epub3-to-epub3/minimal/tts/')"/>
 			</x:call>
 			<x:context label="result.fileset port">
 				<x:document type="port" port="result.fileset"/>
@@ -229,11 +237,11 @@
 						<d:file href="result/EPUB/mo/front.smil" media-type="application/smil+xml" indent="true"/>
 						<d:file href="result/EPUB/mo/chapter.smil" media-type="application/smil+xml" indent="true"/>
 						<d:file href="result/EPUB/audio/part0000_00_000.wav" media-type="audio/x-wav"
-						        original-href="../../../../target/xprocspec/test_epub3-to-epub3/minimal/tts/audio/part0000_00_000.wav"/>
+						        original-href="../../../../target/xprocspec/test_epub3-to-epub3/minimal/tts/tts/audio/part0000_00_000.wav"/>
 						<d:file href="result/EPUB/audio/part0001_00_000.wav" media-type="audio/x-wav"
-						        original-href="../../../../target/xprocspec/test_epub3-to-epub3/minimal/tts/audio/part0001_00_000.wav"/>
+						        original-href="../../../../target/xprocspec/test_epub3-to-epub3/minimal/tts/tts/audio/part0001_00_000.wav"/>
 						<d:file href="result/EPUB/audio/part0002_00_000.wav" media-type="audio/x-wav"
-						        original-href="../../../../target/xprocspec/test_epub3-to-epub3/minimal/tts/audio/part0002_00_000.wav"/>
+						        original-href="../../../../target/xprocspec/test_epub3-to-epub3/minimal/tts/tts/audio/part0002_00_000.wav"/>
 					</d:fileset>
 				</x:document>
 			</x:expect>
@@ -253,8 +261,8 @@
 							<meta property="dcterms:modified">2020-03-06T11:11:52Z</meta>
 							<meta name="dcterms:modified" content="2020-03-06T11:11:52Z"/>
 							<dc:date>2020-03-06</dc:date>
-							<meta property="media:duration">0:00:22.014</meta>
-							<meta name="media:duration" content="0:00:22.014"/>
+							<meta property="media:duration">0:00:23.237</meta>
+							<meta name="media:duration" content="0:00:23.237"/>
 							<meta property="schema:accessibilityFeature">captions</meta>
 							<meta name="schema:accessibilityFeature" content="captions"/>
 							<meta property="schema:accessibilityFeature">synchronizedAudioText</meta>
@@ -263,7 +271,7 @@
 							<meta name="schema:accessMode" content="auditory"/>
 							<meta property="media:duration" refines="#item_1">0:00:01.223</meta>
 							<meta property="media:duration" refines="#item_2">0:00:08.561</meta>
-							<meta property="media:duration" refines="#item_3">0:00:12.230</meta>
+							<meta property="media:duration" refines="#item_3">0:00:13.453</meta>
 						</metadata>
 						<manifest>
 							<item id="nav" href="nav.xhtml" properties="nav" media-type="application/xhtml+xml"/>
@@ -386,9 +394,9 @@
 						</h1>
 						<p>
 							<span id="id_2">
-								<span id="id_8">This paragraph contains</span>
+								<span id="id_9">This paragraph contains</span>
 								<span epub:type="pagebreak" role="doc-pagebreak" title="5" id="page_5" class="page-normal"/>
-								<span id="id_9">a page break.</span>
+								<span id="id_10">a page break.</span>
 							</span>
 						</p>
 						<figcaption id="caption_1">
@@ -403,13 +411,21 @@
 						</figcaption>
 						<p>
 							<span id="id_5">
-								<span id="id_10">This paragraph contains a note reference.</span>
-								<a id="id_7" epub:type="noteref" href="#note_1">*</a>
-								<span id="id_11"> This is the second sentence.</span>
+								<span id="id_11">This paragraph contains a note reference.</span>
+								<a id="id_8" epub:type="noteref" href="#note_1">*</a>
+								<span id="id_12"> This is the second sentence.</span>
 							</span>
 						</p>
 						<p id="note_1">
 							<span id="id_6">This is a note.</span>
+						</p>
+						<p>
+							<math:math xmlns:math="http://www.w3.org/1998/Math/MathML" id="id_7">
+								<math:mrow>
+									<math:mn>2</math:mn>
+									<math:mi mathvariant="italic">ax</math:mi>
+								</math:mrow>
+							</math:math>
 						</p>
 					</body>
 				</x:document>
@@ -497,15 +513,15 @@
 							</seq>
 							<seq epub:textref="../chapter.xhtml#id_2">
 								<par>
-									<text src="../chapter.xhtml#id_8"/>
+									<text src="../chapter.xhtml#id_9"/>
 									<audio src="../audio/part0002_00_000.wav" clipBegin="0:00:01.223" clipEnd="0:00:02.446"/>
 								</par>
 								<par epub:type="pagebreak">
 									<text src="../chapter.xhtml#page_5"/>
-									<audio src="../audio/part0002_00_000.wav" clipBegin="0:00:09.784" clipEnd="0:00:11.007"/>
+									<audio src="../audio/part0002_00_000.wav" clipBegin="0:00:11.007" clipEnd="0:00:12.230"/>
 								</par>
 								<par>
-									<text src="../chapter.xhtml#id_9"/>
+									<text src="../chapter.xhtml#id_10"/>
 									<audio src="../audio/part0002_00_000.wav" clipBegin="0:00:02.446" clipEnd="0:00:03.669"/>
 								</par>
 							</seq>
@@ -521,15 +537,15 @@
 							</seq>
 							<seq epub:textref="../chapter.xhtml#id_5">
 								<par>
-									<text src="../chapter.xhtml#id_10"/>
+									<text src="../chapter.xhtml#id_11"/>
 									<audio src="../audio/part0002_00_000.wav" clipBegin="0:00:06.115" clipEnd="0:00:07.338"/>
 								</par>
 								<par epub:type="noteref">
-									<text src="../chapter.xhtml#id_7"/>
-									<audio src="../audio/part0002_00_000.wav" clipBegin="0:00:11.007" clipEnd="0:00:12.230"/>
+									<text src="../chapter.xhtml#id_8"/>
+									<audio src="../audio/part0002_00_000.wav" clipBegin="0:00:12.230" clipEnd="0:00:13.453"/>
 								</par>
 								<par>
-									<text src="../chapter.xhtml#id_11"/>
+									<text src="../chapter.xhtml#id_12"/>
 									<audio src="../audio/part0002_00_000.wav" clipBegin="0:00:07.338" clipEnd="0:00:08.561"/>
 								</par>
 							</seq>
@@ -539,6 +555,10 @@
 									<audio src="../audio/part0002_00_000.wav" clipBegin="0:00:08.561" clipEnd="0:00:09.784"/>
 								</par>
 							</seq>
+							<par>
+								<text src="../chapter.xhtml#id_7"/>
+								<audio src="../audio/part0002_00_000.wav" clipBegin="0:00:09.784" clipEnd="0:00:11.007"/>
+							</par>
 						</body>
 					</smil>
 				</x:document>
@@ -547,6 +567,7 @@
 		<x:scenario label="ensure-pagenum-text">
 			<x:call>
 				<x:option name="ensure-pagenum-text" select="'hidden'"/>
+				<x:option name="temp-dir" select="resolve-uri('../../../../target/xprocspec/test_epub3-to-epub3/minimal/ensure-pagenum-text/')"/>
 			</x:call>
 			<x:context label="front.xhtml">
 				<x:document type="port" port="result.in-memory" select="/*[base-uri()=resolve-uri('result/EPUB/front.xhtml')]
@@ -566,6 +587,7 @@
 				<x:option name="tts" select="false()"/>
 				<x:option name="sentence-detection" select="true()"/>
 				<x:option name="sentence-class" select="'sentence'"/>
+				<x:option name="temp-dir" select="resolve-uri('../../../../target/xprocspec/test_epub3-to-epub3/minimal/sentence-detection/')"/>
 			</x:call>
 			<x:context label="result.fileset port">
 				<x:document type="port" port="result.fileset"/>
@@ -662,9 +684,9 @@
 						</h1>
 						<p>
 							<span id="id_2" class="sentence">
-								<span id="id_8">This paragraph contains</span>
+								<span id="id_9">This paragraph contains</span>
 								<span epub:type="pagebreak" role="doc-pagebreak" title="5" id="page_5" class="page-normal"/>
-								<span id="id_9">a page break.</span>
+								<span id="id_10">a page break.</span>
 							</span>
 						</p>
 						<figcaption id="caption_1">
@@ -679,13 +701,21 @@
 						</figcaption>
 						<p>
 							<span id="id_5" class="sentence">
-								<span id="id_10">This paragraph contains a note reference.</span>
-								<a id="id_7" epub:type="noteref" href="#note_1">*</a>
-								<span id="id_11"> This is the second sentence.</span>
+								<span id="id_11">This paragraph contains a note reference.</span>
+								<a id="id_8" epub:type="noteref" href="#note_1">*</a>
+								<span id="id_12"> This is the second sentence.</span>
 							</span>
 						</p>
 						<p id="note_1">
 							<span id="id_6" class="sentence">This is a note.</span>
+						</p>
+						<p>
+							<math:math xmlns:math="http://www.w3.org/1998/Math/MathML" id="id_7">
+								<math:mrow>
+									<math:mn>2</math:mn>
+									<math:mi mathvariant="italic">ax</math:mi>
+								</math:mrow>
+							</math:math>
 						</p>
 					</body>
 				</x:document>
@@ -712,6 +742,7 @@
 						</metadata>
 					</x:document>
 				</x:input>
+				<x:option name="temp-dir" select="resolve-uri('../../../../target/xprocspec/test_epub3-to-epub3/minimal/inject-metadata/')"/>
 			</x:call>
 			<x:context label="result.fileset port">
 				<x:document type="port" port="result.fileset"/>
@@ -789,6 +820,37 @@
 				</x:document>
 			</x:expect>
 		</x:scenario>
+		<x:scenario label="braille">
+			<x:call>
+				<x:option name="braille" select="true()"/>
+				<x:option name="braille-translator" select="'(system:ueb)(contraction:no)'"/>
+				<x:option name="ebraille-compatibility" select="'strict'"/>
+				<x:option name="temp-dir" select="resolve-uri('../../../../target/xprocspec/test_epub3-to-epub3/minimal/braille/')"/>
+			</x:call>
+			<x:context label="chapter.xhtml">
+				<x:document type="port" port="result.in-memory" select="/*[base-uri()=resolve-uri('result/ebraille/chapter.xhtml')]
+				                                                        //html:p[last()]"/>
+			</x:context>
+			<x:expect label="chapter.xhtml" type="compare">
+				<x:document type="inline" xmlns="http://www.w3.org/1999/xhtml">
+					<p>
+						<span class="math">⠼⠆⠁⠭</span>
+					</p>
+				</x:document>
+			</x:expect>
+			<x:context label="the package document">
+				<x:document type="port" port="result.in-memory" select="/*[base-uri()=resolve-uri('result/package.opf')]
+				                                                        //opf:meta[@property='a11y:brailleSystem']"/>
+			</x:context>
+			<x:expect label="the meta elements" type="compare" xmlns="http://www.idpf.org/2007/opf">
+				<x:document type="inline">
+					<meta property="a11y:brailleSystem">UEB grade1</meta>
+				</x:document>
+				<x:document type="inline">
+					<meta property="a11y:brailleSystem">Nemeth no-grade math</meta>
+				</x:document>
+			</x:expect>
+		</x:scenario>
 	</x:scenario>
 	
 	<x:scenario label="valentin">
@@ -835,6 +897,7 @@
 				</x:document>
 			</x:input>
 			<x:option name="include-tts-log" select="'true'"/> <!-- log can be found in "tts-log" output -->
+			<x:option name="temp-dir" select="resolve-uri('../../../../target/xprocspec/test_epub3-to-epub3/valentin/')"/>
 		</x:call>
 		<x:scenario label="braille-rendition">
 			<x:call>
@@ -1161,7 +1224,6 @@
 				<x:option name="braille" select="false()"/>
 				<x:option name="tts" select="true()"/>
 				<x:option name="tts-audio-file-type" select="'audio/x-wav'"/>
-				<x:option name="temp-dir" select="resolve-uri('../../../../target/xprocspec/test_epub3-to-epub3/valentin/')"/>
 			</x:call>
 			<x:context label="result.fileset port">
 				<x:document type="port" port="result.fileset"/>

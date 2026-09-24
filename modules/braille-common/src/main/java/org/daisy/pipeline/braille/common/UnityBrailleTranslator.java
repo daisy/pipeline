@@ -137,7 +137,7 @@ public class UnityBrailleTranslator extends AbstractBrailleTranslator implements
 									Map<String,String> a = styledText.getTextAttributes();
 									if (a != null)
 										a = new HashMap<>(a);
-									braille.add(new CSSStyledText(text, style, a));
+									braille.add(new CSSStyledText(text, style, styledText.getLanguage(), a));
 								}
 								i++;
 							}

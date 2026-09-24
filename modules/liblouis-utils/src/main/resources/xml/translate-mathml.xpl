@@ -1,6 +1,8 @@
 <?xml version="1.1" encoding="UTF-8"?>
 <p:pipeline xmlns:p="http://www.w3.org/ns/xproc" version="1.0"
             xmlns:px="http://www.daisy.org/ns/pipeline/xproc"
+            xmlns:cx="http://xmlcalabash.com/ns/extensions"
+            xmlns:xs="http://www.w3.org/2001/XMLSchema"
             xmlns:c="http://www.w3.org/ns/xproc-step"
             xmlns:louis="http://liblouis.org/liblouis"
             type="louis:translate-mathml" name="main"
@@ -11,6 +13,7 @@
     </p:documentation>
     
     <p:option name="math-code" required="true"/>
+    <p:option name="math-code-for-language-tag" cx:as="xs:string?" select="()"/>
     
     <p:import href="translate-file.xpl">
         <p:documentation>
@@ -70,6 +73,31 @@
     
     <p:delete match="/*/@pages"/>
     <p:rename match="/*" new-name="c:result"/>
+    
+    <p:choose>
+        <p:variable name="lang" select="if (. instance of element())
+                                        then @xml:lang
+                                        else /*/@xml:lang">
+            <p:documentation>When this step is called from XSLT, through the
+            ReplacedElementsBrailleTranslator:transform XPath function, source may be an element,
+            not a document.</p:documentation>
+            <p:pipe step="main" port="source"/>
+        </p:variable>
+        <p:when test="exists($lang)">
+            <p:add-attribute match="/*" attribute-name="xml:lang">
+                <p:with-option name="attribute-value" select="if (exists($math-code-for-language-tag))
+                                                              then concat(
+                                                                     replace($lang,
+                                                                             '^([a-zA-Z]{2,8})(?:-[A-Z][a-z]{3})?(-.+)?$',
+                                                                             '$1-Brai$2'),
+                                                                     '-t-',$lang,'-x0-',$math-code-for-language-tag)
+                                                              else $lang"/>
+            </p:add-attribute>
+        </p:when>
+        <p:otherwise>
+            <p:identity/>
+        </p:otherwise>
+    </p:choose>
     
     <p:string-replace match="/c:result/text()"
                       replace="translate(replace(., '&#x0A;&#x0C;$', ''), ' ', '&#x2800;')"/>
