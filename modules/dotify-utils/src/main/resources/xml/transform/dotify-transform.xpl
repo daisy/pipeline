@@ -51,7 +51,8 @@
 	<p:choose px:progress=".12">
 		<p:when test="exists($css-block-transform)">
 			<px:transform px:message="Pre-translating document with {
-			                            replace($css-block-transform,'\((input|output):css\)','')}">
+			                            replace($css-block-transform,'\((input|output):css\)','')}"
+			              px:progress="1">
 				<p:with-option name="query" select="$css-block-transform"/>
 				<p:input port="parameters">
 					<p:pipe step="main" port="parameters"/>
