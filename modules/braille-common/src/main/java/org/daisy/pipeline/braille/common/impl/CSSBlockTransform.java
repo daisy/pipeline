@@ -201,6 +201,7 @@ public interface CSSBlockTransform {
 								                              .addAll(mainQuery.get("locale"))
 								                              .addAll(mainQuery.get("math-translator"))
 								                              .addAll(mainQuery.get("math-code"))
+								                              .addAll(mainQuery.get("include-braille-code-in-language"))
 								                              .toString()));
 								new XProcBasedTransformer(
 									href,

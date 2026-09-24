@@ -90,6 +90,9 @@ public class MathMLToSSMLFunctionProvider implements ExtensionFunctionProvider {
 		private final List<TTSInputProcessor> mathmlProcessorChain;
 
 		private MathMLToSSML(XProcRuntime runtime, XProcMonitor monitor, Map<String,String> properties) {
+			// Note that this is not guaranteed to be the XProc runtime from which transform() is
+			// called! That runtime could also be derived from this runtime. Luckily this does not
+			// need to be a problem.
 			this.runtime = runtime;
 			this.monitor = monitor;
 			this.properties = properties;

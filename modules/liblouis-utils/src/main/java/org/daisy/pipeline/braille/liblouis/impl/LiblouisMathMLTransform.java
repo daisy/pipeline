@@ -9,7 +9,6 @@ import javax.xml.namespace.QName;
 
 import com.google.common.base.MoreObjects;
 import com.google.common.base.MoreObjects.ToStringHelper;
-import com.google.common.collect.ImmutableMap;
 
 import com.xmlcalabash.core.XProcRuntime;
 import com.xmlcalabash.runtime.XAtomicStep;
@@ -25,6 +24,7 @@ import org.daisy.pipeline.braille.common.AbstractTransformProvider;
 import org.daisy.pipeline.braille.common.AbstractTransformProvider.util.Iterables;
 import static org.daisy.pipeline.braille.common.AbstractTransformProvider.util.Iterables.of;
 import static org.daisy.pipeline.braille.common.AbstractTransformProvider.util.logCreate;
+import org.daisy.pipeline.braille.common.BrailleCode;
 import org.daisy.pipeline.braille.common.Query;
 import org.daisy.pipeline.braille.common.Query.Feature;
 import org.daisy.pipeline.braille.common.Query.MutableQuery;
@@ -42,7 +42,21 @@ import org.osgi.service.component.annotations.Component;
 public interface LiblouisMathMLTransform {
 	
 	public enum MathCode {
-		NEMETH, UKMATHS, MARBURG, WOLUWE
+		NEMETH("Nemeth"),
+		UKMATHS("U.K."),
+		MARBURG("Marburg"),
+		WOLUWE("Woluwe");
+		
+		private final String stringValue;
+		
+		MathCode(String stringValue) {
+			this.stringValue = stringValue;
+		}
+		
+		@Override
+		public String toString() {
+			return stringValue;
+		}
 	}
 	
 	@Component(
@@ -115,6 +129,8 @@ public interface LiblouisMathMLTransform {
 						else
 							return empty;
 					}
+					boolean includeBrailleCodeInLanguage = q.containsKey("include-braille-code-in-language")
+						&& q.removeOnly("include-braille-code-in-language").getValue().orElse("true").equalsIgnoreCase("true");
 					if (q.isEmpty()) {
 						if (code == null) {
 							if (locale != null)
@@ -122,7 +138,7 @@ public interface LiblouisMathMLTransform {
 							if (code == null)
 								code = MathCode.NEMETH;
 						}
-						return of(logCreate((Transform)new TransformImpl(code)));
+						return of(logCreate((Transform)new TransformImpl(code, includeBrailleCodeInLanguage)));
 					}
 				}
 			} catch (IllegalStateException e) {}
@@ -134,9 +150,20 @@ public interface LiblouisMathMLTransform {
 			private final MathCode code;
 			private final Map<String,String> options;
 			
-			private TransformImpl(MathCode code) {
+			private TransformImpl(MathCode code, boolean includeBrailleCodeInLanguage) {
 				this.code = code;
-				options = ImmutableMap.of("math-code", code.name());
+				options = new HashMap<>();
+				options.put("math-code", code.name());
+				if (includeBrailleCodeInLanguage) {
+					String extensionT = new BrailleCode(
+						code.toString(),
+						BrailleCode.Grade.NO_GRADE,
+						BrailleCode.Specialization.MATH
+					).toLanguageTag(parseLocale("zxx")).getExtension('t');
+					if (extensionT == null || !extensionT.startsWith("zxx-x0-"))
+						throw new IllegalStateException("coding error");
+					options.put("math-code-for-language-tag", extensionT.substring("zxx-x0-".length()));
+				}
 			}
 			
 			@Override

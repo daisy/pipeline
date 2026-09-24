@@ -17,6 +17,7 @@
 
 	<xsl:template match="math:math">
 		<xsl:param name="style" tunnel="yes" as="item()?"/>
+		<xsl:param name="language" tunnel="yes" as="xs:string?" select="()"/>
 		<xsl:variable name="text-transform" as="item()?" select="s:get($style,'text-transform')"/>
 		<xsl:variable name="text-transform" as="item()?"
 		              select="if (exists($text-transform))
@@ -26,10 +27,24 @@
 		              select="if (exists($text-transform))
 		                      then $text-transform
 		                      else $text-transforms('auto')"/>
+		<xsl:variable name="mathml" as="element(math:math)">
+			<xsl:choose>
+				<xsl:when test="@xml:lang or empty($language)">
+					<xsl:sequence select="."/>
+				</xsl:when>
+				<xsl:otherwise>
+					<xsl:copy>
+						<xsl:attribute name="xml:lang" select="$language"/>
+						<xsl:sequence select="@*|node()"/>
+					</xsl:copy>
+				</xsl:otherwise>
+			</xsl:choose>
+		</xsl:variable>
 		<xsl:try>
 			<xsl:apply-templates mode="clean"
-			                     select="ReplacedElementsBrailleTranslator:transform($text-transform,.,'mathml')">
+			                     select="ReplacedElementsBrailleTranslator:transform($text-transform,$mathml,'mathml')">
 				<xsl:with-param name="element-name" select="QName(namespace-uri(parent::*),'span')"/>
+				<xsl:with-param name="class" select="'math'"/>
 			</xsl:apply-templates>
 			<xsl:catch>
 				<!-- error already logged in Java -->
@@ -63,11 +78,15 @@
 	<!-- rename c:result to span, add xml:lang, modify style -->
 	<xsl:template mode="clean" match="*">
 		<xsl:param name="element-name" as="xs:QName" required="true"/>
+		<xsl:param name="class" as="xs:string?" select="()"/>
 		<xsl:param name="style" tunnel="yes" as="item()?"/>
 		<xsl:param name="language" tunnel="yes" as="xs:string?"/>
 		<xsl:element namespace="{namespace-uri-from-QName($element-name)}"
 		             name="{local-name-from-QName($element-name)}">
-			<xsl:sequence select="@* except (@xml:lang|@style)"/>
+			<xsl:if test="exists($class)">
+				<xsl:attribute name="class" select="$class"/>
+			</xsl:if>
+			<xsl:sequence select="@* except (@xml:lang|@style|@class)"/>
 			<!-- language is handled here as a fallback, in case math translator does not include
 			     the attribute or copies it from the input -->
 			<!-- assume that if 'include-braille-code-in-language' is specified in the query, the

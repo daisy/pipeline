@@ -14,6 +14,7 @@ import java.util.Map;
 import java.util.NoSuchElementException;
 import java.util.Locale;
 
+import javax.xml.XMLConstants;
 import javax.xml.namespace.QName;
 import static javax.xml.stream.XMLStreamConstants.START_DOCUMENT;
 import static javax.xml.stream.XMLStreamConstants.START_ELEMENT;
@@ -47,6 +48,7 @@ import org.daisy.pipeline.braille.common.AbstractTransform;
 import org.daisy.pipeline.braille.common.AbstractTransformProvider;
 import org.daisy.pipeline.braille.common.AbstractTransformProvider.util.Iterables;
 import static org.daisy.pipeline.braille.common.AbstractTransformProvider.util.logCreate;
+import org.daisy.pipeline.braille.common.BrailleCode;
 import org.daisy.pipeline.braille.common.Query;
 import org.daisy.pipeline.braille.common.Query.Feature;
 import org.daisy.pipeline.braille.common.Query.MutableQuery;
@@ -62,6 +64,9 @@ import org.osgi.service.component.annotations.Component;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import org.w3c.dom.Attr;
+import org.w3c.dom.Document;
+import org.w3c.dom.NamedNodeMap;
 import org.w3c.dom.Node;
 
 import org.xml.sax.InputSource;
@@ -77,6 +82,7 @@ public class MathCAT extends SingleInSingleOutXMLTransformer implements TTSInput
 	private final static String MIME_MATHML = "application/mathml+xml";
 	private static File rulesDir = null;
 	private final MathCode brailleCode;
+	private final boolean includeBrailleCodeInLanguage;
 
 	public enum MathCode {
 		NEMETH("Nemeth"),
@@ -99,13 +105,13 @@ public class MathCAT extends SingleInSingleOutXMLTransformer implements TTSInput
 	}
 
 	public MathCAT() {
-		this(null);
+		this(null, false);
 	}
 
 	/**
 	 * @param brailleCode If not {@code null}, output braille, otherwise output speech.
 	 */
-	private MathCAT(MathCode brailleCode) {
+	private MathCAT(MathCode brailleCode, boolean includeBrailleCodeInLanguage) {
 		if (rulesDir == null)
 			try {
 				String version = mathCAT(MathCat::getVersion);
@@ -123,6 +129,7 @@ public class MathCAT extends SingleInSingleOutXMLTransformer implements TTSInput
 				throw new IllegalStateException("Failed to initialize MathCAT", e);
 			}
 		this.brailleCode = brailleCode;
+		this.includeBrailleCodeInLanguage = includeBrailleCodeInLanguage;
 	}
 
 	@Override
@@ -167,10 +174,16 @@ public class MathCAT extends SingleInSingleOutXMLTransformer implements TTSInput
 			buf.done();
 			source = buf.asInput();
 			Node mathmlNode = source.asNodeIterator().next();
+			if (mathmlNode instanceof Document)
+				mathmlNode = ((Document)mathmlNode).getDocumentElement();
 			String mathml = serializeXML(mathmlNode);
+			Attr langAttr = null; {
+				if (includeBrailleCodeInLanguage) {
+					NamedNodeMap attrs = mathmlNode.getAttributes();
+					if (attrs != null)
+						langAttr = (Attr)attrs.getNamedItemNS(XMLConstants.XML_NS_URI, "lang"); }}
 			try {
 				if (brailleCode != null) {
-					String mml = mathml;
 					String braille = mathCAT(m -> {
 							m.setRulesDir(rulesDir.getAbsolutePath());
 							m.setMathml(mathml);
@@ -185,6 +198,15 @@ public class MathCAT extends SingleInSingleOutXMLTransformer implements TTSInput
 						writer.writeStartDocument();
 						XMLStreamWriterHelper.writeStartElement(
 							writer, new QName("http://www.w3.org/ns/xproc-step", "result", "c"));
+						if (langAttr != null)
+							XMLStreamWriterHelper.writeAttribute(
+								writer,
+								new QName(XMLConstants.XML_NS_URI, "lang", XMLConstants.XML_NS_PREFIX),
+								new BrailleCode(
+									brailleCode.toString(),
+									BrailleCode.Grade.NO_GRADE,
+									BrailleCode.Specialization.MATH
+								).toLanguageTag(parseLocale(langAttr.getNodeValue())).toLanguageTag());
 						writer.writeCharacters(braille);
 						writer.writeEndElement();
 						writer.writeEndDocument();
@@ -376,6 +398,8 @@ public class MathCAT extends SingleInSingleOutXMLTransformer implements TTSInput
 						else
 							return empty;
 					}
+					boolean includeBrailleCodeInLanguage = q.containsKey("include-braille-code-in-language")
+						&& q.removeOnly("include-braille-code-in-language").getValue().orElse("true").equalsIgnoreCase("true");
 					if (q.isEmpty()) {
 						if (code == null) {
 							if (locale != null)
@@ -383,7 +407,7 @@ public class MathCAT extends SingleInSingleOutXMLTransformer implements TTSInput
 							if (code == null)
 								code = MathCode.NEMETH;
 						}
-						return Iterables.of(logCreate((Transform)new TransformImpl(new MathCAT(code))));
+						return Iterables.of(logCreate((Transform)new TransformImpl(new MathCAT(code, includeBrailleCodeInLanguage))));
 					}
 				}
 			} catch (IllegalStateException e) {

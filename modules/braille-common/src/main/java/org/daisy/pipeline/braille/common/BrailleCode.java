@@ -2,6 +2,7 @@ package org.daisy.pipeline.braille.common;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.IllformedLocaleException;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -107,7 +108,17 @@ public class BrailleCode {
 		Locale.Builder b = new Locale.Builder();
 		b.setLocale(sourceLanguage);
 		b.setScript("Brai");
-		b.setExtension('t', sourceLanguage.toLanguageTag().toLowerCase() + "-x0-" + idForLanguageTag);
+		if (sourceLanguage.getExtension('t') != null)
+			// b.setExtension('t', null);
+			throw new IllegalArgumentException(
+				"Source must be untransformed, but got language tag: " + sourceLanguage.toLanguageTag());
+		try {
+			b.setExtension('t', sourceLanguage.toLanguageTag().toLowerCase() + "-x0-" + idForLanguageTag);
+		} catch (IllformedLocaleException e) {
+			throw new IllegalArgumentException(
+				"Can not create language tag from braille code '" + this
+				+ "' and source language '" + sourceLanguage + "'", e);
+		}
 		BrailleCode prev = idForLanguageTagCache.put(idForLanguageTag, this);
 		if (prev != null && !prev.equals(this))
 			throw new IllegalStateException(); // collision
