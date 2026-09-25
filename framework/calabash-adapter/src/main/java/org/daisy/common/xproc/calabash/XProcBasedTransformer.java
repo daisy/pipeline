@@ -166,7 +166,6 @@ public class XProcBasedTransformer implements XProcStepProvider {
 							logger.debug(doc.toString());
 				}
 				innerRuntime.close();
-				runtime.resetExtensionFunctions();
 			}
 		}
 	}
