@@ -42,12 +42,8 @@ import com.xmlcalabash.core.XProcRuntime;
 public class Cwd extends XProcExtensionFunctionDefinition {
     private static StructuredQName funcname = new StructuredQName("exf", XProcConstants.NS_EXPROC_FUNCTIONS,"cwd");
 
-    protected Cwd() {
-        // you can't call this one
-    }
-
     public Cwd(XProcRuntime runtime) {
-        registry.registerRuntime(this, runtime);
+        super(runtime);
     }
 
     public StructuredQName getFunctionQName() {
@@ -82,7 +78,6 @@ public class Cwd extends XProcExtensionFunctionDefinition {
         }
 
         public Sequence call(XPathContext xPathContext, Sequence[] sequences) throws XPathException {
-            XProcRuntime runtime = registry.getRuntime(xdef);
             XStep step = runtime.getXProcData().getStep();
             // FIXME: this can't be the best way to do this...
             // step == null in use-when

@@ -42,12 +42,8 @@ import net.sf.saxon.value.SequenceType;
 public class IterationPosition extends XProcExtensionFunctionDefinition {
     private static StructuredQName funcname = new StructuredQName("p", XProcConstants.NS_XPROC, "iteration-position");
 
-    protected IterationPosition() {
-        // you can't call this one
-    }
-
     public IterationPosition(XProcRuntime runtime) {
-        registry.registerRuntime(this, runtime);
+        super(runtime);
     }
 
     public StructuredQName getFunctionQName() {
@@ -82,7 +78,6 @@ public class IterationPosition extends XProcExtensionFunctionDefinition {
         }
 
         public Sequence call(XPathContext xPathContext, Sequence[] sequences) throws XPathException {
-            XProcRuntime runtime = registry.getRuntime(xdef);
             XProcData data = runtime.getXProcData();
             XStep step = data.getStep();
             // FIXME: this can't be the best way to do this...

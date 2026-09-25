@@ -39,12 +39,8 @@ import com.xmlcalabash.core.XProcRuntime;
 public class XPathVersionAvailable extends XProcExtensionFunctionDefinition {
     private static StructuredQName funcname = new StructuredQName("p", XProcConstants.NS_XPROC, "xpath-version-available");
 
-    protected XPathVersionAvailable() {
-        // you can't call this one
-    }
-
     public XPathVersionAvailable(XProcRuntime runtime) {
-        registry.registerRuntime(this, runtime);
+        super(runtime);
     }
 
     public StructuredQName getFunctionQName() {
@@ -79,7 +75,6 @@ public class XPathVersionAvailable extends XProcExtensionFunctionDefinition {
         }
 
         public Sequence call(XPathContext xPathContext, Sequence[] sequences) throws XPathException {
-            XProcRuntime runtime = registry.getRuntime(xdef);
             XStep step = runtime.getXProcData().getStep();
             // FIXME: this can't be the best way to do this...
             // step == null in use-when

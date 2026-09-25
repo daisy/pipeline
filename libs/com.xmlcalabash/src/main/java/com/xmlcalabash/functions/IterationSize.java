@@ -38,12 +38,8 @@ import com.xmlcalabash.core.XProcConstants;
 public class IterationSize extends XProcExtensionFunctionDefinition {
     private static StructuredQName funcname = new StructuredQName("p", XProcConstants.NS_XPROC, "iteration-size");
 
-    protected IterationSize() {
-        // you can't call this one
-    }
-
     public IterationSize(XProcRuntime runtime) {
-        registry.registerRuntime(this, runtime);
+        super(runtime);
     }
 
     public StructuredQName getFunctionQName() {
@@ -78,7 +74,6 @@ public class IterationSize extends XProcExtensionFunctionDefinition {
         }
 
         public Sequence call(XPathContext xPathContext, Sequence[] sequences) throws XPathException {
-            XProcRuntime runtime = registry.getRuntime(xdef);
             XStep step = runtime.getXProcData().getStep();
             // FIXME: this can't be the best way to do this...
             // step == null in use-when
