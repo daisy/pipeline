@@ -73,7 +73,7 @@ public class SystemProperty extends XProcExtensionFunctionDefinition {
             // FIXME: this can't be the best way to do this...
             // FIXME: And what, exactly, is this even supposed to be doing!?
             if (step != null && !(step instanceof XCompoundStep)) {
-                throw XProcException.dynamicError(23);
+                throw XProcException.dynamicError(23, step);
             }
 
             try {
