@@ -6,6 +6,6 @@
 [subrepo]
 	remote = git@github.com:daisy/xmlcalabash1.git
 	branch = org.daisy.libs
-	commit = 91845d00320503919742a22605eb457ae8e08079
-	parent = 85bbd1d285c34f724055b01d781bdb2560999a48
+	commit = e54deef62e5604ecc27ddd54c7f7a46cba0d0311
+	parent = fa4771da533d5fa2e8be60c79c2b17bc5b2c968e
 	cmdver = 0.3.1

@@ -46,12 +46,8 @@ import java.net.URISyntaxException;
 public class ResolveURI extends XProcExtensionFunctionDefinition {
     private static StructuredQName funcname = new StructuredQName("p", XProcConstants.NS_XPROC, "resolve-uri");
 
-    protected ResolveURI() {
-        // you can't call this one
-    }
-
     public ResolveURI(XProcRuntime runtime) {
-        registry.registerRuntime(this, runtime);
+        super(runtime);
     }
 
     public StructuredQName getFunctionQName() {
@@ -92,12 +88,11 @@ public class ResolveURI extends XProcExtensionFunctionDefinition {
         public Sequence call(XPathContext xPathContext, Sequence[] sequences) throws XPathException {
             String relativeURI = sequences[0].head().getStringValue();
 
-            XProcRuntime runtime = registry.getRuntime(xdef);
             XStep step = runtime.getXProcData().getStep();
             // FIXME: this can't be the best way to do this...
             // step == null in use-when
             if (step != null && !(step instanceof XCompoundStep)) {
-                throw XProcException.dynamicError(23);
+                throw XProcException.dynamicError(23, step);
             }
 
             String baseURI = null;

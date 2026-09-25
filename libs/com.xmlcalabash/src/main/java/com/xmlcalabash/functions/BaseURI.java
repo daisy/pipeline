@@ -42,12 +42,8 @@ import com.xmlcalabash.core.XProcRuntime;
 public class BaseURI extends XProcExtensionFunctionDefinition {
     private static StructuredQName funcname = new StructuredQName("p", XProcConstants.NS_XPROC,"base-uri");
 
-    protected BaseURI() {
-        // you can't call this one
-    }
-
     public BaseURI(XProcRuntime runtime) {
-        registry.registerRuntime(this, runtime);
+        super(runtime);
     }
 
     public StructuredQName getFunctionQName() {
@@ -88,12 +84,11 @@ public class BaseURI extends XProcExtensionFunctionDefinition {
         public Sequence call(XPathContext xPathContext, Sequence[] sequences) throws XPathException {
             String baseURI = null;
 
-            XProcRuntime runtime = registry.getRuntime(xdef);
             XStep step = runtime.getXProcData().getStep();
             // FIXME: this can't be the best way to do this...
             // step == null in use-when
             if (step != null && !(step instanceof XCompoundStep)) {
-                throw XProcException.dynamicError(23);
+                throw XProcException.dynamicError(23, step);
             }
 
             if (sequences.length > 0) {

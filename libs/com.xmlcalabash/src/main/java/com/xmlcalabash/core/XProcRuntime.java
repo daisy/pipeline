@@ -151,6 +151,12 @@ public class XProcRuntime implements DeclarationScope {
     private String htmlParser = null;
     private Vector<XProcExtensionFunctionDefinition> exFuncs = new Vector<XProcExtensionFunctionDefinition>();
     private Vector<XProcSystemPropertySet> systemPropertySets = new Vector<XProcSystemPropertySet>();
+    /*
+     * Keep track of parent-child relationship of runtimes. Used for reliably updating the runtime
+     * in XPath extension functions to the current runtime after a cx:eval. For this to work, it is
+     * very important to close() the derived runtime at the end of cx:eval.
+     */
+    private Stack<XProcRuntime> runtimeStack = new Stack<>();
 
     private Output profile = null;
     private Hashtable<XStep,Calendar> profileHash = null;
@@ -290,6 +296,7 @@ public class XProcRuntime implements DeclarationScope {
         reset();
 
         initializeSteps();
+        runtimeStack.push(this);
     }
 
     public XProcRuntime(XProcRuntime runtime) {
@@ -310,31 +317,14 @@ public class XProcRuntime implements DeclarationScope {
         transparentJSON = runtime.transparentJSON;
         jsonFlavor = runtime.jsonFlavor;
         profile = runtime.profile;
-
-        exFuncs.add(new Cwd(this));
-        exFuncs.add(new BaseURI(this));
-        exFuncs.add(new ResolveURI(this));
-        exFuncs.add(new SystemProperty(this));
-        exFuncs.add(new StepAvailable(this));
-        exFuncs.add(new IterationSize(this));
-        exFuncs.add(new IterationPosition(this));
-        exFuncs.add(new ValueAvailable(this));
-        exFuncs.add(new VersionAvailable(this));
-        exFuncs.add(new XPathVersionAvailable(this));
-
-        for (XProcExtensionFunctionDefinition xf : exFuncs) {
-            processor.registerExtensionFunction(xf);
+        for (XProcExtensionFunctionDefinition xf : runtime.exFuncs) {
+            exFuncs.add(xf);
+            xf.setRuntime(this);
         }
-
         reset();
-
         initializeSteps();
-    }
-
-    public void resetExtensionFunctions() {
-        for (XProcExtensionFunctionDefinition xf : exFuncs) {
-            processor.registerExtensionFunction(xf);
-        }
+        runtimeStack = runtime.runtimeStack;
+        runtimeStack.push(this);
     }
 
     private void initializeSteps() {
@@ -357,11 +347,11 @@ public class XProcRuntime implements DeclarationScope {
     public void close() {
         HttpClientUtils.closeQuietly(httpClient);
         httpClient = null;
-
-        if (exFuncs != null) {
-            for (XProcExtensionFunctionDefinition xf : exFuncs) {
-                xf.close();
-            }
+        runtimeStack.pop();
+        if (runtimeStack.size() > 0) {
+            XProcRuntime outerRuntime = runtimeStack.peek();
+            for (XProcExtensionFunctionDefinition xf : exFuncs)
+                xf.setRuntime(outerRuntime);
         }
         exFuncs = null;
     }

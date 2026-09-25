@@ -284,7 +284,6 @@ public class Eval extends DefaultStep {
                 }
             }
             innerRuntime.close();
-            runtime.resetExtensionFunctions();
         }
     }
 }
