@@ -26,12 +26,8 @@ import com.xmlcalabash.core.XProcRuntime;
 public class SystemProperty extends XProcExtensionFunctionDefinition {
     private static StructuredQName funcname = new StructuredQName("p", XProcConstants.NS_XPROC, "system-property");
 
-    protected SystemProperty() {
-        // you can't call this one
-    }
-
     public SystemProperty(XProcRuntime runtime) {
-        registry.registerRuntime(this, runtime);
+        super(runtime);
     }
 
     public StructuredQName getFunctionQName() {
@@ -73,7 +69,6 @@ public class SystemProperty extends XProcExtensionFunctionDefinition {
         public Sequence call(XPathContext xPathContext, Sequence[] sequences) throws XPathException {
             QName propertyName = null;
 
-            XProcRuntime runtime = registry.getRuntime(xdef);
             XStep step = runtime.getXProcData().getStep();
             // FIXME: this can't be the best way to do this...
             // FIXME: And what, exactly, is this even supposed to be doing!?

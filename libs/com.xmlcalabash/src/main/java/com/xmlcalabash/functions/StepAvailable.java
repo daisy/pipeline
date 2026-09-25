@@ -46,12 +46,8 @@ import com.xmlcalabash.model.DeclareStep;
 public class StepAvailable extends XProcExtensionFunctionDefinition {
     private static StructuredQName funcname = new StructuredQName("p", XProcConstants.NS_XPROC, "step-available");
 
-    protected StepAvailable() {
-        // you can't call this one
-    }
-
     public StepAvailable(XProcRuntime runtime) {
-        registry.registerRuntime(this, runtime);
+        super(runtime);
     }
 
     public StructuredQName getFunctionQName() {
@@ -93,7 +89,6 @@ public class StepAvailable extends XProcExtensionFunctionDefinition {
         public Sequence call(XPathContext xPathContext, Sequence[] sequences) throws XPathException {
             StructuredQName stepName = null;
 
-            XProcRuntime runtime = registry.getRuntime(xdef);
             XStep step = runtime.getXProcData().getStep();
             if (step == null) {
                 return BooleanValue.FALSE;
