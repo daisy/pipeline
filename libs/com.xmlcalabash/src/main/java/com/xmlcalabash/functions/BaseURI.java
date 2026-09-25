@@ -88,7 +88,7 @@ public class BaseURI extends XProcExtensionFunctionDefinition {
             // FIXME: this can't be the best way to do this...
             // step == null in use-when
             if (step != null && !(step instanceof XCompoundStep)) {
-                throw XProcException.dynamicError(23);
+                throw XProcException.dynamicError(23, step);
             }
 
             if (sequences.length > 0) {

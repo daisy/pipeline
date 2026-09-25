@@ -95,7 +95,7 @@ public class ValueAvailable extends XProcExtensionFunctionDefinition {
             // FIXME: this can't be the best way to do this...
             // step == null in use-when
             if (step != null && !(step instanceof XCompoundStep)) {
-                throw XProcException.dynamicError(23);
+                throw XProcException.dynamicError(23, step);
             }
 
             try {
