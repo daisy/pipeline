@@ -1246,7 +1246,8 @@
                         </p:otherwise>
                     </p:choose>
                     <px:css-detach/>
-                    <px:css-cascade type="text/css text/x-scss" media="braille" include-user-agent-stylesheet="true">
+                    <px:css-cascade type="text/css text/x-scss" media="braille" include-user-agent-stylesheet="true"
+                                    content-type="application/xhtml+xml">
                         <p:with-option name="user-stylesheet" select="$stylesheet"/>
                     </px:css-cascade>
                     <px:transform name="transform">

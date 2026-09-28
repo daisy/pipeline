@@ -53,13 +53,19 @@
       <groupId>org.daisy.pipeline.modules</groupId>
        <artifactId>nlp-common</artifactId>
     </dependency>
+    <dependency>
+      <groupId>org.daisy.pipeline.modules.braille</groupId>
+      <artifactId>braille-css-utils</artifactId>
+      <scope>runtime</scope>
+    </dependency>
   </dependencies>
   
   <properties>
     <expose-services>
       org.daisy.pipeline.modules.impl.Module_html_utils,
       org.daisy.pipeline.html.impl.HtmlDocumentBuilder,
-      org.daisy.pipeline.css.impl.UserAgentStylesheet_application_xhtml_xml_speech
+      org.daisy.pipeline.css.impl.UserAgentStylesheet_application_xhtml_xml_speech,
+      org.daisy.pipeline.css.impl.UserAgentStylesheet_application_xhtml_xml_embossed__braille
     </expose-services>
   </properties>
   
