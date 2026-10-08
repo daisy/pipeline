@@ -135,6 +135,7 @@ FIXME: add short description for every package
 - [`http://www.daisy.org/pipeline/modules/nlp-common/library.xpl`](http://daisy.github.io/pipeline/api/org/daisy/pipeline/modules/nlp-common/library.xpl)
 - [`http://www.daisy.org/pipeline/modules/odf-utils/library.xpl`](http://daisy.github.io/pipeline/api/org/daisy/pipeline/modules/odf-utils/library.xpl)
 - [`http://www.daisy.org/pipeline/modules/smil-utils/library.xpl`](http://daisy.github.io/pipeline/api/org/daisy/pipeline/modules/smil-utils/library.xpl)
+- [`http://www.daisy.org/pipeline/modules/audio-common/library.xpl`](http://daisy.github.io/pipeline/api/org/daisy/pipeline/modules/audio-common/library.xpl)
 - [`http://www.daisy.org/pipeline/modules/tts-common/library.xpl`](http://daisy.github.io/pipeline/api/org/daisy/pipeline/modules/tts-common/library.xpl)
 - [`http://www.daisy.org/pipeline/modules/validation-utils/library.xpl`](http://daisy.github.io/pipeline/api/org/daisy/pipeline/modules/validation-utils/library.xpl)
 - [`http://www.daisy.org/pipeline/modules/zedai-to-epub3/library.xpl`](http://daisy.github.io/pipeline/api/org/daisy/pipeline/modules/zedai-to-epub3/library.xpl)
