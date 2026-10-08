@@ -16,6 +16,19 @@
 		</p:documentation>
 	</p:input>
 
+	<p:option name="media-types" select="'audio/*'">
+		<p:documentation xmlns="http://www.w3.org/1999/xhtml">
+			<p>Space separated list of white-listed media types. Suppports the glob characters '*'
+			and '?'.</p>
+			<p>Matched files are expected to be audio files and stored on disk.</p>
+		</p:documentation>
+	</p:option>
+	<p:option name="not-media-types" select="'audio/mpeg audio/x-wav'">
+		<p:documentation xmlns="http://www.w3.org/1999/xhtml">
+			<p>Space separated list of black-listed media types. Suppports the glob characters '*'
+			and '?'.</p>
+		</p:documentation>
+	</p:option>
 	<p:option name="new-audio-file-type" required="true"> <!-- cx:type="audio/mpeg|audio|audio/x-wav"
 	                                                           xmlns:cx="http://xmlcalabash.com/ns/extensions" -->
 		<p:documentation xmlns="http://www.w3.org/1999/xhtml">
@@ -81,8 +94,9 @@
 	    FIXME: The ADPCM2 format is currently not recognized.
 	-->
 
-	<px:audio-transcode name="transcode" not-media-types="audio/mpeg
-	                                                      audio/x-wav">
+	<px:audio-transcode px:progress=".8" px:message="Transcoding audio" name="transcode">
+		<p:with-option name="media-types" select="$media-types"/>
+		<p:with-option name="not-media-types" select="$not-media-types"/>
 		<p:with-option name="new-audio-file-type" select="$new-audio-file-type"/>
 		<p:with-option name="new-audio-dir" select="$new-audio-dir"/>
 		<p:with-option name="temp-dir" select="$temp-dir"/>
