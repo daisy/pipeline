@@ -59,7 +59,9 @@
     <expose-services>
       org.daisy.pipeline.modules.impl.Module_daisy202_utils,
       org.daisy.pipeline.script.impl.XProcScript_daisy202_validator,
-      org.daisy.pipeline.script.impl.XProcScript_daisy202_unscrambler
+      org.daisy.pipeline.script.impl.XProcScript_daisy202_unscrambler,
+      org.daisy.pipeline.script.impl.XProcScript_daisy202_transcoder,
+      org.daisy.pipeline.datatypes.impl.Datatype_px_daisy202_audio_transcode_script_audio_format
     </expose-services>
   </properties>
   
