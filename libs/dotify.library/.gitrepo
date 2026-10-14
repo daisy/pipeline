@@ -6,6 +6,6 @@
 [subrepo]
 	remote = git@github.com:mtmse/dotify.library
 	branch = main
-	commit = d9248933490471697c26d14084cb9235e8d9c77e
-	parent = 9019f0a0d544398f88254e10be2f4bfda5256b30
+	commit = 31c4596f96ab1ac52e29a051d33c99072c3790dc
+	parent = 8ae3e9fd664488bb8549c68cf9f4227a05cef7da
 	cmdver = 0.3.1
