@@ -3,7 +3,7 @@
    <meta xmlns:dc="http://purl.org/dc/elements/1.1/">
       <dc:title>Tests external-reference element</dc:title>
       <dc:description>
-        Tests that external-reference can't be present other than at the beginning of a block.
+        Tests external-reference not at the beginning of a block.
       </dc:description>
    </meta>
    <layout-master name="master" page-width="10" page-height="5" duplex="true">

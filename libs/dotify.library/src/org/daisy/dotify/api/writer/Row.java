@@ -1,5 +1,8 @@
 package org.daisy.dotify.api.writer;
 
+import java.util.Collection;
+import java.util.Map;
+
 /**
  * Defines a row of braille.
  *
@@ -22,7 +25,7 @@ public interface Row {
     public Float getRowSpacing();
 
     /**
-     * Get the external reference element.
+     * Get the external reference objects as a map with column numbers as keys.
      *
      * <p>The returned object should be unchanged.</p>
      *
@@ -30,7 +33,7 @@ public interface Row {
      * use it the writer to add information to the rows of the PEF. This extra reference is not a part
      * of the official PEF specification and used when the output is not meant for print.</p>
      *
-     * @return The external reference object, not modified
+     * @return The external reference objects, not modified
      */
-    public Object getExternalReference();
+    public Map<Integer, Collection<Object>> getExternalReferences();
 }

@@ -36,7 +36,7 @@ class RowInfo {
         return
             row.getLeftMargin().getContent().length() +
             StringTools.length(leftIndent) +
-            StringTools.length(row.getText());
+            StringTools.length(row.getChars());
     }
 
     public String getLeftIndent() {

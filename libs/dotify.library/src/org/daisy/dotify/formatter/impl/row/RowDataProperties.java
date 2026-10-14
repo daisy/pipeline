@@ -31,7 +31,6 @@ public final class RowDataProperties {
     private final SingleLineDecoration leadingDecoration;
     private final SingleLineDecoration trailingDecoration;
     private final String underlineStyle;
-    private final Object externalReference;
     private final Condition displayWhen;
 
 
@@ -63,7 +62,6 @@ public final class RowDataProperties {
         private String underlineStyle = null;
 
         private ListItem listProps = null;
-        private Object externalReference = null;
         private Condition displayWhen = null;
 
         public Builder() {
@@ -89,7 +87,6 @@ public final class RowDataProperties {
             this.widows = template.widows;
             this.underlineStyle = template.underlineStyle;
             this.displayWhen = template.displayWhen;
-            this.externalReference = template.externalReference;
         }
 
         public Builder blockIndent(int value) {
@@ -177,11 +174,6 @@ public final class RowDataProperties {
             return this;
         }
 
-        public Builder externalReference(Object externalReference) {
-            this.externalReference = externalReference;
-            return this;
-        }
-
         public Builder underlineStyle(String value) {
             if (value != null && value.length() != 1) {
                 throw new IllegalArgumentException(
@@ -222,14 +214,12 @@ public final class RowDataProperties {
         this.widows = builder.widows;
         this.underlineStyle = builder.underlineStyle;
         this.displayWhen = builder.displayWhen;
-        this.externalReference = builder.externalReference;
     }
 
     RowImpl.Builder configureNewEmptyRowBuilder(MarginProperties left, MarginProperties right) {
         return new RowImpl.Builder("").leftMargin(left).rightMargin(right)
                 .alignment(getAlignment())
                 .rowSpacing(getRowSpacing())
-                .addExternalReference(getExternalReference())
                 .adjustedForMargin(true);
     }
 
@@ -271,10 +261,6 @@ public final class RowDataProperties {
 
     ListItem getListItem() {
         return listProps;
-    }
-
-    public Object getExternalReference() {
-        return externalReference;
     }
 
     public int getOuterSpaceBefore() {

@@ -73,11 +73,13 @@ class SegmentProcessor {
     private RowImpl.Builder currentRow;
     /*
      * Markers, anchors and identifiers that are not associated with a particular row.
+     * These are also used to temporarily store pending markers, anchors and identifiers before a
+     * row has been created.
      */
     private final List<Marker> groupMarkers;
     private final List<String> groupAnchors;
     private final List<String> groupIdentifiers;
-    private Object externalReference = null;
+    private final List<Object> pendingExternalReferences;
     /*
      * Buffers a number of evaluated segments that follow a leader (contained in `currentLeader') in
      * a single aggregated BrailleTranslatorResult. Can only be non-null if `current' is null.
@@ -144,7 +146,7 @@ class SegmentProcessor {
         this.groupMarkers = new ArrayList<>();
         this.groupAnchors = new ArrayList<>();
         this.groupIdentifiers = new ArrayList<>();
-        this.externalReference = null;
+        this.pendingExternalReferences = new ArrayList<>();
         this.currentLeader = null;
         this.nextLeaders = new LeaderManager();
         this.hasSignificantContent = calculateSignificantContent(this.segments, context, rdp);
@@ -184,9 +186,9 @@ class SegmentProcessor {
         this.groupAnchors = new ArrayList<>(template.groupAnchors);
         this.groupMarkers = new ArrayList<>(template.groupMarkers);
         this.groupIdentifiers = new ArrayList<>(template.groupIdentifiers);
+        this.pendingExternalReferences = new ArrayList<>(template.pendingExternalReferences);
         this.currentLeader = template.currentLeader;
         this.nextLeaders = new LeaderManager(template.nextLeaders);
-        this.externalReference = template.externalReference;
         this.layoutOrApplyAfterLeader =
                 template.layoutOrApplyAfterLeader == null ?
                 null :
@@ -596,7 +598,7 @@ class SegmentProcessor {
                 applyAfterLeader((IdentifierSegment) s);
                 return Optional.empty();
             case ExternalReference:
-                externalReference = ((ExternalReferenceSegment) s).getExternalReference();
+                applyAfterLeader((ExternalReferenceSegment) s);
                 return Optional.empty();
             default:
                 return Optional.empty();
@@ -617,8 +619,9 @@ class SegmentProcessor {
             groupMarkers.clear();
             currentRow.addIdentifiers(0, groupIdentifiers);
             groupIdentifiers.clear();
-            currentRow.addExternalReference(externalReference);
-            externalReference = null;
+            for (Object r : pendingExternalReferences)
+                currentRow.addExternalReferenceToFront(r);
+            pendingExternalReferences.clear();
         }
         RowImpl r = currentRow.build();
         rowsFlushed = true;
@@ -825,6 +828,21 @@ class SegmentProcessor {
         }
     }
 
+    private void applyAfterLeader(final ExternalReferenceSegment reference) {
+        if (currentLeader != null) {
+            if (layoutOrApplyAfterLeader == null) {
+                layoutOrApplyAfterLeader = new AggregatedBrailleTranslatorResult.Builder();
+            }
+            layoutOrApplyAfterLeader.add(reference);
+        } else {
+            if (currentRow == null) {
+                pendingExternalReferences.add(reference.getExternalReference());
+            } else {
+                currentRow.addExternalReference(reference.getExternalReference());
+            }
+        }
+    }
+
     /*
      * If a leader segment is pending (leader manager is not empty), convert
      * `layoutOrApplyAfterLeader' to a CurrentResult and return it.
@@ -879,7 +897,7 @@ class SegmentProcessor {
         groupAnchors.clear();
         groupMarkers.clear();
         groupIdentifiers.clear();
-        externalReference = null;
+        pendingExternalReferences.clear();
         initFields();
     }
 
@@ -1275,7 +1293,7 @@ class SegmentProcessor {
 
             // Size of content already present in row. If called from startNewRow() currentRow does
             // not include the left text indent, otherwise it does.
-            int contentLen = StringTools.length(currentRow.getText());
+            int contentLen = StringTools.length(currentRow.getChars());
             int leaderLen = StringTools.length(tabSpace);
             int maxLength = row.getMaxLength(currentRow);
             boolean force = contentLen + leaderLen == 0;
@@ -1358,6 +1376,7 @@ class SegmentProcessor {
             }
             // break line
             String next = null;
+            RowImpl.Builder externalReferences = new RowImpl.Builder("");
             // space available for putting text
             int available = onLastRow
                 ? availableIfLastRow // takes into account the next tab stop if present
@@ -1416,7 +1435,7 @@ class SegmentProcessor {
                         && !btrCopy.hasNext()
                         && btr.copy().nextTranslatedRow(Integer.MAX_VALUE, force, true).equals(next)) {
                         next = softHyphenPattern.matcher(next).replaceAll("");
-                        btr.nextTranslatedRow(Integer.MAX_VALUE, force, true);
+                        nextTranslatedRow(btr, Integer.MAX_VALUE, force, true, externalReferences);
                         available = availableUntilNextTabStop;
                     } else {
                         next = null;
@@ -1424,7 +1443,7 @@ class SegmentProcessor {
                 }
             }
             if (next == null) {
-                next = btr.nextTranslatedRow(available, force, lineProps.suppressHyphenation());
+                next = nextTranslatedRow(btr, available, force, lineProps.suppressHyphenation(), externalReferences);
                 // don't know if soft hyphens need to be replaced, but we'll keep it for now
                 next = softHyphenPattern.matcher(next).replaceAll("");
             }
@@ -1439,8 +1458,11 @@ class SegmentProcessor {
                 case CENTER:
                 case RIGHT:
                     if (available < 0 || btr.hasNext()) {
-                        if (lineProps.getReservedWidth() > 0) {
+                        if (next.isEmpty() && lineProps.getReservedWidth() > 0) {
                             // if width is temporarily reduced try the next line
+                            // (This should normally never happen because we already checked above
+                            // that all the remaining content fits before the tab stop before
+                            // proceding.)
                             return Optional.ofNullable(flushCurrentRow());
                         }
                         int rightMargin = currentRow.getRightMargin().getContent().length();
@@ -1458,7 +1480,7 @@ class SegmentProcessor {
                     break;
                 case LEFT:
                     if (available < 0) {
-                        if (lineProps.getReservedWidth() > 0) {
+                        if (next.isEmpty() && lineProps.getReservedWidth() > 0) {
                             // if width is temporarily reduced try the next line
                             return Optional.ofNullable(flushCurrentRow());
                         }
@@ -1473,7 +1495,18 @@ class SegmentProcessor {
                         );
                     }
                 }
-                currentRow.text(row.getLeftIndent() + currentRow.getText() + tabSpace + next);
+                if (!row.getLeftIndent().isEmpty()) {
+                    if (!currentRow.getChars().isEmpty()) {
+                        // This should not happen because continueRow is either called from
+                        // startNewRow, with currentRow empty, or from processFirst, without any
+                        // leftIndent.
+                        throw new IllegalStateException("Coding error");
+                    }
+                    currentRow.append(row.getLeftIndent());
+                }
+                currentRow.append(tabSpace)
+                          .addExternalReferences(externalReferences)
+                          .append(next);
                 if (!tabSpace.isEmpty()) {
                     currentRow.leaderSpace(currentRow.getLeaderSpace() + tabSpace.length());
                 }
@@ -1482,7 +1515,14 @@ class SegmentProcessor {
             } else if (!next.isEmpty()) {
 
                 // If there is no leader, just insert any content that fits on the line.
-                currentRow.text(row.getLeftIndent() + currentRow.getText() + next);
+                if (!row.getLeftIndent().isEmpty()) {
+                    if (!currentRow.getChars().isEmpty()) {
+                        throw new IllegalStateException("Coding error");
+                    }
+                    currentRow.append(row.getLeftIndent());
+                }
+                currentRow.addExternalReferences(externalReferences)
+                          .append(next);
             } else if (available < 0 || (available == 0 && contentLen == 0 && btr.hasNext())) {
 
                 // If no text fits on the line because there is no available space, this is either
@@ -1505,8 +1545,15 @@ class SegmentProcessor {
                     + ")"
                 );
             } else {
-                currentRow.text(
-                    row.getLeftIndent() + trailingWsBraillePattern.matcher(currentRow.getText()).replaceAll(""));
+                if (!row.getLeftIndent().isEmpty()) {
+                    if (!currentRow.getChars().isEmpty()) {
+                        throw new IllegalStateException("Coding error");
+                    }
+                    currentRow.addExternalReferences(externalReferences)
+                              .append(row.getLeftIndent());
+                } else {
+                    currentRow.trimTrailingWs();
+                }
             }
             if (btr instanceof AggregatedBrailleTranslatorResult) {
                 AggregatedBrailleTranslatorResult abtr = ((AggregatedBrailleTranslatorResult) btr);
@@ -1523,6 +1570,14 @@ class SegmentProcessor {
             // Returning empty value means that currentRow has been updated but we don't want to
             // flush it yet because a next segment might add to the same row.
             return Optional.empty();
+        }
+    }
+
+    private String nextTranslatedRow(BrailleTranslatorResult btr, int limit, boolean force, boolean wholeWordsOnly, RowImpl.Builder context) {
+        if (btr instanceof AggregatedBrailleTranslatorResult) {
+            return ((AggregatedBrailleTranslatorResult) btr).nextTranslatedRow(limit, force, wholeWordsOnly, context);
+        } else {
+            return btr.nextTranslatedRow(limit, force, wholeWordsOnly);
         }
     }
 

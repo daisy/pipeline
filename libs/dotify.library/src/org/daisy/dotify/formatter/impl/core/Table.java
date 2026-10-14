@@ -500,7 +500,7 @@ class Table extends Block {
             if (cr.getRowIterator().hasNext()) {
                 RowImpl row = cr.getRowIterator().next();
                 // Align
-                data = BorderManager.padLeft(cr.getCellWidth(), row, context.getFcontext().getSpaceCharacter());
+                data = BorderManager.pad(cr.getCellWidth(), row, context.getFcontext().getSpaceCharacter());
                 markers.addAll(row.getMarkers());
                 anchors.addAll(row.getAnchors());
                 identifiers.addAll(row.getIdentifiers());
