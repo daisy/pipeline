@@ -11,8 +11,8 @@ import org.daisy.dotify.common.text.StringTools;
 class TextBorder {
     private final int topFill, bottomFill, width;
     private final String topLeftCorner, topBorder, topRightCorner, leftBorder,
-            rightBorder, bottomLeftCorner, bottomBorder, bottomRightCorner,
-            fillCharacter;
+            rightBorder, bottomLeftCorner, bottomBorder, bottomRightCorner;
+    private final char fillCharacter;
     private final boolean pad;
 
     /**
@@ -22,7 +22,7 @@ class TextBorder {
      */
     public static class Builder {
         final int width;
-        final String fillCharacter;
+        char fillCharacter;
         TextBorderStyle style;
         int outerLeftMargin;
         boolean padToSize;
@@ -33,7 +33,7 @@ class TextBorder {
          * @param width         the width of the block including borders
          * @param fillCharacter the character representing empty space
          */
-        public Builder(int width, String fillCharacter) {
+        public Builder(int width, char fillCharacter) {
             this.width = width;
             this.fillCharacter = fillCharacter;
             this.style = TextBorderStyle.NONE;
@@ -108,48 +108,37 @@ class TextBorder {
         return bottomLeftCorner + StringTools.fill(bottomBorder, bottomFill) + bottomRightCorner;
     }
 
-    public String addBorderToRow(String text, String innerRightBorder) {
-        StringBuffer sb = new StringBuffer();
-        sb.append(leftBorder);
-        sb.append(text);
-        if (pad) {
-            //pad to size
-            sb.append(
-                StringTools.fill(
-                    fillCharacter,
-                    width - sb.length() - innerRightBorder.length() - rightBorder.length()
-                )
-            );
-            sb.append(innerRightBorder);
-            sb.append(rightBorder);
+    public String getLeftBorder() {
+        return leftBorder;
+    }
+
+    /**
+     * Gets the right border pattern including padding.
+     *
+     * @param text should not include the left border
+     */
+    public String getRightBorder(String text) {
+        if (!pad) {
+            return "";
         }
+        StringBuffer sb = new StringBuffer();
+        sb.append(
+            StringTools.fill(fillCharacter,
+                             width - leftBorder.length() - text.length() - rightBorder.length()));
+        sb.append(rightBorder);
         return sb.toString();
     }
 
-    public static String addBorderToRow(
-        int width,
-        String leftBorder,
-        String text,
-        String rightBorder,
-        String fillCharacter
-    ) {
-        return addBorderToRow(width, leftBorder, text, rightBorder, fillCharacter, true);
-    }
-
-    public static String addBorderToRow(
-        int width,
-        String leftBorder,
-        String text,
-        String rightBorder,
-        String fillCharacter,
-        boolean pad
-    ) {
+    // called from BorderManager
+    String addBorderToRow(String text, String innerRightBorder) {
         StringBuffer sb = new StringBuffer();
         sb.append(leftBorder);
         sb.append(text);
         if (pad) {
-            //pad to size
-            sb.append(StringTools.fill(fillCharacter, width - sb.length() - rightBorder.length()));
+            sb.append(
+                StringTools.fill(fillCharacter,
+                                 width - sb.length() - innerRightBorder.length() - rightBorder.length()));
+            sb.append(innerRightBorder);
             sb.append(rightBorder);
         }
         return sb.toString();

@@ -123,7 +123,6 @@ public class ObflParserImpl extends XMLParserBase implements ObflParser {
     Map<String, Node> xslts = new HashMap<>();
     Map<String, Node> fileRefs = new HashMap<>();
     Map<String, List<RendererInfo>> renderers = new HashMap<>();
-    private Map<QName, String> externalReferenceObject = null;
 
     /**
      * Creates a new obfl parser with the specified factory manager.
@@ -923,7 +922,6 @@ public class ObflParserImpl extends XMLParserBase implements ObflParser {
         TextProperties tp,
         boolean inTransitionSequence
     ) throws XMLStreamException {
-        externalReferenceObject = null;
 
         tp = getTextProperties(event, tp);
         fc.startBlock(blockBuilder(event.asStartElement()));
@@ -1007,6 +1005,8 @@ public class ObflParserImpl extends XMLParserBase implements ObflParser {
             } else if (equalsEnd(event, ObflQName.SPAN)) {
                 fc.endSpan();
                 break;
+            } else if (equalsStart(event, ObflQName.EXTERNAL_REFERENCE)) {
+                parseExternalReference(fc, event, input);
             } else {
                 report(event);
             }
@@ -1572,7 +1572,7 @@ public class ObflParserImpl extends XMLParserBase implements ObflParser {
             parsePageNumber(fc, event, input);
             return true;
         } else if (equalsStart(event, ObflQName.EXTERNAL_REFERENCE)) {
-            parseExternalReference(fc, event);
+            parseExternalReference(fc, event, input);
             return true;
         } else if (equalsStart(event, ObflQName.MARKER_REFERENCE)) {
             parseMarkerReference(fc, event, input, tp);
@@ -1690,14 +1690,14 @@ public class ObflParserImpl extends XMLParserBase implements ObflParser {
 
     private void parseExternalReference(
             BlockContentBuilder fc,
-            XMLEvent event
+            XMLEvent event,
+            XMLEventIterator input
     ) throws XMLStreamException {
         Iterator<Attribute> it = event.asStartElement().getAttributes();
-        if (externalReferenceObject == null) {
-            externalReferenceObject = new HashMap<>();
-        }
+        Map<QName, String> externalReferenceObject = new HashMap<>();
         while (it.hasNext()) {
             Attribute a = it.next();
+            externalReferenceObject.put(a.getName(), a.getValue());
 
             if (a.getName().getPrefix() == null || a.getName().getPrefix().isEmpty()) {
                 continue;
@@ -1707,17 +1707,18 @@ public class ObflParserImpl extends XMLParserBase implements ObflParser {
                 new QName("http://www.w3.org/2000/xmlns/", a.getName().getPrefix(), "xmlns"),
                 a.getName().getNamespaceURI()
             );
-            if (!checkIfAlreadyContainsPrefix(meta, newItem)) {
+            if (!checkIfAlreadyContainsNamespace(meta, newItem)) {
                 meta.add(newItem);
             }
-            externalReferenceObject.put(a.getName(), a.getValue());
         }
+        scanEmptyElement(input, ObflQName.EXTERNAL_REFERENCE);
         fc.insertExternalReference(externalReferenceObject);
     }
 
-    private boolean checkIfAlreadyContainsPrefix(List<MetaDataItem> meta, MetaDataItem newItem) {
+    private boolean checkIfAlreadyContainsNamespace(List<MetaDataItem> meta, MetaDataItem newItem) {
         for (MetaDataItem metaItem : meta) {
-            if (metaItem.getKey().getPrefix().equalsIgnoreCase(newItem.getKey().getPrefix())) {
+            if ("http://www.w3.org/2000/xmlns/".equals(metaItem.getKey().getNamespaceURI())
+                && metaItem.getValue().equals(newItem.getValue())) {
                 return true;
             }
         }

@@ -68,9 +68,11 @@ public class BorderManager {
         FormatterContext fcontext,
         int pageMargin
     ) {
-        int fsize = borderStyle.getLeftBorder().length() + borderStyle.getRightBorder().length();
-        int w = flowWidth + fsize + pageMargin;
-        return new TextBorder.Builder(w, fcontext.getSpaceCharacter() + "")
+        return new TextBorder.Builder(flowWidth
+                                      + borderStyle.getLeftBorder().length()
+                                      + borderStyle.getRightBorder().length()
+                                      + pageMargin,
+                                      fcontext.getSpaceCharacter())
                 .style(borderStyle)
                 .outerLeftMargin(pageMargin)
                 .padToSize(!TextBorderStyle.NONE.equals(borderStyle))
@@ -108,10 +110,11 @@ public class BorderManager {
         }
         // does the previously added row require additional processing?
         if (rs != null) {
-            RowImpl s = null;
             for (int i = 0; i < rs.lines - 1; i++) {
-                s = new RowImpl.Builder(border.addBorderToRow(lastRow.getLeftMargin().getContent(),
-                        lastRow.getRightMargin().getContent())).rowSpacing(rs.spacing).build();
+                RowImpl s = new RowImpl.Builder(
+                    border.addBorderToRow(lastRow.getLeftMargin().getContent(),
+                                          lastRow.getRightMargin().getContent())
+                ).rowSpacing(rs.spacing).build();
                 addRowInner(s);
             }
         }
@@ -144,26 +147,43 @@ public class BorderManager {
         return borderStyle != TextBorderStyle.NONE;
     }
 
-    static String padLeft(int w, RowImpl row, char space) {
+    static String pad(int width, RowImpl row, char space) {
         String chars = trailingWs.matcher(row.getChars()).replaceAll("");
-        return padLeft(w, chars, row.getLeftMargin(), row.getRightMargin(), row.getAlignment(), space);
+        chars = leftPadding(width, chars, row.getLeftMargin(), row.getRightMargin(), row.getAlignment(), space)
+                + chars;
+        chars += rightPadding(width, chars, row.getRightMargin(), space);
+        return chars;
     }
 
-    private static String padLeft(int w, String text, MarginProperties leftMargin, MarginProperties rightMargin,
-                                  FormattingTypes.Alignment align, char space) {
+    private static String leftPadding(
+        int width,
+        String text,
+        MarginProperties leftMargin,
+        MarginProperties rightMargin,
+        FormattingTypes.Alignment align,
+        char space
+    ) {
         if ("".equals(text) && leftMargin.isSpaceOnly() && rightMargin.isSpaceOnly()) {
             return "";
         } else {
-            String r = leftMargin.getContent()
-                    + StringTools.fill(space, align.getOffset(
-                    w - (leftMargin.getContent().length() + rightMargin.getContent().length() + text.length())))
-                    + text;
-            if (rightMargin.isSpaceOnly()) {
-                return r;
-            } else {
-                return r + StringTools.fill(space, w - r.length() - rightMargin.getContent().length())
-                        + rightMargin.getContent();
-            }
+            return leftMargin.getContent()
+                    + StringTools.fill(
+                        space,
+                        align.getOffset(
+                            width - leftMargin.getContent().length() - text.length() - rightMargin.getContent().length()));
+        }
+    }
+
+    /**
+     * @param text The text that we need to pad on the right side to obtain the full row, meaning it
+     *             should include the left padding.
+     */
+    private static String rightPadding(int width, String text, MarginProperties rightMargin, char space) {
+        if (rightMargin.isSpaceOnly()) {
+            return "";
+        } else {
+            return StringTools.fill(space, width - text.length() - rightMargin.getContent().length())
+                    + rightMargin.getContent();
         }
     }
 
@@ -205,42 +225,55 @@ public class BorderManager {
     }
 
     private RowImpl.Builder addBorders(RowImpl row) {
-        String res = "";
+        RowImpl.Builder result = new RowImpl.Builder("");
         if (row.getChars().length() > 0) {
             // remove trailing whitespace
             String chars = trailingWs.matcher(row.getChars()).replaceAll("");
-            res = border.addBorderToRow(
-                padLeft(
-                    master.getFlowWidth(),
-                    chars,
-                    row.getLeftMargin(),
-                    row.getRightMargin(),
-                    row.getAlignment(),
-                    fcontext.getSpaceCharacter()
-                ),
-                ""
-            );
-        } else {
-            if (!TextBorderStyle.NONE.equals(borderStyle)) {
-                res = border.addBorderToRow(row.getLeftMargin().getContent(), row.getRightMargin().getContent());
-            } else {
-                if (!row.getLeftMargin().isSpaceOnly() || !row.getRightMargin().isSpaceOnly()) {
-                    res = TextBorder.addBorderToRow(master.getFlowWidth(), row.getLeftMargin().getContent(), "",
-                            row.getRightMargin().getContent(), fcontext.getSpaceCharacter() + "");
-                } else {
-                    res = "";
-                }
-            }
+            String left = leftPadding(master.getFlowWidth(),
+                                      chars,
+                                      row.getLeftMargin(),
+                                      row.getRightMargin(),
+                                      row.getAlignment(),
+                                      fcontext.getSpaceCharacter());
+            String right = rightPadding(master.getFlowWidth(),
+                                        left + chars,
+                                        row.getRightMargin(),
+                                        fcontext.getSpaceCharacter());
+            result.append(border.getLeftBorder())
+                  .append(left)
+                  .addExternalReferences(row)
+                  .append(chars)
+                  .append(right)
+                  .append(border.getRightBorder(left + chars + right));
+        } else if (!TextBorderStyle.NONE.equals(borderStyle)) {
+            String left = row.getLeftMargin().getContent();
+            String right = row.getRightMargin().getContent();
+            result.append(border.getLeftBorder())
+                  .append(left)
+                  .addExternalReferences(row)
+                  .append(right)
+                  .append(border.getRightBorder(left + right));
+        } else if (!row.getLeftMargin().isSpaceOnly() || !row.getRightMargin().isSpaceOnly()) {
+            String left = row.getLeftMargin().getContent();
+            String right = row.getRightMargin().getContent();
+            result.append(left)
+                  .addExternalReferences(row)
+                  .append(StringTools.fill(fcontext.getSpaceCharacter(),
+                                           master.getFlowWidth() - left.length() - right.length()))
+                  .append(right);
+        } else if (!row.getExternalReferences().isEmpty()) {
+            result.append(row.getLeftMargin().getContent())
+                  .addExternalReferences(row)
+                  .trimTrailingWs();
         }
-        int rowWidth = StringTools.length(res) + rightMargin;
+        int rowWidth = StringTools.length(result.getChars()) + rightMargin;
         if (rowWidth > master.getPageWidth()) {
             throw new PaginatorException(
-                "Row is too long (" + rowWidth + "/" + master.getPageWidth() + ") '" + res + "'"
+                "Row is too long (" + rowWidth + "/" + master.getPageWidth() + ") '" + result.getChars() + "'"
             );
         }
-        return new RowImpl.Builder(res)
-                .invisible(row.isInvisible())
-                .addExternalReference(row.getExternalReference());
+        result.invisible(row.isInvisible());
+        return result;
     }
 
 }

@@ -5,8 +5,12 @@ import org.daisy.dotify.api.formatter.Marker;
 import org.daisy.dotify.api.writer.Row;
 
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.regex.Pattern;
 
 /**
  * Provides a single row of text. {@link RowImpl}s are immutable.
@@ -18,6 +22,7 @@ public final class RowImpl implements Row {
     private final List<Marker> markers;
     private final List<String> anchors;
     private final List<String> identifiers;
+    private final Map<Integer, Collection<Object>> externalReferences;
     private final MarginProperties leftMargin;
     private final MarginProperties rightMargin;
     private final Alignment alignment;
@@ -25,17 +30,17 @@ public final class RowImpl implements Row {
     private final boolean adjustedForMargin;
     private final boolean allowsBreakAfter;
     private final int leaderSpace;
-    private final Object externalReference;
     private final boolean invisible;
 
     /**
      * TODO: Write java doc.
      */
     public static class Builder {
-        private String chars;
+        private StringBuilder chars;
         private List<Marker> markers = new ArrayList<>();
         private List<String> anchors = new ArrayList<>();
         private List<String> identifiers = new ArrayList<>();
+        private Map<Integer, List<Object>> externalReferences = new HashMap<>();
         private MarginProperties leftMargin = MarginProperties.EMPTY_MARGIN;
         private MarginProperties rightMargin = MarginProperties.EMPTY_MARGIN;
         private Alignment alignment = Alignment.LEFT;
@@ -44,18 +49,19 @@ public final class RowImpl implements Row {
         private boolean allowsBreakAfter = true;
         private int leaderSpace = 0;
         private boolean built = false;
-        private Object externalReference;
         private boolean invisible;
+        private static final Pattern trailingWs = Pattern.compile("[\\s\u2800]+\\z");
 
         public Builder(String chars) {
-            this.chars = chars;
+            this.chars = new StringBuilder().append(chars);
         }
 
         public Builder(RowImpl template) {
-            this.chars = template.chars;
+            this.chars = new StringBuilder(template.chars);
             this.markers = new ArrayList<>(template.markers);
             this.anchors = new ArrayList<>(template.anchors);
             this.identifiers = new ArrayList<>(template.identifiers);
+            this.externalReferences = deepCopy(template.externalReferences);
             this.leftMargin = template.leftMargin;
             this.rightMargin = template.rightMargin;
             this.alignment = template.alignment;
@@ -63,15 +69,15 @@ public final class RowImpl implements Row {
             this.adjustedForMargin = template.adjustedForMargin;
             this.allowsBreakAfter = template.allowsBreakAfter;
             this.leaderSpace = template.leaderSpace;
-            this.externalReference = template.externalReference;
             this.invisible = template.invisible;
         }
 
         Builder(RowImpl.Builder template) {
-            this.chars = template.chars;
+            this.chars = new StringBuilder(template.chars.toString());
             this.markers = new ArrayList<>(template.markers);
             this.anchors = new ArrayList<>(template.anchors);
             this.identifiers = new ArrayList<>(template.identifiers);
+            this.externalReferences = deepCopy(template.externalReferences);
             this.leftMargin = template.leftMargin;
             this.rightMargin = template.rightMargin;
             this.alignment = template.alignment;
@@ -79,18 +85,25 @@ public final class RowImpl implements Row {
             this.adjustedForMargin = template.adjustedForMargin;
             this.allowsBreakAfter = template.allowsBreakAfter;
             this.leaderSpace = template.leaderSpace;
-            this.externalReference = template.externalReference;
             this.invisible = template.invisible;
         }
 
-        public Builder text(String value) {
-            this.chars = value;
+        public Builder append(String value) {
+            chars.append(value);
+            return this;
+        }
+
+        public Builder trimTrailingWs() {
+            if (chars.length() > 0) {
+                String trimmed = trailingWs.matcher(chars.toString()).replaceAll("");
+                chars = new StringBuilder().append(trimmed);
+            }
             return this;
         }
 
         //TODO: this isn't according to the builder pattern, but we'll allow it as a transition
-        String getText() {
-            return chars;
+        public String getChars() {
+            return chars.toString();
         }
 
         public Builder leftMargin(MarginProperties value) {
@@ -205,23 +218,12 @@ public final class RowImpl implements Row {
         /**
          * Add a collection of identifiers to the Row.
          *
-         * @param refs a list of identifiers
+         * @param list a list of identifiers
          * @return returns this builder
          */
-        public Builder addIdentifiers(List<String> refs) {
+        public Builder addIdentifiers(List<String> list) {
             assertNotBuilt();
-            identifiers.addAll(refs);
-            return this;
-        }
-
-        /**
-         * Add an external reference object that will flow though the framework to the PEF file.
-         *
-         * @param externalReference External reference object
-         * @return returns this builder
-         */
-        public Builder addExternalReference(Object externalReference) {
-            this.externalReference = externalReference;
+            identifiers.addAll(list);
             return this;
         }
 
@@ -250,6 +252,55 @@ public final class RowImpl implements Row {
             identifiers.addAll(index, list);
         }
 
+        /**
+         * Add an external reference object that will flow though the framework to the PEF file.
+         *
+         * @param externalReference External reference object
+         * @return returns this builder
+         */
+        // used in SegmentProcessor and AggregatedBrailleTranslatorResult
+        Builder addExternalReference(Object ref) {
+            assertNotBuilt();
+            addExternalReference(chars.length(), ref);
+            return this;
+        }
+
+        // used in SegmentProcessor
+        Builder addExternalReferences(RowImpl.Builder row) {
+            assertNotBuilt();
+            int offset = chars.length();
+            for (Map.Entry<Integer,List<Object>> e : row.externalReferences.entrySet())
+                for (Object o : e.getValue())
+                    addExternalReference(e.getKey() + offset, o);
+            return this;
+        }
+
+        // used in BorderManager
+        public Builder addExternalReferences(Row row) {
+            assertNotBuilt();
+            int offset = chars.length();
+            for (Map.Entry<Integer,Collection<Object>> e : row.getExternalReferences().entrySet())
+                for (Object o : e.getValue())
+                    addExternalReference(e.getKey() + offset, o);
+            return this;
+        }
+
+        // used in SegmentProcessor.
+        Builder addExternalReferenceToFront(Object ref) {
+            assertNotBuilt();
+            addExternalReference(0, ref);
+            return this;
+        }
+
+        private void addExternalReference(int pos, Object ref) {
+            List<Object> refsAtPos = externalReferences.get(pos);
+            if (refsAtPos == null) {
+                refsAtPos = new ArrayList<>();
+                externalReferences.put(pos, refsAtPos);
+            }
+            refsAtPos.add(ref);
+        }
+
         private void assertNotBuilt() {
             // We're using this method to check if the builder has been used instead of
             // copying the internal lists. This is assumed to be faster.
@@ -271,10 +322,11 @@ public final class RowImpl implements Row {
     }
 
     private RowImpl(Builder builder) {
-        this.chars = builder.chars;
+        this.chars = builder.chars.toString();
         this.markers = Collections.unmodifiableList(builder.markers);
         this.anchors = Collections.unmodifiableList(builder.anchors);
         this.identifiers = Collections.unmodifiableList(builder.identifiers);
+        this.externalReferences = unmodifiableCopy(builder.externalReferences);
         this.leftMargin = builder.leftMargin;
         this.rightMargin = builder.rightMargin;
         this.alignment = builder.alignment;
@@ -282,7 +334,6 @@ public final class RowImpl implements Row {
         this.adjustedForMargin = builder.adjustedForMargin;
         this.allowsBreakAfter = builder.allowsBreakAfter;
         this.leaderSpace = builder.leaderSpace;
-        this.externalReference = builder.externalReference;
         this.invisible = builder.invisible;
     }
 
@@ -300,6 +351,7 @@ public final class RowImpl implements Row {
         this.markers = Collections.emptyList();
         this.anchors = Collections.emptyList();
         this.identifiers = Collections.emptyList();
+        this.externalReferences = Collections.emptyMap();
         this.leftMargin = leftMargin;
         this.rightMargin = rightMargin;
         this.alignment = Alignment.LEFT;
@@ -307,7 +359,6 @@ public final class RowImpl implements Row {
         this.adjustedForMargin = false;
         this.allowsBreakAfter = true;
         this.leaderSpace = 0;
-        this.externalReference = null;
         this.invisible = false;
     }
 
@@ -414,10 +465,10 @@ public final class RowImpl implements Row {
     /**
      * Get the current external reference information tagged for this row.
      *
-     * @return  Object of the external reference.
+     * @return External reference objects as a map with position of object as index in {@link getChars()} as keys.
      */
-    public Object getExternalReference() {
-        return externalReference;
+    public Map<Integer, Collection<Object>> getExternalReferences() {
+        return externalReferences;
     }
 
     @Override
@@ -514,4 +565,35 @@ public final class RowImpl implements Row {
         return true;
     }
 
+    private static Map<Integer, List<Object>> deepCopy(Map<Integer, ? extends Collection<Object>> map) {
+        if (map == null) {
+            return null;
+        }
+        Map<Integer, List<Object>> copy = new HashMap<>();
+        for (Integer k : map.keySet()) {
+            Collection<Object> v = map.get(k);
+            if (v == null) {
+                copy.put(k, null);
+            } else {
+                copy.put(k, new ArrayList<>(v));
+            }
+        }
+        return copy;
+    }
+
+    private static Map<Integer, Collection<Object>> unmodifiableCopy(Map<Integer, List<Object>> map) {
+        if (map == null) {
+            return null;
+        }
+        Map<Integer, Collection<Object>> copy = new HashMap<>();
+        for (Integer k : map.keySet()) {
+            Collection<Object> v = map.get(k);
+            if (v == null) {
+                copy.put(k, null);
+            } else {
+                copy.put(k, new ArrayList<>(v));
+            }
+        }
+        return Collections.unmodifiableMap(copy);
+    }
 }

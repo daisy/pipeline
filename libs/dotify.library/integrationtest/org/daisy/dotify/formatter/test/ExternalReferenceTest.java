@@ -89,21 +89,14 @@ public class ExternalReferenceTest extends AbstractFormatterEngineTest {
         );
     }
 
-    /**
-     * Ensure crash if unsupported layout is used. This test can be removed when other use-cases are implemented.
-     *
-     * @throws LayoutEngineException                    Thrown if layout engine can't be initiated.
-     * @throws IOException                              Thrown if files are missing.
-     * @throws PagedMediaWriterConfigurationException   Thrown if configuration is invalid.
-     */
-    @Test(expected = IllegalStateException.class)
+    @Test
     public void testExternalReferenceUnsupportedUseCase() throws
             LayoutEngineException,
             IOException,
             PagedMediaWriterConfigurationException {
         testPEF(
             "resource-files/external-reference7-input.obfl",
-            null,
+            "resource-files/external-reference7-expected.pef",
             false
         );
     }

@@ -4,6 +4,7 @@ import org.daisy.dotify.api.formatter.Marker;
 import org.daisy.dotify.api.translator.BrailleTranslatorResult;
 import org.daisy.dotify.api.translator.UnsupportedMetricException;
 import org.daisy.dotify.formatter.impl.segment.AnchorSegment;
+import org.daisy.dotify.formatter.impl.segment.ExternalReferenceSegment;
 import org.daisy.dotify.formatter.impl.segment.IdentifierSegment;
 import org.daisy.dotify.formatter.impl.segment.MarkerSegment;
 
@@ -66,6 +67,10 @@ class AggregatedBrailleTranslatorResult implements BrailleTranslatorResult {
             results.add(is);
         }
 
+        void add(ExternalReferenceSegment ers) {
+            results.add(ers);
+        }
+
         /**
          * Adds a braille translator result to the aggregated result.
          *
@@ -116,23 +121,34 @@ class AggregatedBrailleTranslatorResult implements BrailleTranslatorResult {
 
     @Override
     public String nextTranslatedRow(int limit, boolean force, boolean wholeWordsOnly) {
-        String row = "";
-        BrailleTranslatorResult current = computeNext();
-        while (limit > row.length()) {
-            String s = current.nextTranslatedRow(limit - row.length(), force, wholeWordsOnly);
-            if (s.isEmpty()) {
-                break;
-            } else {
-                force = false;
+        return nextTranslatedRow(limit, force, wholeWordsOnly, null);
+    }
+
+    private RowImpl.Builder recordExternalReferences = null;
+
+    String nextTranslatedRow(int limit, boolean force, boolean wholeWordsOnly, RowImpl.Builder context) {
+        try {
+            recordExternalReferences = context;
+            String row = "";
+            BrailleTranslatorResult current = computeNext();
+            while (limit > row.length()) {
+                String s = current.nextTranslatedRow(limit - row.length(), force, wholeWordsOnly);
+                if (s.isEmpty()) {
+                    break;
+                } else {
+                    force = false;
+                }
+                row += s;
+                BrailleTranslatorResult prev = current;
+                current = computeNext();
+                if (current == null || current == prev) {
+                    break;
+                }
             }
-            row += s;
-            BrailleTranslatorResult prev = current;
-            current = computeNext();
-            if (current == null || current == prev) {
-                break;
-            }
+            return row;
+        } finally {
+            recordExternalReferences = null;
         }
-        return row;
     }
 
     private BrailleTranslatorResult computeNext() {
@@ -149,6 +165,10 @@ class AggregatedBrailleTranslatorResult implements BrailleTranslatorResult {
                 pendingAnchors.add(((AnchorSegment) o).getReferenceID());
             } else if (o instanceof IdentifierSegment) {
                 pendingIdentifiers.add(((IdentifierSegment) o).getName());
+            } else if (o instanceof ExternalReferenceSegment) {
+                if (recordExternalReferences != null) {
+                    recordExternalReferences.addExternalReference((ExternalReferenceSegment) o);
+                }
             } else {
                 throw new RuntimeException("coding error");
             }

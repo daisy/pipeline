@@ -564,7 +564,7 @@
       <dependency>
         <groupId>org.daisy.dotify</groupId>
         <artifactId>dotify.library</artifactId>
-        <version>1.0.10</version>
+        <version>1.0.11-SNAPSHOT</version>
         <exclusions>
           <exclusion>
             <!--

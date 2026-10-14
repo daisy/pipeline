@@ -13,6 +13,7 @@ import java.io.PrintStream;
 import java.io.UnsupportedEncodingException;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.Iterator;
@@ -96,16 +97,30 @@ public class PEFMediaWriter implements PagedMediaWriter {
         pst.println("<?xml version=\"1.0\" encoding=\"UTF-8\"?>");
         pst.print("<pef version=\"2008-1\" xmlns=\"http://www.daisy.org/ns/2008/pef\"");
 
-        Iterator<MetaDataItem> metaIT = metadata.iterator();
-        while (metaIT.hasNext()) {
-            MetaDataItem metaDataItem = metaIT.next();
-            if ("xmlns".equals(metaDataItem.getKey().getPrefix())) {
-                pst.print(" " + metaDataItem.getKey().getPrefix());
-                pst.print(":" + metaDataItem.getKey().getLocalPart());
-                pst.print("=\"" + metaDataItem.getValue() + "\"");
-                metaIT.remove();
-                namespaces.put(metaDataItem.getValue(), metaDataItem.getKey().getLocalPart());
+        // filter out namespace binding information
+        List<MetaDataItem> xmlnsMeta = new ArrayList<>(); {
+            Iterator<MetaDataItem> iter = metadata.iterator();
+            while (iter.hasNext()) {
+                MetaDataItem item = iter.next();
+                if ("http://www.w3.org/2000/xmlns/".equals(item.getKey().getNamespaceURI())) {
+                    xmlnsMeta.add(item);
+                    iter.remove();
+                }
             }
+        }
+        for (MetaDataItem item : xmlnsMeta) {
+            String prefix = item.getKey().getLocalPart();
+            // make prefixes unique
+            if (namespaces.containsValue(prefix)) {
+                int i = 1;
+                do {
+                    prefix = "ns" + i;
+                    i++;
+                    //Handle the unlikely event that someone used ns[i] as their named namespace above
+                } while (namespaces.containsValue(prefix));
+            }
+            namespaces.put(item.getValue(), prefix);
+            pst.print(" xmlns:" + prefix + "=\"" + item.getValue() + "\"");
         }
         pst.println(">");
         pst.println("<head>");
@@ -247,21 +262,25 @@ public class PEFMediaWriter implements PagedMediaWriter {
         }
         pst.print("<row");
 
-        Object externalReference = row.getExternalReference();
-        if (externalReference instanceof Map) {
-            Map<QName, String> metadata = (Map<QName, String>) externalReference;
-            if (metadata != null && !metadata.isEmpty()) {
-                for (Map.Entry<QName, String> entry : metadata.entrySet()) {
-                    QName name = entry.getKey();
-
-                    String prefix = namespaces.get(name.getNamespaceURI());
-                    if (prefix == null) {
-                        prefix = "ns" + namespaceCounter++;
-                        pst.print(" xmlns:" + prefix + "=\"" + name.getNamespaceURI() + "\"");
+        Map<Integer, Collection<Object>> externalReferences = row.getExternalReferences();
+        if (externalReferences != null) {
+            for (Integer col : externalReferences.keySet()) {
+                for (Object externalReference : externalReferences.get(col)) {
+                    if (externalReference instanceof Map) {
+                        Map<QName, String> metadata = (Map<QName, String>) externalReference;
+                        if (metadata != null && !metadata.isEmpty()) {
+                            for (Map.Entry<QName, String> entry : metadata.entrySet()) {
+                                QName name = entry.getKey();
+                                String prefix = namespaces.get(name.getNamespaceURI());
+                                if (prefix == null) {
+                                    continue;
+                                    // prefix = "ns" + namespaceCounter++;
+                                    // pst.print(" xmlns:" + prefix + "=\"" + name.getNamespaceURI() + "\"");
+                                }
+                                pst.print(" " + prefix + ":" + name.getLocalPart() + "=\"" + entry.getValue() + "\"");
+                            }
+                        }
                     }
-
-                    pst.print(" " + prefix + ":" + name.getLocalPart() + "=\"" + entry.getValue() + "\"");
-
                 }
             }
         }
