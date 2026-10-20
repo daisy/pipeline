@@ -68,10 +68,18 @@
 						<xsl:value-of select="string-join(current-group(),'')"/>
 					</xsl:when>
 					<xsl:otherwise>
-						<_>
-							<xsl:sequence select="css:style-attribute(s:of('content',s:merge(current-group())))"/>
-							<xsl:text> </xsl:text>
-						</_>
+						<!--
+						     target-text() and target-content() are handled differently in
+						     abstract-block-translator.xsl
+						-->
+						<xsl:for-each-group select="current-group()"
+						                    group-adjacent="matches(string(.),'^target-(text|content)')">
+							<_>
+								<xsl:sequence select="css:style-attribute(
+								                        s:of('content',s:merge(current-group())))"/>
+								<xsl:text> </xsl:text>
+							</_>
+						</xsl:for-each-group>
 					</xsl:otherwise>
 				</xsl:choose>
 			</xsl:for-each-group>
