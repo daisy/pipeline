@@ -167,7 +167,7 @@
 		<x:expect label="result" type="compare">
 			<x:document type="inline">
 				<doc style="braille-charset: custom; text-transform: none">
-					<a href="#foo" style="&amp;::after { braille-charset: unicode; content: target-counter(url(&quot;file:/test.xml#foo&quot;), page) target-string(url(&quot;file:/test.xml#foo&quot;), print-page) target-text(url(&quot;file:/test.xml#foo&quot;)) target-content(url(&quot;file:/test.xml#foo&quot;)); text-transform: auto }"/>
+					<a href="#foo" style="&amp;::after { braille-charset: unicode; content: target-counter(url(&quot;file:/test.xml#foo&quot;), page) target-string(url(&quot;file:/test.xml#foo&quot;), print-page); text-transform: auto } &amp;::after::after { content: target-text(url(&quot;file:/test.xml#foo&quot;)) target-content(url(&quot;file:/test.xml#foo&quot;)) }"/>
 				</doc>
 			</x:document>
 		</x:expect>

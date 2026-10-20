@@ -67,17 +67,9 @@
 		<xsl:variable name="source-style" as="item()?" select="s:merge(($source-style,@css:*/css:parse-stylesheet(.)))"/>
 		<xsl:variable name="source-language" as="xs:string?" select="(@xml:lang/string(.),$source-language)[1]"/>
 		<xsl:variable name="translated-style" as="item()?">
-			<!-- don't translate style if 'content' property present -->
-			<xsl:choose>
-				<xsl:when test="exists(s:get($source-style,'content'))">
-					<xsl:sequence select="$source-style"/>"/>
-				</xsl:when>
-				<xsl:otherwise>
-					<xsl:call-template name="translate-style">
-						<xsl:with-param name="style" select="$source-style"/>
-					</xsl:call-template>
-				</xsl:otherwise>
-			</xsl:choose>
+			<xsl:call-template name="translate-style">
+				<xsl:with-param name="style" select="$source-style"/>
+			</xsl:call-template>
 		</xsl:variable>
 		<xsl:variable name="translated-language" as="xs:string?">
 			<xsl:call-template name="translated-language">
@@ -156,42 +148,64 @@
 	
 	<xsl:template name="translate-style" as="item()?">
 		<xsl:param name="style" as="item()?" required="yes"/>
-		<xsl:variable name="style" as="item()*">
-			<xsl:for-each select="s:iterate($style)">
-				<xsl:choose>
-					<xsl:when test="exists(s:property(.))">
-						<xsl:variable name="property" as="xs:string" select="s:property(.)"/>
-						<xsl:variable name="value" as="xs:string" select="string(s:get($style,$property))"/>
+		<xsl:choose>
+			<!-- `content: target-text()' and `content: target-content()' are separated in
+			     expand-pseudo-elements.xsl. Because we are transcribing the whole document in this
+			     step, target-content() and target-text() will only be evaluated when the targets have
+			     already been transcribed. Because we don't want to translate text twice, we are
+			     assuming here that the referenced content is indeed translated by this step, so we
+			     add `text-transform: none'. Note that this is only really relevant for target-text(),
+			     because target-content() adopts the full target style when evaluated, and in
+			     our implementation (css-to-obfl), even target-text() adopts the target language, so
+			     we also avoid translating it twice that way.
+
+			     Other content in ::before and ::after is kept as-is, except for strings, which were
+			     turned into text nodes by expand-pseudo-elements.xsl.
+			-->
+			<xsl:when test="s:get($style,'content')[not(matches(string(.),'^target-(text|content)'))]">
+				<xsl:sequence select="$style"/>
+			</xsl:when>
+			<xsl:otherwise>
+				<xsl:variable name="style" as="item()*">
+					<xsl:for-each select="s:iterate($style)">
 						<xsl:choose>
-							<xsl:when test="$property='text-transform' and not($value='none')">
-								<!-- replaced with 'none' below -->
+							<xsl:when test="exists(s:property(.))">
+								<xsl:variable name="property" as="xs:string" select="s:property(.)"/>
+								<xsl:variable name="value" as="xs:string" select="string(s:get($style,$property))"/>
+								<xsl:choose>
+									<xsl:when test="$property='text-transform' and not($value='none')">
+										<!-- replaced with 'none' below -->
+									</xsl:when>
+									<xsl:when test="$property='braille-charset' and not($value=$BRAILLE_CHARSET_VALUE)">
+										<!-- replaced below -->
+									</xsl:when>
+									<xsl:when test="$property='hyphens' and $value='auto'">
+										<!-- manual (initial) -->
+									</xsl:when>
+									<xsl:otherwise>
+										<xsl:sequence select="."/>
+									</xsl:otherwise>
+								</xsl:choose>
 							</xsl:when>
-							<xsl:when test="$property='braille-charset' and not($value=$BRAILLE_CHARSET_VALUE)">
-								<!-- replaced below -->
-							</xsl:when>
-							<xsl:when test="$property='hyphens' and $value='auto'">
-								<!-- manual (initial) -->
+							<xsl:when test="exists(s:selector(.))">
+								<!-- Not translating nested rules other than ::before and ::after. ::before
+								     and ::after rules and their 'content' properties have previously been
+								     expanded, so they will be pre-translated. Other rules such as
+								     ::alternate, and ::before and ::after rules that are stacked onto other
+								     pseudo-elements, have not been expanded so will not be pre-translated.
+								     Note that css:serialize() will make sure that a `text-transform: auto'
+								     is added when needed, so that we can be sure they are translated later. -->
+								<xsl:sequence select="."/>
 							</xsl:when>
 							<xsl:otherwise>
-								<xsl:sequence select="."/>
+								<!-- can not happen -->
 							</xsl:otherwise>
 						</xsl:choose>
-					</xsl:when>
-					<xsl:when test="exists(s:selector(.))">
-						<!-- Not processing nested rules. Note that ::before and ::after rules and
-						     their 'content' rules have previously been expanded, so they will be
-						     pre-translated. ::before and ::after rules that are stacked onto other
-						     pseudo-elements have not been expanded so will not be
-						     pre-translated. -->
-						<xsl:sequence select="."/>
-					</xsl:when>
-					<xsl:otherwise>
-						<!-- can not happen -->
-					</xsl:otherwise>
-				</xsl:choose>
-			</xsl:for-each>
-		</xsl:variable>
-		<xsl:sequence select="s:merge(($TEXT_TRANSFORM_NONE,$BRAILLE_CHARSET_DECLARATION,$style))"/>
+					</xsl:for-each>
+				</xsl:variable>
+				<xsl:sequence select="s:merge(($TEXT_TRANSFORM_NONE,$BRAILLE_CHARSET_DECLARATION,$style))"/>
+			</xsl:otherwise>
+		</xsl:choose>
 	</xsl:template>
 	
 	<xsl:template mode="text-items" match="*" as="item()*">
@@ -223,17 +237,9 @@
 		<xsl:variable name="source-style" as="item()?" select="s:merge(($source-style,@css:*/css:parse-stylesheet(.)))"/>
 		<xsl:variable name="source-language" as="xs:string?" select="(@xml:lang/string(.),$source-language)[1]"/>
 		<xsl:variable name="translated-style" as="item()?">
-			<!-- don't translate style if 'content' property present -->
-			<xsl:choose>
-				<xsl:when test="exists(s:get($source-style,'content'))">
-					<xsl:sequence select="$source-style"/>
-				</xsl:when>
-				<xsl:otherwise>
-					<xsl:call-template name="translate-style">
-						<xsl:with-param name="style" select="$source-style"/>
-					</xsl:call-template>
-				</xsl:otherwise>
-			</xsl:choose>
+			<xsl:call-template name="translate-style">
+				<xsl:with-param name="style" select="$source-style"/>
+			</xsl:call-template>
 		</xsl:variable>
 		<xsl:variable name="translated-language" as="xs:string?">
 			<xsl:call-template name="translated-language">
