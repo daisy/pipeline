@@ -39,6 +39,12 @@
 		</p:documentation>
 	</p:import>
 
+	<!--
+	    Whether "pre-translated-text-css" is implied on elements with xml:lang="*-Brai".
+	    "translate" attribute have precedence over xml:lang="*-Brai", that is, if they are
+	    declared on the same element, translate wins. If either a translate attribute or a
+	    xml:lang="*-Brai" is declared on a descendant element, it wins.
+	-->
 	<p:variable name="imply-text-transform-none-on-braille-content" select="true()"/>
 
 	<pxi:obfl-normalize-space px:progress=".10"/>
@@ -47,8 +53,13 @@
 		<p:when test="$imply-text-transform-none-on-braille-content
 		              and /obfl:obfl/obfl:meta/daisy:style-type[1][string(.)='text/css']">
 			<!--
-				Dotify does not take into account xml:lang if no translate attribute was declared
-				(or if it was set to the empty string), so add translate attributes were necessary.
+				Dotify does not take into account xml:lang (on block and span) for selecting
+				translators (it only passes it to the translators), so add translate
+				attributes were necessary.
+
+				Note that Liblouis takes into account xml:lang="*-Brai" of individual text
+				segments, so even if PreTranslatedBrailleTranslator is not selected, already
+				transcribed text will always be handled as expected.
 			-->
 			<p:label-elements match="*[@xml:lang][not(@translate)]"
 			                 attribute="translate"
@@ -61,6 +72,9 @@
 		</p:otherwise>
 	</p:choose>
 
+	<!-- 'pre-translated-text-css' is used as a shortcut for
+	     '(input:braille)(input:text-css)(output:braille)' within css-to-obfl.xsl, but is
+	     not understood by OBFLToPEFStep. -->
 	<p:add-attribute match="*[@translate='pre-translated-text-css']"
 	                 attribute-name="translate"
 	                 attribute-value="(input:braille)(input:text-css)(output:braille)"/>
@@ -69,7 +83,9 @@
 		<p:when test="exists(/obfl:obfl/obfl:meta/daisy:braille-charset)">
 			<p:label-elements match="*[@translate[not(.='')]]"
 			                  attribute="translate"
-			                  label="concat(@translate,'(braille-charset:&quot;',/obfl:obfl/obfl:meta/daisy:braille-charset,'&quot;)')"/>
+			                  label="concat(@translate,
+			                                '(braille-charset:&quot;',/obfl:obfl/obfl:meta/daisy:braille-charset,'&quot;)',
+			                                '(use-braille-charset-for-input)')"/>
 		</p:when>
 		<p:otherwise>
 			<p:identity/>

@@ -117,6 +117,14 @@ public class LiblouisTranslatorJnaImplProvider extends AbstractTransformProvider
 	private final static Pattern WORD_SPLITTER = Pattern.compile("[\\x20\t\\n\\r\\u2800" + NBSP + "]+");
 	
 	private LiblouisTableJnaImplProvider tableProvider;
+
+	/*
+	 * Whether to treat all braille content (text segments with a language with "Brai"
+	 * script) as content that should be included as-is, as if `text-transform: none'
+	 * was declared on it. If a braille text segment also has a `text-transform'
+	 * property, the property determines the transformation.
+	 */
+	private final boolean implyTextTransformNoneOnBrailleContent = true;
 	
 	@Reference(
 		name = "LiblouisTableJnaImplProvider",
@@ -193,6 +201,11 @@ public class LiblouisTranslatorJnaImplProvider extends AbstractTransformProvider
 		else
 			v = "true";
 		boolean handleLetterSpacing = v.equalsIgnoreCase("true");
+		if (q.containsKey("use-braille-charset-for-input"))
+			v = q.removeOnly("use-braille-charset-for-input").getValue().orElse("true");
+		else
+			v = "false";
+		boolean useBrailleCharsetForInput = v.equalsIgnoreCase("true");
 		if (table != null)
 			q.add("table", table);
 		q.add("white-space");
@@ -210,12 +223,15 @@ public class LiblouisTranslatorJnaImplProvider extends AbstractTransformProvider
 				t.usesCustomDisplayTable()
 					? new LiblouisDisplayTableBrailleConverter(t.getDisplayTable())
 					: null,
-				false);
+				useBrailleCharsetForInput);
 			return Iterables.transform(
 				translators,
 				new Function<LiblouisTranslator,LiblouisTranslator>() {
 					public LiblouisTranslator _apply(LiblouisTranslator t) {
-						return __apply(logCreate(new HandleTextTransformNone(t, unityTranslator))); }});
+						return __apply(logCreate(new HandleTextTransformNone(
+						                             t,
+						                             unityTranslator,
+						                             implyTextTransformNoneOnBrailleContent))); }});
 		} else
 			return translators;
 	}
@@ -1729,22 +1745,135 @@ public class LiblouisTranslatorJnaImplProvider extends AbstractTransformProvider
 	private class HandleTextTransformNone extends CompoundBrailleTranslator implements LiblouisTranslator {
 		
 		final LiblouisTranslator translator;
+		private final boolean implyTextTransformNoneOnBrailleContent;
 		
-		HandleTextTransformNone(LiblouisTranslator translator, BrailleTranslator unityTranslator) {
+		HandleTextTransformNone(LiblouisTranslator translator,
+		                        BrailleTranslator unityTranslator,
+		                        boolean implyTextTransformNoneOnBrailleContent) {
 			super(translator, ImmutableMap.of("none", () -> unityTranslator));
 			this.translator = translator;
+			this.implyTextTransformNoneOnBrailleContent = implyTextTransformNoneOnBrailleContent;
 		}
 
-		private HandleTextTransformNone(CompoundBrailleTranslator from, LiblouisTranslator translator) {
+		private HandleTextTransformNone(CompoundBrailleTranslator from,
+		                                LiblouisTranslator translator,
+		                                boolean implyTextTransformNoneOnBrailleContent) {
 			super(from);
 			this.translator = translator;
+			this.implyTextTransformNoneOnBrailleContent = implyTextTransformNoneOnBrailleContent;
+		}
+
+		private FromStyledTextToBraille fromStyledTextToBraille = null;
+
+		@Override
+		public FromStyledTextToBraille fromStyledTextToBraille() {
+			if (fromStyledTextToBraille == null) {
+				if (implyTextTransformNoneOnBrailleContent) {
+					FromStyledTextToBraille superFromStyledTextToBraille = super.fromStyledTextToBraille();
+					fromStyledTextToBraille = new FromStyledTextToBraille() {
+							@Override
+							public java.lang.Iterable<CSSStyledText> transform(
+								java.lang.Iterable<CSSStyledText> styledText,
+								int from,
+								int to
+							) throws TransformationException {
+								int i = 0;
+								List<CSSStyledText> list = null;
+								for (CSSStyledText t : styledText) {
+									Locale lang = t.getLanguage();
+									if (lang != null && "Brai".equals(lang.getScript())) {
+										SimpleInlineStyle s = t.getStyle();
+										if (s == null || s.getProperty("text-transform") == null) {
+											if (list == null) {
+												list = new ArrayList<>();
+												int j = 0;
+												if (j < i)
+													for (CSSStyledText tt : styledText) {
+														list.add(tt);
+														if (++j == i) break;
+													}
+											}
+											List<PropertyValue> ss = new ArrayList<>();
+											ss.add(TEXT_TRANSFORM_NONE);
+											if (s != null) s.forEach(ss::add);
+											t = new CSSStyledText(t.getText(),
+											                      new SimpleInlineStyle(ss),
+											                      lang,
+											                      t.getTextAttributes());
+										}
+									}
+									if (list != null)
+										list.add(t);
+									i++;
+								}
+								return superFromStyledTextToBraille.transform(
+									list != null ? list : styledText, from, to);
+							}
+						};
+				} else
+					fromStyledTextToBraille = super.fromStyledTextToBraille();
+			}
+			return fromStyledTextToBraille;
+		}
+
+		private LineBreakingFromStyledText lineBreakingFromStyledText = null;
+
+		@Override
+		public LineBreakingFromStyledText lineBreakingFromStyledText() {
+			if (lineBreakingFromStyledText == null) {
+				if (implyTextTransformNoneOnBrailleContent) {
+					LineBreakingFromStyledText superLineBreakingFromStyledText = super.lineBreakingFromStyledText();
+					lineBreakingFromStyledText = new LineBreakingFromStyledText() {
+							@Override
+							public LineIterator transform(java.lang.Iterable<CSSStyledText> styledTextWithContext,
+							                              int from,
+							                              int to)
+									throws TransformationException {
+								int i = 0;
+								List<CSSStyledText> list = null;
+								for (CSSStyledText t : styledTextWithContext) {
+									Locale lang = t.getLanguage();
+									if (lang != null && "Brai".equals(lang.getScript())) {
+										SimpleInlineStyle s = t.getStyle();
+										if (s == null || s.getProperty("text-transform") == null) {
+											if (list == null) {
+												list = new ArrayList<>();
+												int j = 0;
+												if (j < i)
+													for (CSSStyledText tt : styledTextWithContext) {
+														list.add(tt);
+														if (++j == i) break;
+													}
+											}
+											List<PropertyValue> ss = new ArrayList<>();
+											ss.add(TEXT_TRANSFORM_NONE);
+											if (s != null) s.forEach(ss::add);
+											t = new CSSStyledText(t.getText(),
+											                      new SimpleInlineStyle(ss),
+											                      lang,
+											                      t.getTextAttributes());
+										}
+									}
+									if (list != null)
+										list.add(t);
+									i++;
+								}
+								return superLineBreakingFromStyledText.transform(
+									list != null ? list : styledTextWithContext, from, to);
+							}
+						};
+				} else
+					lineBreakingFromStyledText = super.lineBreakingFromStyledText();
+			}
+			return lineBreakingFromStyledText;
 		}
 
 		@Override
 		public HandleTextTransformNone _withHyphenator(Hyphenator hyphenator) {
 			HandleTextTransformNone t = new HandleTextTransformNone(
 				(CompoundBrailleTranslator)super._withHyphenator(hyphenator),
-				translator);
+				translator,
+				implyTextTransformNoneOnBrailleContent);
 			LiblouisTranslatorJnaImplProvider.this.rememberId(t);
 			return t;
 		}
