@@ -98,11 +98,9 @@ public class BrailleTranslatorFactoryServiceImpl implements BrailleTranslatorFac
 				throw new TranslatorConfigurationException();
 			Query query = query(mode);
 			if (locale != null && !"und".equals(locale)) {
+				// Note that this method is only ever called with the global document locale as argument,
+				// so the usefulness of adding it to the query is a bit limited.
 				query = mutableQuery(query).add("document-locale", locale);
-				if ("Brai".equals(parseLocale(locale).getScript()))
-					// Force selection of PreTranslatedBrailleTranslator in case of a "Brai" subtag. Liblouis
-					// will select the correct table regardless of whether the "Brai" subtag is present.
-					query = mutableQuery(query).add("input", "braille");
 			}
 			for (org.daisy.pipeline.braille.common.BrailleTranslator t : translatorRegistry.getWithHyphenator(query))
 				try {
