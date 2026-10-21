@@ -9,17 +9,22 @@
 
 	<xsl:template match="*[css:before|css:after]">
 		<xsl:copy>
-			<xsl:sequence select="@* except @style"/>
-			<xsl:variable name="style" as="item()?">
+			<xsl:sequence select="@* except (@style|@xml:lang)"/>
+			<xsl:variable name="style-and-lang" as="map(*)">
 				<xsl:call-template name="collapse-pseudo-elements"/>
 			</xsl:variable>
-			<xsl:sequence select="css:style-attribute($style)"/>
+			<xsl:sequence select="css:style-attribute($style-and-lang('style'))"/>
+			<xsl:variable name="lang" as="xs:string?" select="$style-and-lang('lang')"/>
+			<xsl:if test="exists($lang)">
+				<xsl:attribute name="xml:lang" select="$lang"/>
+			</xsl:if>
 			<xsl:apply-templates select="node() except (css:before|css:after)"/>
 		</xsl:copy>
 	</xsl:template>
 
-	<xsl:template name="collapse-pseudo-elements" as="item()?">
+	<xsl:template name="collapse-pseudo-elements" as="map(*)">
 		<xsl:variable name="style" as="item()?" select="css:parse-stylesheet(@style)"/>
+		<xsl:variable name="lang" as="xs:string?" select="@xml:lang/string(.)"/>
 		<xsl:variable name="content" as="item()*">
 			<xsl:if test="self::css:before|self::css:after">
 				<xsl:for-each-group select="text()|* except (css:before|css:after)"
@@ -42,23 +47,28 @@
 				</xsl:for-each-group>
 			</xsl:if>
 		</xsl:variable>
-		<xsl:variable name="before-style" as="item()?">
-			<xsl:for-each select="css:before">
-				<xsl:call-template name="collapse-pseudo-elements"/>
-			</xsl:for-each>
+		<xsl:variable name="before-style-and-lang" as="map(*)">
+			<xsl:map>
+				<xsl:for-each select="css:before">
+					<xsl:call-template name="collapse-pseudo-elements"/>
+				</xsl:for-each>
+			</xsl:map>
 		</xsl:variable>
+		<xsl:variable name="after-style-and-lang" as="map(*)">
+			<xsl:map>
+				<xsl:for-each select="css:after">
+					<xsl:call-template name="collapse-pseudo-elements"/>
+				</xsl:for-each>
+			</xsl:map>
+		</xsl:variable>
+		<xsl:variable name="before-style" as="item()?" select="$before-style-and-lang('style')"/>
+		<xsl:variable name="after-style" as="item()?" select="$after-style-and-lang('style')"/>
 		<xsl:variable name="style" as="item()?"
 		              select="if (exists($before-style)) then s:put($style,'&amp;::before',$before-style) else $style"/>
 		<xsl:variable name="style" as="item()?" select="s:merge(($style,$content[1]))"/>
-		<xsl:variable name="after-style" as="item()*">
-			<xsl:sequence select="$content[position()&gt;1]"/>
-			<xsl:for-each select="css:after">
-				<xsl:call-template name="collapse-pseudo-elements"/>
-			</xsl:for-each>
-		</xsl:variable>
 		<xsl:variable name="after-style" as="item()?">
 			<!-- nest pseudo-elements if needed -->
-			<xsl:iterate select="reverse($after-style)">
+			<xsl:iterate select="reverse(($content[position()&gt;1],$after-style))">
 				<xsl:param name="nested" as="item()?" select="()"/>
 				<xsl:on-completion>
 					<xsl:sequence select="$nested"/>
@@ -73,7 +83,24 @@
 		</xsl:variable>
 		<xsl:variable name="style" as="item()?"
 		              select="if (exists($after-style)) then s:put($style,'&amp;::after',$after-style) else $style"/>
-		<xsl:sequence select="$style"/>
+		<xsl:variable name="pseudo-content-lang" as="xs:string*">
+			<xsl:sequence select="$before-style-and-lang('lang')"/>
+			<xsl:if test="self::css:before|self::css:after">
+				<xsl:for-each select="* except (css:before|css:after)">
+					<xsl:sequence select="@xml:lang/string(.)"/>
+				</xsl:for-each>
+			</xsl:if>
+			<xsl:sequence select="$after-style-and-lang('lang')"/>
+		</xsl:variable>
+		<xsl:variable name="lang" as="xs:string?" select="($pseudo-content-lang[not(tokenize(.,'-')='Brai')],$lang)[1]"/>
+		<xsl:map>
+			<xsl:if test="$style">
+				<xsl:map-entry key="'style'" select="$style"/>
+			</xsl:if>
+			<xsl:if test="$lang">
+				<xsl:map-entry key="'lang'" select="$lang"/>
+			</xsl:if>
+		</xsl:map>
 	</xsl:template>
 
 	<xsl:template match="@*|node()">

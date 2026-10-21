@@ -260,4 +260,28 @@
         </x:expect>
     </x:scenario>
     
+    <x:scenario label="untranslated">
+        <x:call step="px:transform">
+            <x:input port="source">
+                <x:document type="inline">
+                    <doc xml:lang="en">
+                        <span style="&amp;::after { content: target-counter(url('#foo'), page) }"/>
+                    </doc>
+                </x:document>
+            </x:input>
+            <x:option name="query" select="'(input:css)(output:css)(document-locale:en-US)(grade:2)'"/>
+        </x:call>
+        <x:context label="result">
+            <x:document type="port" port="result"/>
+        </x:context>
+        <x:expect label="result" type="compare">
+            <x:document type="inline">
+                <doc xml:lang="en-Brai" style="text-transform: none">
+                    <span xml:lang="en"
+                          style="&amp;::after { content: target-counter(url(&quot;#foo&quot;), page); text-transform: auto }"/>
+                </doc>
+            </x:document>
+        </x:expect>
+    </x:scenario>
+    
 </x:description>
