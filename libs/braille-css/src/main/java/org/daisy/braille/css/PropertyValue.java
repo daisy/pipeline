@@ -12,9 +12,11 @@ import cz.vutbr.web.css.Rule;
 import cz.vutbr.web.css.SourceLocator;
 import cz.vutbr.web.css.StyleSheet.Origin;
 import cz.vutbr.web.css.Term;
-import cz.vutbr.web.css.TermIdent;
+import cz.vutbr.web.csskit.OutputUtil;
 import cz.vutbr.web.csskit.TermIdentImpl;
-import cz.vutbr.web.domassign.SingleMapNodeData.Quadruple;
+import cz.vutbr.web.domassign.SingleMapNodeData;
+
+import org.daisy.braille.css.SimpleInlineStyle.Quadruple;
 
 public class PropertyValue extends AbstractList<Term<?>> implements Cloneable, Declaration {
 	
@@ -23,7 +25,7 @@ public class PropertyValue extends AbstractList<Term<?>> implements Cloneable, D
 	SupportedBrailleCSS css; // not final for clone()
 	private CSSProperty property; // not final for clone()
 	private Term<?> value; // not final for clone()
-	private Term<?> declaration; // not final for clone()
+	protected Term<?> declaration; // not final for clone()
 	private Declaration sourceDeclaration; // not final for clone()
 	
 	public PropertyValue(String propertyName,
@@ -31,7 +33,7 @@ public class PropertyValue extends AbstractList<Term<?>> implements Cloneable, D
 	                     final Term<?> value,
 	                     final Declaration sourceDeclaration,
 	                     SupportedBrailleCSS css) {
-		this(propertyName, new Quadruple(css, propertyName) {{
+		this(propertyName, new SingleMapNodeData.Quadruple(css, propertyName) {{
 			curProp = property;
 			curValue = value;
 			curSource = sourceDeclaration;
@@ -42,11 +44,18 @@ public class PropertyValue extends AbstractList<Term<?>> implements Cloneable, D
 		this(propertyValue.propertyName, propertyValue.propertyValue, propertyValue.css);
 	}
 	
-	PropertyValue(String propertyName, Quadruple propertyValue, SupportedBrailleCSS css) {
+	PropertyValue(String propertyName, SingleMapNodeData.Quadruple propertyValue, SupportedBrailleCSS css) {
 		if (propertyValue.isEmpty())
 			throw new IllegalArgumentException();
 		this.propertyName = propertyName;
-		this.propertyValue = propertyValue;
+		if (propertyValue instanceof Quadruple)
+			this.propertyValue = (Quadruple)propertyValue;
+		else
+			this.propertyValue = new Quadruple(propertyName,
+			                                   propertyValue.getProperty(true),
+			                                   propertyValue.getValue(true),
+			                                   propertyValue.getSourceDeclaration(true),
+			                                   css);
 		this.css = css;
 		init();
 	}
@@ -58,16 +67,9 @@ public class PropertyValue extends AbstractList<Term<?>> implements Cloneable, D
 		sourceDeclaration = propertyValue.getSourceDeclaration(true);
 		if (value != null)
 			declaration = value;
-		else if (sourceDeclaration != null && sourceDeclaration.getProperty().equals(propertyName))
-			declaration = sourceDeclaration.get(0); // assuming sourceDeclaration is a single TermIdent
 		else
 			// repeater and/or variator was applied
-			declaration = new TermIdentImpl() {{
-				value = property.toString();
-				operator = null; }
-					@Override public TermIdent setValue(String value) { throw new UnsupportedOperationException("Unmodifiable"); }
-					@Override public TermIdent setOperator(Operator operator) { throw new UnsupportedOperationException("Unmodifiable"); }
-				};
+			declaration = new UnmodifiableTermIdent(new TermIdentImpl(){}.setValue(property.toString()));
 	}
 	
 	/**
@@ -99,7 +101,7 @@ public class PropertyValue extends AbstractList<Term<?>> implements Cloneable, D
 	 * Returns <code>null</code> if the property is unknown.
 	 */
 	public PropertyValue getDefault() {
-		Quadruple q = propertyValue.getDefault();
+		SingleMapNodeData.Quadruple q = propertyValue.getDefault();
 		if (q == propertyValue)
 			return this;
 		else if (q.isEmpty())
@@ -205,7 +207,12 @@ public class PropertyValue extends AbstractList<Term<?>> implements Cloneable, D
 	
 	@Override
 	public String toString(int depth) {
-		return toString();
+		StringBuilder s = new StringBuilder();
+		s = OutputUtil.appendTimes(s, OutputUtil.DEPTH_DELIM, depth);
+		s.append(propertyName);
+		s.append(OutputUtil.PROPERTY_OPENING);
+		s.append(Term.serializeTermList(this));
+		return s.toString();
 	}
 	
 	// Comparable<Declaration>
@@ -222,7 +229,7 @@ public class PropertyValue extends AbstractList<Term<?>> implements Cloneable, D
 	/* ============================= */
 	
 	@Override
-	public Object clone() {
+	public PropertyValue clone() {
 		PropertyValue clone; {
 			try {
 				clone = (PropertyValue)super.clone(); }
@@ -235,12 +242,9 @@ public class PropertyValue extends AbstractList<Term<?>> implements Cloneable, D
 	
 	@Override
 	public String toString() {
-		if (value != null)
-			return propertyName + ": " + value.toString();
-		else
-			return propertyName + ": " + property.toString();
+		return toString(0);
 	}
-	
+
 	/* ============================= */
 	
 	public static PropertyValue parse(String property, String value) {

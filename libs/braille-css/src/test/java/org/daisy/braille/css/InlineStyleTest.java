@@ -1,3 +1,5 @@
+package org.daisy.braille.css;
+
 import java.util.Iterator;
 
 import cz.vutbr.web.css.Declaration;
@@ -9,9 +11,7 @@ import cz.vutbr.web.css.Selector.ElementName;
 import cz.vutbr.web.css.Selector.PseudoClass;
 import cz.vutbr.web.css.Term;
 
-import org.daisy.braille.css.InlineStyle;
-import org.daisy.braille.css.InlineStyle.RuleMainBlock;
-import org.daisy.braille.css.InlineStyle.RuleRelativeBlock;
+import org.daisy.braille.css.BrailleCSSParserFactory.Context;
 import org.daisy.braille.css.SelectorImpl.PseudoElementImpl;
 
 import org.junit.Assert;
@@ -21,7 +21,6 @@ public class InlineStyleTest {
 	
 	@Test
 	public void testInlineStyle() {
-		InlineStyle style;
 		Iterator<RuleBlock<?>> blocks;
 		RuleBlock<?> block;
 		Iterator<Declaration> declarations;
@@ -31,14 +30,13 @@ public class InlineStyleTest {
 		Iterator<Term<?>> terms;
 		PseudoElementImpl pseudo;
 		RuleRelativeBlock relativeRule;
-		style = new InlineStyle(
+		blocks = InlineStyle.factory().parseToRules(
+			Context.ELEMENT,
 			"text-transform: none"
-		);
-		blocks = style.iterator();
+		).iterator();
 		Assert.assertTrue(blocks.hasNext());
 		block = blocks.next();
 		Assert.assertTrue(block instanceof RuleMainBlock);
-		Assert.assertTrue(block == style.getMainStyle());
 		declarations = ((RuleMainBlock)block).iterator();
 		Assert.assertTrue(declarations.hasNext());
 		declaration = declarations.next();
@@ -49,19 +47,18 @@ public class InlineStyleTest {
 		Assert.assertFalse(terms.hasNext());
 		Assert.assertFalse(declarations.hasNext());
 		Assert.assertFalse(blocks.hasNext());
-		
-		style = new InlineStyle(
+
+		blocks = InlineStyle.factory().parseToRules(
+			Context.ELEMENT,
 			// FIXME: @page { size: 25 10; } not supported
 			"text-transform: none; " +
 			"&::table-by(row)::list-item { margin-left:2; } " +
 			"& > span { display: block } " +
 			"& span:first-child { display: inline }"
 		);
-		blocks = style.iterator();
 		Assert.assertTrue(blocks.hasNext());
 		block = blocks.next();
 		Assert.assertTrue(block instanceof RuleMainBlock);
-		Assert.assertTrue(block == style.getMainStyle());
 		declarations = ((RuleMainBlock)block).iterator();
 		Assert.assertTrue(declarations.hasNext());
 		declaration = declarations.next();
@@ -88,9 +85,9 @@ public class InlineStyleTest {
 		declarationsAndPages = relativeRule.iterator();
 		Assert.assertTrue(declarationsAndPages.hasNext());
 		{
-				Rule<?> r = declarationsAndPages.next();
-				Assert.assertTrue(r instanceof Declaration);
-				declaration = (Declaration)r;
+			Rule<?> r = declarationsAndPages.next();
+			Assert.assertTrue(r instanceof Declaration);
+			declaration = (Declaration)r;
 		}
 		Assert.assertEquals("margin-left", declaration.getProperty());
 		terms = declaration.iterator();
@@ -118,17 +115,17 @@ public class InlineStyleTest {
 		Assert.assertTrue(selector.get(0) instanceof ElementName);
 		Assert.assertTrue(selector.get(1) instanceof PseudoClass);
 		Assert.assertFalse(blocks.hasNext());
-		
-		style = new InlineStyle(
+
+		blocks = InlineStyle.factory().parseToRules(
+			Context.ELEMENT,
 			"span:first-child { display: inline }"
-		);
-		blocks = style.iterator();
+		).iterator();
 		Assert.assertFalse(blocks.hasNext());
-		
-		style = new InlineStyle(
+
+		blocks = InlineStyle.factory().parseToRules(
+			Context.ELEMENT,
 			"& span:first-child { display: inline }"
-		);
-		blocks = style.iterator();
+		).iterator();
 		Assert.assertTrue(blocks.hasNext());
 		block = blocks.next();
 		Assert.assertTrue(block instanceof RuleRelativeBlock);

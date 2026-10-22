@@ -1,12 +1,13 @@
 package org.daisy.braille.css;
 
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+
+import org.daisy.braille.css.BrailleCSSProperty.Content;
+import org.daisy.braille.css.BrailleCSSProperty.StringSet;
+import org.daisy.braille.css.BrailleCSSProperty.TextTransform;
 
 import cz.vutbr.web.css.CSSProperty;
 import cz.vutbr.web.css.Declaration;
@@ -20,9 +21,9 @@ public class SimpleInlineStyle extends SingleMapNodeData implements NodeData, Cl
 	final static BrailleCSSParserFactory defaultParserFactory = new BrailleCSSParserFactory();
 	
 	public static final SimpleInlineStyle EMPTY = new SimpleInlineStyle((List<Declaration>)null);
-
-	private SupportedBrailleCSS css;
-
+	
+	private SupportedBrailleCSS css; // not final for clone
+	
 	public SimpleInlineStyle(String style) {
 		this(style, null);
 	}
@@ -83,7 +84,7 @@ public class SimpleInlineStyle extends SingleMapNodeData implements NodeData, Cl
 		}
 		if (parentStyle != null) {
 			if (declarations != null)
-				for (Declaration d : declarations)
+				for (Declaration _d : declarations)
 					for (PropertyValue dd : parentStyle) {
 						if (!css.equals(dd.css))
 							throw new IllegalArgumentException();
@@ -97,6 +98,27 @@ public class SimpleInlineStyle extends SingleMapNodeData implements NodeData, Cl
 			super.concretize(false, true);
 			concretizedInitial = true;
 		}
+		this.css = css;
+	}
+
+	/**
+	 * Only properties of the provided {@code nodeData} itself are included. {@link
+	 * NodeData#inheritFrom} and {@link NodeData#concretize} are assumed to have been called on it
+	 * if desired.
+	 */
+	public SimpleInlineStyle(NodeData nodeData, SupportedBrailleCSS css) {
+		super(css == null ? defaultCSS : css,
+		      css == null ? defaultCSS : css);
+		if (css == null)
+			css = defaultCSS;
+		for (String propertyName : nodeData.getPropertyNames())
+			map.put(propertyName, new Quadruple(propertyName,
+			                                    nodeData.getProperty(propertyName, false),
+			                                    nodeData.getValue(propertyName, false),
+			                                    nodeData.getSourceDeclaration(propertyName, false),
+			                                    css));
+		super.concretize(false, true);
+		concretizedInitial = true;
 		this.css = css;
 	}
 
@@ -132,7 +154,7 @@ public class SimpleInlineStyle extends SingleMapNodeData implements NodeData, Cl
 	}
 	
 	public PropertyValue get(String property) {
-		Quadruple q = map.get(property);
+		SingleMapNodeData.Quadruple q = map.get(property);
 		if (q == null)
 			return null;
 		if (css == null)
@@ -140,23 +162,24 @@ public class SimpleInlineStyle extends SingleMapNodeData implements NodeData, Cl
 		return new PropertyValue(property, q, css);
 	}
 
+	public PropertyValue getOrDefault(String property) {
+		PropertyValue d = get(property);
+		if (d == null && css != null) {
+			return new PropertyValue(
+				property,
+				css.getDefaultProperty(property),
+				css.getDefaultValue(property),
+				null,
+				css);
+		}
+		return d;
+	}
+
 	@Override
 	public String toString() {
-		StringBuilder sb = new StringBuilder();
-		List<String> keys = new ArrayList<String>(map.keySet());
-		Collections.sort(keys);
-		for (String key : keys) {
-			if (sb.length() > 0)
-				sb.append("; ");
-			sb.append(key).append(": ");
-			Term<?> value = getValue(key);
-			if (value != null)
-				sb.append(value);
-			else
-				sb.append(getProperty(key).toString()); }
-		return sb.toString();
+		return Declaration.serializeDeclarationList(this, "; ");
 	}
-	
+
 	@Override
 	public final boolean equals(Object other) {
 		if (other instanceof SimpleInlineStyle) {
@@ -222,6 +245,32 @@ public class SimpleInlineStyle extends SingleMapNodeData implements NodeData, Cl
 			copy.noCopyConcretize(true, false);
 			if (copy.css == null)
 				copy.css = ((SimpleInlineStyle)parent).css;
+			if (!copy.isEmpty())
+				// Perform special inheritance of text-transform.
+				if (!((SimpleInlineStyle) parent).isEmpty()) {
+					for (Map.Entry<String,SingleMapNodeData.Quadruple> e : copy.map.entrySet()) {
+						PropertyValue v = copy.get(e.getKey());
+						if (v.getCSSProperty() instanceof TextTransform) {
+							for (PropertyValue vv : (SimpleInlineStyle)parent)
+								if (vv.getCSSProperty() instanceof TextTransform) {
+									TextTransformList t = TextTransformList.of(v); // this makes a mutable copy
+									t.inheritFrom(TextTransformList.of(vv)); // this mutates the value
+									t.lock();
+									e.setValue(
+										new Quadruple(
+											v.getProperty(),
+											t.equalsAuto() ? TextTransform.AUTO
+											               : t.equalsInitial() ? TextTransform.INITIAL
+											                                   : t.equalsNone() ? TextTransform.NONE
+											                                                    : TextTransform.list_values,
+											t.equalsAuto() || t.equalsInitial() || t.equalsNone() ? null : t,
+											v.getSourceDeclaration(),
+											v.getSupportedBrailleCSS()));
+									break;
+								}
+						}
+					}
+				}
 			return copy;
 		}
 	}
@@ -234,5 +283,63 @@ public class SimpleInlineStyle extends SingleMapNodeData implements NodeData, Cl
 	@Override
 	public NodeData push(Declaration d) {
 		throw new UnsupportedOperationException();
+	}
+
+	@Override
+	public SimpleInlineStyle clone() {
+		return (SimpleInlineStyle)super.clone();
+	}
+
+	public SimpleInlineStyle mutableClone() {
+		SimpleInlineStyle clone = clone();
+		for (Iterator<Map.Entry<String,SingleMapNodeData.Quadruple>> i = clone.map.entrySet().iterator(); i.hasNext();) {
+			Map.Entry<String,SingleMapNodeData.Quadruple> e = i.next();
+			if (e.getValue() instanceof Quadruple)
+				e.setValue(((Quadruple)e.getValue()).mutableClone());
+		}
+		return clone;
+	}
+
+	private static class Quadruple extends SingleMapNodeData.Quadruple {
+
+		private Quadruple(String propertyName,
+		                  CSSProperty property,
+		                  Term<?> value,
+		                  Declaration sourceDeclaration,
+		                  SupportedBrailleCSS css) {
+			super(css, propertyName);
+			curProp = property;
+			curValue = value;
+			curSource = sourceDeclaration;
+		}
+
+		public Quadruple mutableClone() {
+			if ((curProp == TextTransform.list_values && curValue instanceof TextTransformList)
+			    || (inhProp == TextTransform.list_values && inhValue instanceof TextTransformList)) {
+				Quadruple clone = (Quadruple)clone();
+				if (curProp == TextTransform.list_values && curValue instanceof TextTransformList)
+					clone.curValue = ((TextTransformList)curValue).mutableClone();
+				if (inhProp == TextTransform.list_values && inhValue instanceof TextTransformList)
+					clone.inhValue = ((TextTransformList)inhValue).mutableClone();
+				return clone;
+			} else if ((curProp == Content.content_list && curValue instanceof ContentList)
+			           || (inhProp == Content.content_list && inhValue instanceof ContentList)) {
+				Quadruple clone = (Quadruple)clone();
+				if (curProp == Content.content_list && curValue instanceof ContentList)
+					clone.curValue = ((ContentList)curValue).mutableClone();
+				if (inhProp == Content.content_list && inhValue instanceof ContentList)
+					clone.inhValue = ((ContentList)inhValue).mutableClone();
+				return clone;
+			} else if ((curProp == StringSet.list_values && curValue instanceof StringSetList)
+			           || (inhProp == StringSet.list_values && inhValue instanceof StringSetList)) {
+				Quadruple clone = (Quadruple)clone();
+				if (curProp == StringSet.list_values && curValue instanceof StringSetList)
+					clone.curValue = ((StringSetList)curValue).mutableClone();
+				if (inhProp == StringSet.list_values && inhValue instanceof StringSetList)
+					clone.inhValue = ((StringSetList)inhValue).mutableClone();
+				return clone;
+			} else
+				return this;
+		}
 	}
 }

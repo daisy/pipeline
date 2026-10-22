@@ -6,10 +6,12 @@ import java.util.Comparator;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
+import cz.vutbr.web.css.TermLength;
+import cz.vutbr.web.css.TermNumeric;
+import cz.vutbr.web.csskit.TermLengthImpl;
 /*
- * FIXME: This class is similar to TermNumeric. It was originally not
- * from this project and ended up here in a refactoring. It should be
- * integrated better.
+ * FIXME: This class is similar to TermLength. It was originally not from this project
+ * and ended up here in a refactoring. It should be integrated better.
  */
 public class Dimension implements Comparable<Dimension> {
 
@@ -100,6 +102,15 @@ public class Dimension implements Comparable<Dimension> {
 
 	public Unit getUnit() {
 		return unit;
+	}
+
+	public TermLength asTermLength() {
+		TermLength length = new TermLengthImpl() {};
+		length.setValue(value.floatValue());
+		length.setUnit(unit != null
+		               ? TermNumeric.Unit.valueOf(TermNumeric.Unit.class, unit.name().toLowerCase())
+		               : TermNumeric.Unit.none);
+		return new UnmodifiableTermLength(length);
 	}
 
 	@Override
