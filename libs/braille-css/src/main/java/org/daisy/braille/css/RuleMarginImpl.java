@@ -5,7 +5,7 @@ import cz.vutbr.web.css.RuleMargin;
 import cz.vutbr.web.csskit.AbstractRuleBlock;
 import cz.vutbr.web.csskit.OutputUtil;
 
-public class RuleMarginImpl extends AbstractRuleBlock<Declaration> implements RuleMargin {
+class RuleMarginImpl extends AbstractRuleBlock<Declaration> implements RuleMargin {
 	
 	private enum MarginArea {
 		

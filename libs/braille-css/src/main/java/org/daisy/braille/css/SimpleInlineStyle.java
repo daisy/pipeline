@@ -1,12 +1,11 @@
 package org.daisy.braille.css;
 
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+
+import org.daisy.braille.css.BrailleCSSProperty.TextTransform;
 
 import cz.vutbr.web.css.CSSProperty;
 import cz.vutbr.web.css.Declaration;
@@ -20,9 +19,9 @@ public class SimpleInlineStyle extends SingleMapNodeData implements NodeData, Cl
 	final static BrailleCSSParserFactory defaultParserFactory = new BrailleCSSParserFactory();
 	
 	public static final SimpleInlineStyle EMPTY = new SimpleInlineStyle((List<Declaration>)null);
-
-	private SupportedBrailleCSS css;
-
+	
+	private SupportedBrailleCSS css; // not final for clone
+	
 	public SimpleInlineStyle(String style) {
 		this(style, null);
 	}
@@ -83,7 +82,7 @@ public class SimpleInlineStyle extends SingleMapNodeData implements NodeData, Cl
 		}
 		if (parentStyle != null) {
 			if (declarations != null)
-				for (Declaration d : declarations)
+				for (Declaration _d : declarations)
 					for (PropertyValue dd : parentStyle) {
 						if (!css.equals(dd.css))
 							throw new IllegalArgumentException();
@@ -97,6 +96,27 @@ public class SimpleInlineStyle extends SingleMapNodeData implements NodeData, Cl
 			super.concretize(false, true);
 			concretizedInitial = true;
 		}
+		this.css = css;
+	}
+
+	/**
+	 * Only properties of the provided {@code nodeData} itself are included. {@link
+	 * NodeData#inheritFrom} and {@link NodeData#concretize} are assumed to have been called on it
+	 * if desired.
+	 */
+	public SimpleInlineStyle(NodeData nodeData, SupportedBrailleCSS css) {
+		super(css == null ? defaultCSS : css,
+		      css == null ? defaultCSS : css);
+		if (css == null)
+			css = defaultCSS;
+		for (String propertyName : nodeData.getPropertyNames())
+			map.put(propertyName, new Quadruple(css, propertyName) {{
+				curProp = nodeData.getProperty(propertyName, false);
+				curValue = nodeData.getValue(propertyName, false);
+				curSource = nodeData.getSourceDeclaration(propertyName, false);
+			}});
+		super.concretize(false, true);
+		concretizedInitial = true;
 		this.css = css;
 	}
 
@@ -140,23 +160,24 @@ public class SimpleInlineStyle extends SingleMapNodeData implements NodeData, Cl
 		return new PropertyValue(property, q, css);
 	}
 
+	public PropertyValue getOrDefault(String property) {
+		PropertyValue d = get(property);
+		if (d == null && css != null) {
+			return new PropertyValue(
+				property,
+				css.getDefaultProperty(property),
+				css.getDefaultValue(property),
+				null,
+				css);
+		}
+		return d;
+	}
+
 	@Override
 	public String toString() {
-		StringBuilder sb = new StringBuilder();
-		List<String> keys = new ArrayList<String>(map.keySet());
-		Collections.sort(keys);
-		for (String key : keys) {
-			if (sb.length() > 0)
-				sb.append("; ");
-			sb.append(key).append(": ");
-			Term<?> value = getValue(key);
-			if (value != null)
-				sb.append(value);
-			else
-				sb.append(getProperty(key).toString()); }
-		return sb.toString();
+		return Declaration.serializeDeclarationList(this, "; ");
 	}
-	
+
 	@Override
 	public final boolean equals(Object other) {
 		if (other instanceof SimpleInlineStyle) {
@@ -222,6 +243,31 @@ public class SimpleInlineStyle extends SingleMapNodeData implements NodeData, Cl
 			copy.noCopyConcretize(true, false);
 			if (copy.css == null)
 				copy.css = ((SimpleInlineStyle)parent).css;
+			if (!copy.isEmpty())
+				// Perform special inheritance of text-transform.
+				if (!((SimpleInlineStyle) parent).isEmpty()) {
+					for (Map.Entry<String,Quadruple> e : copy.map.entrySet()) {
+						PropertyValue v = copy.get(e.getKey());
+						if (v.getCSSProperty() instanceof TextTransform) {
+							for (PropertyValue vv : (SimpleInlineStyle)parent)
+								if (vv.getCSSProperty() instanceof TextTransform) {
+									TextTransformList t = TextTransformList.of(v); // this makes a mutable copy
+									t.inheritFrom(TextTransformList.of(vv)); // this mutates the value
+									t.lock();
+									e.setValue(
+										new Quadruple(v.getSupportedBrailleCSS(), v.getProperty()) {{
+											curProp = t.equalsAuto() ? TextTransform.AUTO
+											                         : t.equalsInitial() ? TextTransform.INITIAL
+											                                             : t.equalsNone() ? TextTransform.NONE
+											                                                              : TextTransform.list_values;
+											curValue = t.equalsAuto() || t.equalsInitial() || t.equalsNone() ? null : t;
+											curSource = v.getSourceDeclaration();
+										}});
+									break;
+								}
+						}
+					}
+				}
 			return copy;
 		}
 	}
@@ -234,5 +280,13 @@ public class SimpleInlineStyle extends SingleMapNodeData implements NodeData, Cl
 	@Override
 	public NodeData push(Declaration d) {
 		throw new UnsupportedOperationException();
+	}
+
+	/**
+	 * Returns a mutable copy of this object
+	 */
+	@Override
+	public SimpleInlineStyle clone() {
+		return (SimpleInlineStyle)super.clone();
 	}
 }

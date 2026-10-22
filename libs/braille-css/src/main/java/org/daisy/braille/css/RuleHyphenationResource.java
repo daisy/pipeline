@@ -9,6 +9,9 @@ import cz.vutbr.web.css.PrettyOutput;
 import cz.vutbr.web.csskit.AbstractRuleBlock;
 import cz.vutbr.web.csskit.OutputUtil;
 
+/**
+ * Part of the {@link InlineStyle} API.
+ */
 public class RuleHyphenationResource extends AbstractRuleBlock<Declaration> implements PrettyOutput {
 
 	private final List<LanguageRange> languageRanges;

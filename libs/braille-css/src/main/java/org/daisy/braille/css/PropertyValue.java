@@ -12,41 +12,49 @@ import cz.vutbr.web.css.Rule;
 import cz.vutbr.web.css.SourceLocator;
 import cz.vutbr.web.css.StyleSheet.Origin;
 import cz.vutbr.web.css.Term;
-import cz.vutbr.web.css.TermIdent;
+import cz.vutbr.web.csskit.OutputUtil;
 import cz.vutbr.web.csskit.TermIdentImpl;
+import cz.vutbr.web.domassign.SingleMapNodeData;
 import cz.vutbr.web.domassign.SingleMapNodeData.Quadruple;
 
 public class PropertyValue extends AbstractList<Term<?>> implements Cloneable, Declaration {
-	
+
 	private final String propertyName;
 	protected Quadruple propertyValue; // not final for clone()
 	SupportedBrailleCSS css; // not final for clone()
 	private CSSProperty property; // not final for clone()
 	private Term<?> value; // not final for clone()
-	private Term<?> declaration; // not final for clone()
+	protected Term<?> declaration; // not final for clone()
 	private Declaration sourceDeclaration; // not final for clone()
-	
+
 	public PropertyValue(String propertyName,
 	                     final CSSProperty property,
 	                     final Term<?> value,
 	                     final Declaration sourceDeclaration,
 	                     SupportedBrailleCSS css) {
-		this(propertyName, new Quadruple(css, propertyName) {{
+		this(propertyName, new SingleMapNodeData.Quadruple(css, propertyName) {{
 			curProp = property;
 			curValue = value;
 			curSource = sourceDeclaration;
 		}}, css);
 	}
-	
+
 	public PropertyValue(PropertyValue propertyValue) {
 		this(propertyValue.propertyName, propertyValue.propertyValue, propertyValue.css);
 	}
-	
-	PropertyValue(String propertyName, Quadruple propertyValue, SupportedBrailleCSS css) {
+
+	PropertyValue(String propertyName, SingleMapNodeData.Quadruple propertyValue, SupportedBrailleCSS css) {
 		if (propertyValue.isEmpty())
 			throw new IllegalArgumentException();
 		this.propertyName = propertyName;
-		this.propertyValue = propertyValue;
+		if (propertyValue instanceof Quadruple)
+			this.propertyValue = (Quadruple)propertyValue;
+		else
+			this.propertyValue = new Quadruple(css, propertyName) {{
+				curProp = propertyValue.getProperty(true);
+				curValue = propertyValue.getValue(true);
+				curSource = propertyValue.getSourceDeclaration(true);
+			}};
 		this.css = css;
 		init();
 	}
@@ -58,18 +66,11 @@ public class PropertyValue extends AbstractList<Term<?>> implements Cloneable, D
 		sourceDeclaration = propertyValue.getSourceDeclaration(true);
 		if (value != null)
 			declaration = value;
-		else if (sourceDeclaration != null && sourceDeclaration.getProperty().equals(propertyName))
-			declaration = sourceDeclaration.get(0); // assuming sourceDeclaration is a single TermIdent
 		else
 			// repeater and/or variator was applied
-			declaration = new TermIdentImpl() {{
-				value = property.toString();
-				operator = null; }
-					@Override public TermIdent setValue(String value) { throw new UnsupportedOperationException("Unmodifiable"); }
-					@Override public TermIdent setOperator(Operator operator) { throw new UnsupportedOperationException("Unmodifiable"); }
-				};
+			declaration = new UnmodifiableTermIdent(new TermIdentImpl(){}.setValue(property.toString()));
 	}
-	
+
 	/**
 	 * {@link SupportedBrailleCSS} instance that was used to create this {@link PropertyValue}
 	 */
@@ -80,7 +81,7 @@ public class PropertyValue extends AbstractList<Term<?>> implements Cloneable, D
 	public CSSProperty getCSSProperty() {
 		return property;
 	}
-	
+
 	/**
 	 * Returned object is not immutable.
 	 */
@@ -94,12 +95,12 @@ public class PropertyValue extends AbstractList<Term<?>> implements Cloneable, D
 	public Declaration getSourceDeclaration() {
 		return sourceDeclaration;
 	}
-	
+
 	/**
 	 * Returns <code>null</code> if the property is unknown.
 	 */
 	public PropertyValue getDefault() {
-		Quadruple q = propertyValue.getDefault();
+		SingleMapNodeData.Quadruple q = propertyValue.getDefault();
 		if (q == propertyValue)
 			return this;
 		else if (q.isEmpty())
@@ -108,10 +109,10 @@ public class PropertyValue extends AbstractList<Term<?>> implements Cloneable, D
 		else
 			return new PropertyValue(propertyName, q, css);
 	}
-	
+
 	private boolean concretizedInherit = false;
 	private boolean concretizedInitial = false;
-	
+
 	/**
 	 * Does not mutate the object. Returns a new object if needed.
 	 */
@@ -129,7 +130,7 @@ public class PropertyValue extends AbstractList<Term<?>> implements Cloneable, D
 	}
 
 	private boolean inherited = false;
-	
+
 	/**
 	 * Does not mutate the object. Returns a new object if needed.
 	 */
@@ -145,29 +146,29 @@ public class PropertyValue extends AbstractList<Term<?>> implements Cloneable, D
 		inherited.inherited = inherited.concretizedInherit = true;
 		return inherited;
 	}
-	
+
 	/* ===== Declaration ===== */
-	
+
 	@Override
 	public String getProperty() {
 		return propertyName;
 	}
-	
+
 	@Override
 	public boolean isImportant() {
 		return sourceDeclaration != null ? sourceDeclaration.isImportant() : false;
 	}
-	
+
 	@Override
 	public SourceLocator getSource() {
 		return sourceDeclaration != null ? sourceDeclaration.getSource() : null;
 	}
-	
+
 	@Override
 	public Origin getOrigin() {
 		return sourceDeclaration != null ? sourceDeclaration.getOrigin() : null;
 	}
-	
+
 	@Override
 	public MediaQueryList getMediaQueries() {
 		return sourceDeclaration != null ? sourceDeclaration.getMediaQueries() : null;
@@ -178,38 +179,43 @@ public class PropertyValue extends AbstractList<Term<?>> implements Cloneable, D
 	@Override public void setSource(SourceLocator sl) { throw new UnsupportedOperationException("immutable"); }
 	@Override public void setOrigin(Origin o) { throw new UnsupportedOperationException("immutable"); }
 	@Override public void setMediaQueries(MediaQueryList m) { throw new UnsupportedOperationException("immutable"); }
-	
+
 	// List<Term<?>>
-	
+
 	@Override
 	public int size() {
 		return 1;
 	}
-	
+
 	@Override
 	public Term<?> get(int i) {
 		return i == 0 ? declaration : null;
 	}
-	
+
 	// Rule<Term<?>>
-	
+
 	@Override
 	public List<Term<?>> asList() {
 		return this;
 	}
-	
+
 	@Override public Rule<Term<?>> replaceAll(List<Term<?>> replacement) { throw new UnsupportedOperationException("immutable"); }
 	@Override public Rule<Term<?>> unlock() { throw new UnsupportedOperationException("immutable"); }
-	
+
 	// PrettyOutput
-	
+
 	@Override
 	public String toString(int depth) {
-		return toString();
+		StringBuilder s = new StringBuilder();
+		s = OutputUtil.appendTimes(s, OutputUtil.DEPTH_DELIM, depth);
+		s.append(propertyName);
+		s.append(OutputUtil.PROPERTY_OPENING);
+		s.append(Term.serializeTermList(this));
+		return s.toString();
 	}
-	
+
 	// Comparable<Declaration>
-	
+
 	@Override
 	public int compareTo(Declaration o) {
 		if (this.isImportant() && !o.isImportant())
@@ -218,11 +224,14 @@ public class PropertyValue extends AbstractList<Term<?>> implements Cloneable, D
 			return -1;
 		return 0;
 	}
-	
+
 	/* ============================= */
-	
+
+	/**
+	 * Returns a mutable copy of this object
+	 */
 	@Override
-	public Object clone() {
+	public PropertyValue clone() {
 		PropertyValue clone; {
 			try {
 				clone = (PropertyValue)super.clone(); }
@@ -232,21 +241,18 @@ public class PropertyValue extends AbstractList<Term<?>> implements Cloneable, D
 		clone.init();
 		return clone;
 	}
-	
+
 	@Override
 	public String toString() {
-		if (value != null)
-			return propertyName + ": " + value.toString();
-		else
-			return propertyName + ": " + property.toString();
+		return toString(0);
 	}
-	
+
 	/* ============================= */
-	
+
 	public static PropertyValue parse(String property, String value) {
 		return parse(SimpleInlineStyle.defaultParserFactory.parseDeclaration(property + ":" + value));
 	}
-	
+
 	public static PropertyValue parse(final Declaration declaration) {
 		final Map<String,CSSProperty> properties = new HashMap<String,CSSProperty>();
 		final Map<String,Term<?>> terms = new HashMap<String,Term<?>>();

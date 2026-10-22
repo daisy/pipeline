@@ -8,6 +8,7 @@ import java.util.Collection;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
@@ -80,7 +81,7 @@ import org.daisy.braille.css.BrailleCSSProperty.VolumeBreakInside;
 import org.daisy.braille.css.BrailleCSSProperty.WhiteSpace;
 import org.daisy.braille.css.BrailleCSSProperty.Widows;
 import org.daisy.braille.css.BrailleCSSProperty.WordSpacing;
-import org.daisy.braille.css.Dimension;
+import org.daisy.braille.css.ContentList.ContentFunction;
 import org.daisy.braille.css.Dimension.RelativeDimensionBase;
 
 import org.slf4j.Logger;
@@ -760,8 +761,65 @@ public class SupportedBrailleCSS extends DeclarationTransformer implements Suppo
 		if (list.isEmpty())
 			return false;
 		properties.put(d.getProperty(), Content.content_list);
-		values.put(d.getProperty(), list);
+		ContentList contentList = ContentList.of(this, extensions, list).lock();
+		for (Term<?> t : contentList)
+			if (t instanceof ContentFunction && !((ContentFunction)t).getTarget().isPresent())
+				throw new IllegalArgumentException("unexpected term in content list: " + t);
+		values.put(d.getProperty(), contentList);
 		return true;
+	}
+
+	private <T extends CSSProperty> boolean genericCounterProperty(Class<T> type,
+	                                                               T listIdentification,
+	                                                               int defaultValue,
+	                                                               Declaration d,
+	                                                               Map<String, CSSProperty> properties,
+	                                                               Map<String, Term<?>> values) {
+		if (d.size() == 1 && genericOneIdent(type, d, properties))
+			return true;
+		else {
+			Set<Term<?>> termList = new LinkedHashSet<>();
+			String counterName = null;
+			for (Term<?> term : d.asList()) {
+				if (term instanceof TermIdent) {
+					counterName = ((TermIdent)term).getValue();
+					termList.add(tf.createPair(counterName, defaultValue));
+				} else if (term instanceof TermInteger && counterName != null) {
+					termList.add(tf.createPair(counterName, ((TermInteger)term).getIntValue()));
+					counterName = null;
+				} else
+					return false;
+			}
+			if (!termList.isEmpty()) {
+				TermList list = tf.createList(termList.size());
+				list.addAll(termList);
+				properties.put(d.getProperty(), listIdentification);
+				values.put(d.getProperty(), CounterSetList.of(list));
+				return true;
+			}
+			return false;
+		}
+	}
+
+	protected boolean processCounterIncrement(Declaration d,
+	                                        Map<String,CSSProperty> properties,
+	                                        Map<String,Term<?>> values) {
+		return genericCounterProperty(CounterIncrement.class, CounterIncrement.list_values, 1,
+		                              d, properties, values);
+	}
+
+	protected boolean processCounterReset(Declaration d,
+	                                      Map<String,CSSProperty> properties,
+	                                      Map<String,Term<?>> values) {
+		return genericCounterProperty(CounterReset.class, CounterReset.list_values, 0,
+		                              d, properties, values);
+	}
+
+	protected boolean processCounterSet(Declaration d,
+	                                    Map<String,CSSProperty> properties,
+	                                    Map<String,Term<?>> values) {
+		return genericCounterProperty(CounterSet.class, CounterSet.list_values, 0,
+		                              d, properties, values);
 	}
 
 	@SuppressWarnings("unused")
@@ -1121,7 +1179,7 @@ public class SupportedBrailleCSS extends DeclarationTransformer implements Suppo
 		if (!first) pair.setOperator(Term.Operator.COMMA);
 		list.add(pair);
 		properties.put(d.getProperty(), StringSet.list_values);
-		values.put(d.getProperty(), list);
+		values.put(d.getProperty(), StringSetList.of(this, list).lock());
 		return true;
 	}
 
@@ -1141,7 +1199,8 @@ public class SupportedBrailleCSS extends DeclarationTransformer implements Suppo
 	}
 
 	protected boolean processTextTransform(Declaration d,
-			Map<String, CSSProperty> properties, Map<String, Term<?>> values) {
+	                                       Map<String, CSSProperty> properties,
+	                                       Map<String, Term<?>> values) {
 		if (d.size() == 1 && genericOneIdent(TextTransform.class, d, properties))
 			return true;
 		TermList list = tf.createList();
@@ -1176,7 +1235,7 @@ public class SupportedBrailleCSS extends DeclarationTransformer implements Suppo
 		if (list.isEmpty())
 			return false;
 		properties.put(d.getProperty(), TextTransform.list_values);
-		values.put(d.getProperty(), list);
+		values.put(d.getProperty(), TextTransformList.of(list).lock());
 		return true;
 	}
 

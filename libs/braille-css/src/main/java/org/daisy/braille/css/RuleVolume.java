@@ -12,17 +12,20 @@ import cz.vutbr.web.css.Rule;
 import cz.vutbr.web.csskit.AbstractRuleBlock;
 import cz.vutbr.web.csskit.OutputUtil;
 
+/**
+ * Part of {@link VolumeStyle} API.
+ */
 public class RuleVolume extends AbstractRuleBlock<Rule<?>> implements PrettyOutput {
-	
+
 	private static final Set<String> validPseudoIdents = new HashSet<String>(Arrays.asList("first", "last", "only"));
 	private static final Set<String> validPseudoFuncNames = new HashSet<String>(Arrays.asList("nth", "nth-last"));
-	
+
 	protected String pseudo = null;
-	
+
 	public RuleVolume(String pseudo, String pseudoFuncArg) {
 		this(pseudo, pseudoFuncArg, true);
 	}
-	
+
 	RuleVolume(String pseudo, String pseudoFuncArg, boolean allowOnly) {
 		super();
 		replaceAll(new ArrayList<Rule<?>>());
@@ -43,11 +46,11 @@ public class RuleVolume extends AbstractRuleBlock<Rule<?>> implements PrettyOutp
 					+ " not allowed");
 		}
 	}
-	
+
 	public String getPseudo() {
 		return pseudo;
 	}
-	
+
 	@Override
 	public boolean add(Rule<?> element) {
 		if (element instanceof Declaration || element instanceof RuleVolumeArea)
@@ -55,7 +58,7 @@ public class RuleVolume extends AbstractRuleBlock<Rule<?>> implements PrettyOutp
 		else
 			throw new IllegalArgumentException("Rule must be either a Declaration or a RuleVolumeArea");
 	}
-	
+
 	public String toString(int depth) {
 		StringBuilder sb = new StringBuilder();
 		sb.append("@volume");
@@ -68,7 +71,7 @@ public class RuleVolume extends AbstractRuleBlock<Rule<?>> implements PrettyOutp
 		sb.append(OutputUtil.RULE_CLOSING);
 		return sb.toString();
 	}
-	
+
 	@Override
 	public String toString() {
 		return this.toString(0);

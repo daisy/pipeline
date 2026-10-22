@@ -8,6 +8,9 @@ import cz.vutbr.web.css.Rule;
 import cz.vutbr.web.csskit.AbstractRuleBlock;
 import cz.vutbr.web.csskit.OutputUtil;
 
+/**
+ * Part of the {@link BrailleCSSExtension} API.
+ */
 public class VendorAtRule<R extends Rule<?>> extends AbstractRuleBlock<R> implements PrettyOutput  {
 	
 	private final String name;

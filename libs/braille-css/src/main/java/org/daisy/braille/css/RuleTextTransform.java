@@ -6,19 +6,19 @@ import cz.vutbr.web.csskit.AbstractRuleBlock;
 import cz.vutbr.web.csskit.OutputUtil;
 
 public class RuleTextTransform extends AbstractRuleBlock<Declaration> implements PrettyOutput {
-	
+
 	private final String name;
-	
+
 	public RuleTextTransform() {
 		super();
 		this.name = null;
 	}
-	
+
 	public RuleTextTransform(String name) {
 		super();
 		this.name = name;
 	}
-	
+
 	public String getName() {
 		return name;
 	}
@@ -27,7 +27,7 @@ public class RuleTextTransform extends AbstractRuleBlock<Declaration> implements
 	public String toString() {
 		return this.toString(0);
 	}
-	
+
 	public String toString(int depth) {
 		StringBuilder sb = new StringBuilder();
 		sb = OutputUtil.appendTimes(sb, OutputUtil.DEPTH_DELIM, depth);

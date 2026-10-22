@@ -1,3 +1,5 @@
+package org.daisy.braille.css;
+
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -24,11 +26,8 @@ import cz.vutbr.web.csskit.DefaultNetworkProcessor;
 
 import org.apache.xerces.parsers.DOMParser;
 
-import org.daisy.braille.css.BrailleCSSParserFactory;
-import org.daisy.braille.css.BrailleCSSRuleFactory;
 import org.daisy.braille.css.SelectorImpl.NegationPseudoClassImpl;
 import org.daisy.braille.css.SelectorImpl.RelationalPseudoClassImpl;
-import org.daisy.braille.css.SupportedBrailleCSS;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;

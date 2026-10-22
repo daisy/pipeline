@@ -1,3 +1,5 @@
+package org.daisy.braille.css;
+
 import java.io.IOException;
 import java.net.URL;
 import java.util.ArrayList;
@@ -14,12 +16,6 @@ import cz.vutbr.web.css.TermFunction;
 import cz.vutbr.web.css.TermIdent;
 import cz.vutbr.web.csskit.antlr.CSSSource;
 import cz.vutbr.web.csskit.antlr.DefaultCSSSourceReader;
-
-import org.daisy.braille.css.BrailleCSSParserFactory;
-import org.daisy.braille.css.BrailleCSSRuleFactory;
-import org.daisy.braille.css.RuleVolume;
-import org.daisy.braille.css.SimpleInlineStyle;
-import org.daisy.braille.css.VendorAtRule;
 
 import org.junit.Assert;
 import org.junit.Test;

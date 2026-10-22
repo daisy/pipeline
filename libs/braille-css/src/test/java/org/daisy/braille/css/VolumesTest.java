@@ -1,3 +1,5 @@
+package org.daisy.braille.css;
+
 import java.io.IOException;
 
 import java.net.URL;
@@ -10,11 +12,7 @@ import cz.vutbr.web.css.StyleSheet;
 import cz.vutbr.web.csskit.antlr.CSSSource;
 import cz.vutbr.web.csskit.antlr.DefaultCSSSourceReader;
 
-import org.daisy.braille.css.BrailleCSSParserFactory;
-import org.daisy.braille.css.RuleVolume;
-import org.daisy.braille.css.RuleVolumeArea;
 import org.daisy.braille.css.RuleVolumeArea.VolumeArea;
-import org.daisy.braille.css.SupportedBrailleCSS;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;

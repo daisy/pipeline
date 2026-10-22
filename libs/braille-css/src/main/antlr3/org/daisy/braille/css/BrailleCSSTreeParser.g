@@ -430,7 +430,7 @@ relative_rule returns [RuleBlock<? extends Rule<?>> rb]
                   // We can't create a RuleSet, so this style won't be picked up by the DOM Analyzer.
                   // Anonymous pages inside relative rules are only supported when a single style element is parsed
                   // (when the BrailleCSSParserFactory.parseInlineStyle() function is called).
-                  InlineStyle.RuleRelativeBlock rrb = new InlineStyle.RuleRelativeBlock(sel);
+                  RuleRelativeBlock rrb = new RuleRelativeBlock(sel);
                   rrb.unlock();
                   rrb.addAll(decl);
                   rrb.addAll(pages);
@@ -495,9 +495,9 @@ inlineblock returns [RuleBlock<?> b]
     | var=vendor_atrule { $b = var; }
     | ^(AMPERSAND
          (rr=relative_rule { $b = rr; }
-         |p=page { $b = new InlineStyle.RuleRelativePage(p); } // relative @page pseudo rule
-         |v=volume { $b = new InlineStyle.RuleRelativeVolume(v); } // relative @volume pseudo rule
-         |hr=hyphenation_resource_def { $b = new InlineStyle.RuleRelativeHyphenationResource(hr); } // relative @hyphenation-resource pseudo rule
+         |p=page { $b = new RuleRelativePage(p); } // relative @page pseudo rule
+         |v=volume { $b = new RuleRelativeVolume(v); } // relative @volume pseudo rule
+         |hr=hyphenation_resource_def { $b = new RuleRelativeHyphenationResource(hr); } // relative @hyphenation-resource pseudo rule
          ))
     ;
 

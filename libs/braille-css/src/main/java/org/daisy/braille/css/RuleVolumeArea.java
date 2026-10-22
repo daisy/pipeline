@@ -10,20 +10,20 @@ import cz.vutbr.web.css.RulePage;
 import cz.vutbr.web.csskit.AbstractRuleBlock;
 import cz.vutbr.web.csskit.OutputUtil;
 
-public class RuleVolumeArea extends AbstractRuleBlock<Rule<?>> implements PrettyOutput {
-	
+class RuleVolumeArea extends AbstractRuleBlock<Rule<?>> implements PrettyOutput {
+
 	public enum VolumeArea {
-		
+
 		BEGIN("begin"),
 		END("end");
-		
+
 		public final String value;
-		
+
 		private VolumeArea(String value) {
 			this.value = value;
 		}
 	}
-	
+
 	public RuleVolumeArea(String area) {
 		super();
 		for (VolumeArea a : VolumeArea.values()) {
@@ -34,9 +34,9 @@ public class RuleVolumeArea extends AbstractRuleBlock<Rule<?>> implements Pretty
 			throw new IllegalArgumentException("Illegal value for volume area: " + area);
 		replaceAll(new ArrayList<Rule<?>>());
 	}
-	
+
 	private VolumeArea volumeArea;
-	
+
 	public VolumeArea getVolumeArea() {
 		return volumeArea;
 	}
@@ -48,12 +48,12 @@ public class RuleVolumeArea extends AbstractRuleBlock<Rule<?>> implements Pretty
 		else
 			throw new IllegalArgumentException("Element must be either a Declaration or a RulePage");
 	}
-	
+
 	@Override
 	public String toString() {
 		return this.toString(0);
 	}
-	
+
 	public String toString(int depth) {
 		StringBuilder sb = new StringBuilder();
 		sb = OutputUtil.appendTimes(sb, OutputUtil.DEPTH_DELIM, depth);
