@@ -1,5 +1,6 @@
 package cz.vutbr.web.csskit;
 
+import cz.vutbr.web.css.Term;
 import cz.vutbr.web.css.TermFunction;
 
 /**
@@ -41,19 +42,14 @@ public class TermFunctionImpl extends TermListImpl implements TermFunction {
 	}
 
 	@Override
-    public String toString() {
-		
-		StringBuilder sb = new StringBuilder();
-		
-		// append operator
-		if(operator!=null) sb.append(operator.value());
-		
-		sb.append(functionName).append(OutputUtil.FUNCTION_OPENING);
-		sb = OutputUtil.appendList(sb, value, OutputUtil.EMPTY_DELIM)
-			.append(OutputUtil.FUNCTION_CLOSING);
-		
-		return sb.toString();
-    }
+	public String toString() {
+		StringBuilder s = new StringBuilder();
+		s.append(getFunctionName());
+		s.append(OutputUtil.FUNCTION_OPENING);
+		s.append(Term.serializeTermList(this));
+		s.append(OutputUtil.FUNCTION_CLOSING);
+		return s.toString();
+	}
 
 
 	/* (non-Javadoc)

@@ -31,10 +31,10 @@ public class TermStringImpl extends TermImpl<String> implements TermString {
 
 	@Override
 	public String toString() {
-		StringBuilder sb = new StringBuilder();
-		if(operator!=null) sb.append(operator.value());
-		sb.append(OutputUtil.STRING_OPENING).append(value).append(OutputUtil.STRING_CLOSING);
-		
-		return sb.toString();
+		StringBuilder s = new StringBuilder();
+		s.append(OutputUtil.STRING_OPENING);
+		s.append(getValue().replaceAll("\n", "\\\\A ").replaceAll("'", "\\\\27 "));
+		s.append(OutputUtil.STRING_CLOSING);
+		return s.toString();
 	}
 }

@@ -81,15 +81,8 @@ public class TermListImpl extends AbstractList<Term<?>> implements TermList {
 	
 	@Override
 	public String toString() {
-		
-		StringBuilder sb = new StringBuilder();
-		
-		// append operator
-		if(operator!=null) sb.append(operator.value());
-		OutputUtil.appendList(sb, value, OutputUtil.SPACE_DELIM);
-		return sb.toString();
+		return Term.serializeTermList(this);
 	}
-	
 	
 	/* (non-Javadoc)
 	 * @see java.lang.Object#hashCode()

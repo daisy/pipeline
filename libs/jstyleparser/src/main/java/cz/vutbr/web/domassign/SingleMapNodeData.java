@@ -240,7 +240,7 @@ public class SingleMapNodeData implements NodeData, Cloneable {
 		protected Term<?> inhValue = null;
 		protected Term<?> curValue = null;
 		protected Declaration inhSource = null;
-        protected Declaration curSource = null;
+		protected Declaration curSource = null;
 		private Quadruple defaultValue = null;
 		private final SupportedCSS css;
 		private final String key;

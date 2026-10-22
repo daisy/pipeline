@@ -43,9 +43,7 @@ public class TermImpl<T> implements Term<T> {
 	@Override
 	public String toString() {
 		StringBuilder sb = new StringBuilder();
-		if(operator != null) sb.append(operator.value());
-		if(value!=null) sb.append(value.toString());
-
+		if (value != null) sb.append(value.toString());
 		return sb.toString();
 	}
 	

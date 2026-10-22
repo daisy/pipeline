@@ -39,11 +39,7 @@ public class TermColorImpl extends TermImpl<Color> implements TermColor {
     
     @Override
     public String toString() {
-    	
     	StringBuilder sb = new StringBuilder();
-    	
-    	if(operator!=null) sb.append(operator.value());
-    	
     	if (value.getAlpha() == 255) { //use hash notation if aplha is not used
             String s = Integer.toHexString(value.getRGB() & 0xffffff );
             if ( s.length() < 6 ) { 
