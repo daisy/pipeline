@@ -20,15 +20,11 @@ public class TermPairImpl<K,V> extends TermImpl<V> implements TermPair<K,V> {
 	
 	@Override
 	public String toString() {
-		
-		StringBuilder sb = new StringBuilder();
-		if(operator != null) sb.append(operator.value());
-		if(key!=null) sb.append(key);
-		if(value!=null) { 
-			sb.append(OutputUtil.SPACE_DELIM).append(value);
-		}
-
-		return sb.toString();
+		StringBuilder s = new StringBuilder();
+		s.append(getKey());
+		s.append(OutputUtil.SPACE_DELIM);
+		s.append(getValue());
+		return s.toString();
 	}
 
 	/* (non-Javadoc)
@@ -62,7 +58,4 @@ public class TermPairImpl<K,V> extends TermImpl<V> implements TermPair<K,V> {
 			return false;
 		return true;
 	}
-	
-	
-	
 }

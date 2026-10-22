@@ -11,5 +11,15 @@ public class TermNumberImpl extends TermNumericImpl<Float> implements TermNumber
 
 	protected TermNumberImpl() {
 	}
-	
+
+	@Override
+	public String toString() {
+		StringBuilder s = new StringBuilder();
+		Double value = getValue().doubleValue();
+		if (value == Math.floor(value))
+			s.append(value.intValue());
+		else
+			s.append(value);
+		return s.toString();
+	}
 }

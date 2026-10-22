@@ -2,7 +2,7 @@ package cz.vutbr.web.csskit;
 
 import cz.vutbr.web.css.TermNumeric;
 
-public class TermNumericImpl<T> extends TermImpl<T> implements TermNumeric<T> {
+public abstract class TermNumericImpl<T> extends TermImpl<T> implements TermNumeric<T> {
 
 	protected Unit unit;
 	
@@ -22,15 +22,13 @@ public class TermNumericImpl<T> extends TermImpl<T> implements TermNumeric<T> {
 	}
 
 	@Override
-    public String toString() {
+	public String toString() {
 		StringBuilder sb = new StringBuilder();
-		if(operator!=null) sb.append(operator.value());
-		if(value!=null) sb.append(value);
-		if(unit!=null) sb.append(unit.value());
+		if (value != null) sb.append(value);
+		if (unit != null) sb.append(unit.value());
 		return sb.toString();
-    }
-	
-	
+	}
+
 	/* (non-Javadoc)
 	 * @see java.lang.Object#hashCode()
 	 */

@@ -25,7 +25,6 @@ public class TermExpressionImpl extends TermImpl<String> implements TermExpressi
 	@Override
 	public String toString() {
 		StringBuilder sb = new StringBuilder();
-		if(operator!=null) sb.append(operator.value());
 		sb.append("expression(").append(value).append(")");
 		return sb.toString();
 	}

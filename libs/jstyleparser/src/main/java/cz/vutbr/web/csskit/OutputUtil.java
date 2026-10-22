@@ -1,5 +1,8 @@
 package cz.vutbr.web.csskit;
 
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Iterator;
 import java.util.List;
 
 import cz.vutbr.web.css.PrettyOutput;
@@ -14,14 +17,14 @@ public class OutputUtil {
 	public static final String EMPTY_DELIM = "";
 	public static final String SPACE_DELIM = " ";
 	public static final String DEPTH_DELIM = "\t";
-    public static final String QUERY_DELIM = " AND ";
+	public static final String QUERY_DELIM = " AND ";
 	public static final String RULE_OPENING = " {\n";
 	public static final String RULE_CLOSING = "}\n";
 	public static final String MEDIA_DELIM = ", ";
 	public static final String SELECTOR_DELIM = ", ";
 	public static final String IMPORT_KEYWORD = "@import ";
-	public static final String URL_OPENING = "url('";
-	public static final String URL_CLOSING = "')";
+	public static final String URL_OPENING = "url(\"";
+	public static final String URL_CLOSING = "\")";
 	public static final String LINE_CLOSING = ";\n";
 	public static final String NEW_LINE = "\n";
 	public static final String MEDIA_KEYWORD = "@media ";
@@ -36,8 +39,8 @@ public class OutputUtil {
 	public static final String PAGE_KEYWORD = "@page";
 	public static final String PAGE_OPENING = ":";
 	public static final String PAGE_CLOSING = "";
-    public static final String VIEWPORT_KEYWORD = "@viewport";
-    public static final String FONT_FACE_KEYWORD = "@font-face";
+	public static final String VIEWPORT_KEYWORD = "@viewport";
+	public static final String FONT_FACE_KEYWORD = "@font-face";
 	public static final String FUNCTION_OPENING = "(";
 	public static final String FUNCTION_CLOSING = ")";
 	public static final String STRING_OPENING = "'";
@@ -47,12 +50,9 @@ public class OutputUtil {
 	public static final String PERCENT_SIGN = "%";
 	public static final String HASH_SIGN = "#";
 	public static final String MARGIN_AREA_OPENING = "@";
-    public static final String MEDIA_EXPR_OPENING = "(";
-    public static final String MEDIA_EXPR_CLOSING = ")";
-    public static final String MEDIA_FEATURE_DELIM = ": ";
-	
-	
-	
+	public static final String MEDIA_EXPR_OPENING = "(";
+	public static final String MEDIA_EXPR_CLOSING = ")";
+	public static final String MEDIA_FEATURE_DELIM = ": ";
 	
 	/**
 	 * Appends string multiple times to buffer
@@ -62,10 +62,8 @@ public class OutputUtil {
 	 * @return Modified StringBuilder <code>sb</code> to allow chaining
 	 */
 	public static StringBuilder appendTimes(StringBuilder sb, String append, int times) {
-		
-		for(;times>0; times--)
+		for (; times > 0; times--)
 			sb.append(append);
-		
 		return sb;
 	}
 	
@@ -78,20 +76,12 @@ public class OutputUtil {
 	 * @return Modified <code>sb</code> to allow chaining
 	 */
 	public static <T> StringBuilder appendList(StringBuilder sb, List<T> list, String delimiter) {
-		
-		boolean firstRun = true;
-		
-		for(T elem: list) {
-			if(!firstRun) 
-				sb.append(delimiter);
-			else 
-				firstRun = false;
-			
-			sb.append(elem.toString());
+		Iterator<T> i = list.iterator();
+		while (i.hasNext()) {
+			sb.append(i.next().toString());
+			if (i.hasNext()) sb.append(delimiter);
 		}
-		
 		return sb;
-		
 	}
 	
 	/**
@@ -107,19 +97,26 @@ public class OutputUtil {
 	public static <T extends PrettyOutput> StringBuilder appendList(
 			StringBuilder sb, List<T> list, 
 			String delimiter, int depth) {
-		
-		boolean firstRun = true;
-		
-		for(T elem: list) {
-			if(!firstRun)
-				sb.append(delimiter);
-			else
-				firstRun = false;
-			
-			sb.append(elem.toString(depth));
+		Iterator<T> i = list.iterator();
+		while (i.hasNext()) {
+			sb.append(i.next().toString(depth));
+			if (i.hasNext()) sb.append(delimiter);
 		}
-		
 		return sb;
 	}
-	
+
+	public static <T extends PrettyOutput> StringBuilder appendListSorted(
+			StringBuilder sb, Iterable<T> list,
+			String delimiter, int depth) {
+		List<String> sorted = new ArrayList<>();
+		for (T elem : list)
+			sorted.add(elem.toString(depth));
+		Collections.sort(sorted);
+		Iterator<String> i = sorted.iterator();
+		while (i.hasNext()) {
+			sb.append(i.next());
+			if (i.hasNext()) sb.append(delimiter);
+		}
+		return sb;
+	}
 }

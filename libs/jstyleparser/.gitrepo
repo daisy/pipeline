@@ -6,6 +6,6 @@
 [subrepo]
 	remote = git@github.com:daisy/jStyleParser.git
 	branch = org.daisy.libs
-	commit = 457d7923543a089980032eaa64b1c1c4bdf8e009
-	parent = 06e53fe6c1fb0f55ae559d3e8fc23d7e048311e5
+	commit = ae5c44837ce3a99ff4408e337bfa00449378fbba
+	parent = 0c763ed9697a76bea89f822ef6ff212a5d3f38e6
 	cmdver = 0.3.1

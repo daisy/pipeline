@@ -12,22 +12,22 @@ import cz.vutbr.web.css.TermPercent;
  */
 public class TermPercentImpl extends TermNumericImpl<Float> implements TermPercent {
 
-    protected TermPercentImpl() {
-    }
-    
-	@Override
-    public String toString() {
-		StringBuilder sb = new StringBuilder();
-		
-		if(operator!=null) sb.append(operator.value());
-		sb.append(value).append(OutputUtil.PERCENT_SIGN);
-
-		return sb.toString();
+	protected TermPercentImpl() {
 	}
 
-    public boolean isPercentage()
-    {
-        return true;
-    }
-	
+	public boolean isPercentage() {
+		return true;
+	}
+
+	@Override
+	public String toString() {
+		StringBuilder s = new StringBuilder();
+		Double value = getValue().doubleValue();
+		if (value == Math.floor(value))
+			s.append(value.intValue());
+		else
+			s.append(value);
+		s.append(OutputUtil.PERCENT_SIGN);
+		return s.toString();
+	}
 }

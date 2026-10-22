@@ -108,26 +108,16 @@ public class DeclarationImpl extends AbstractRule<Term<?>> implements Declaratio
 	public String toString() {
 		return this.toString(0);
 	}
-	
 
 	public String toString(int depth) {
-		
-		StringBuilder sb = new StringBuilder();
-		
-		// add property
-		sb = OutputUtil.appendTimes(sb, OutputUtil.DEPTH_DELIM, depth);
-		sb.append(property).append(OutputUtil.PROPERTY_OPENING);
-		
-		// add terms
-		sb = OutputUtil.appendList(sb, list, OutputUtil.EMPTY_DELIM);
-		
-		// importance flag
-		if(important) sb.append(OutputUtil.SPACE_DELIM).append(OutputUtil.IMPORTANT_KEYWORD);
-		
-		sb.append(OutputUtil.PROPERTY_CLOSING);
-		
-        return sb.toString();
-    }
+		StringBuilder s = new StringBuilder();
+		s = OutputUtil.appendTimes(s, OutputUtil.DEPTH_DELIM, depth);
+		s.append(property);
+		s.append(OutputUtil.PROPERTY_OPENING);
+		s.append(Term.serializeTermList(this));
+		// if (d.isImportant()) s.append(OutputUtil.SPACE_DELIM).append(OutputUtil.IMPORTANT_KEYWORD);
+		return s.toString();
+	}
 
 	/* (non-Javadoc)
 	 * @see java.lang.Object#hashCode()

@@ -1,6 +1,6 @@
 package cz.vutbr.web.css;
 
-import java.net.URL;
+import cz.vutbr.web.csskit.OutputUtil;
 
 /**
  * Basic CSS declaration consisting of list of terms.
@@ -31,5 +31,17 @@ public interface Declaration extends Rule<Term<?>>, FeatureCondition, PrettyOutp
 
     default boolean isSatisfied(FeatureSpec userAgent) {
         return userAgent.supportsDeclaration(this);
+    }
+
+    public static String serializeDeclarationList(Iterable<? extends Declaration> declarations) {
+        return serializeDeclarationList(declarations, OutputUtil.PROPERTY_CLOSING);
+    }
+
+    public static String serializeDeclarationList(Iterable<? extends Declaration> declarations, String delimiter) {
+        return serializeDeclarationList(declarations, 0, delimiter);
+    }
+
+    public static String serializeDeclarationList(Iterable<? extends Declaration> declarations, int depth, String delimiter) {
+        return OutputUtil.appendListSorted(new StringBuilder(), declarations, delimiter, depth).toString();
     }
 }

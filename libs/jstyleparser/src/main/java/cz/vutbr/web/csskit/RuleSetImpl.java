@@ -32,7 +32,7 @@ public class RuleSetImpl extends AbstractRuleBlock<Declaration> implements RuleS
 	}
 	
 	
-    /**
+	/**
 	 * @return the selectors
 	 */
 	public List<CombinedSelector> getSelectors() {
@@ -49,27 +49,21 @@ public class RuleSetImpl extends AbstractRuleBlock<Declaration> implements RuleS
 	}
 
 	@Override
-    public String toString() {
-    	return this.toString(0);
-    }
-    
-    
-    public String toString(int depth) {
-    	
-    	StringBuilder sb = new StringBuilder();
-    	
-    	// append selectors
-    	sb = OutputUtil.appendTimes(sb, OutputUtil.DEPTH_DELIM, depth);
-    	sb = OutputUtil.appendList(sb, selectors, OutputUtil.SELECTOR_DELIM);
+	public String toString() {
+		return this.toString(0);
+	}
 
-    	// append rules (declarations)
-    	sb.append(OutputUtil.RULE_OPENING);
-    	sb = OutputUtil.appendList(sb, list, OutputUtil.EMPTY_DELIM, depth + 1); 
-    	sb = OutputUtil.appendTimes(sb, OutputUtil.DEPTH_DELIM, depth);
-        sb.append(OutputUtil.RULE_CLOSING);
-        
-        return sb.toString();
-    }
+	public String toString(int depth) {
+		StringBuilder s = new StringBuilder();
+		s = OutputUtil.appendTimes(s, OutputUtil.DEPTH_DELIM, depth);
+		s = OutputUtil.appendList(s, selectors, OutputUtil.SELECTOR_DELIM);
+		s.append(OutputUtil.RULE_OPENING);
+		s = OutputUtil.appendList(s, list, OutputUtil.PROPERTY_CLOSING, depth + 1)
+		              .append(OutputUtil.PROPERTY_CLOSING);
+		s = OutputUtil.appendTimes(s, OutputUtil.DEPTH_DELIM, depth);
+		s.append(OutputUtil.RULE_CLOSING);
+		return s.toString();
+	}
 
 	/* (non-Javadoc)
 	 * @see java.lang.Object#hashCode()
@@ -102,9 +96,4 @@ public class RuleSetImpl extends AbstractRuleBlock<Declaration> implements RuleS
 			return false;
 		return true;
 	}
-
-	
-    
-    
-    
 }
