@@ -2,6 +2,7 @@ package org.daisy.pipeline.braille.css.impl;
 
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Collections;
 import java.util.concurrent.TimeUnit;
 import java.util.HashMap;
 import java.util.Iterator;
@@ -9,31 +10,30 @@ import java.util.List;
 import java.util.ListIterator;
 import java.util.Map;
 import java.util.Optional;
+import java.util.SortedMap;
 
 import com.google.common.cache.CacheBuilder;
+import com.google.common.collect.ImmutableList;
+import com.google.common.collect.ImmutableSortedMap;
+import com.google.common.collect.Iterables;
 
 import cz.vutbr.web.css.CSSProperty;
-import cz.vutbr.web.css.CSSProperty.CounterIncrement;
-import cz.vutbr.web.css.CSSProperty.CounterSet;
-import cz.vutbr.web.css.CSSProperty.CounterReset;
+import cz.vutbr.web.csskit.OutputUtil;
 import cz.vutbr.web.css.Declaration;
-import cz.vutbr.web.css.MediaSpec;
 import cz.vutbr.web.css.NodeData;
 import cz.vutbr.web.css.Term;
-import cz.vutbr.web.css.TermList;
+import cz.vutbr.web.domassign.SingleMapNodeData;
 
 import org.daisy.braille.css.BrailleCSSExtension;
 import org.daisy.braille.css.BrailleCSSParserFactory;
 import org.daisy.braille.css.BrailleCSSParserFactory.Context;
-import org.daisy.braille.css.BrailleCSSProperty.Content;
-import org.daisy.braille.css.BrailleCSSProperty.StringSet;
-import org.daisy.braille.css.BrailleCSSProperty.TextTransform;
 import org.daisy.braille.css.BrailleCSSRuleFactory;
+import org.daisy.braille.css.InlineStyle;
 import org.daisy.braille.css.PropertyValue;
 import org.daisy.braille.css.SimpleInlineStyle;
 import org.daisy.braille.css.SupportedBrailleCSS;
+import org.daisy.braille.css.UnmodifiableTerm;
 import org.daisy.common.spi.ServiceLoader;
-import org.daisy.pipeline.braille.css.impl.ContentList.ContentFunction;
 import org.daisy.pipeline.braille.css.TextStyleParser;
 
 import org.slf4j.Logger;
@@ -41,12 +41,15 @@ import org.slf4j.LoggerFactory;
 
 import org.w3c.dom.Element;
 
-public abstract class BrailleCssParser implements TextStyleParser {
+public abstract class BrailleCssParser extends InlineStyle.Factory implements TextStyleParser {
 
 	private static final Logger logger = LoggerFactory.getLogger(BrailleCssParser.class);
 
 	private static BrailleCssParser INSTANCE_WITH_EXTENSIONS = null;
-	private static BrailleCssSerializer serializer = BrailleCssSerializer.getInstance();
+
+	BrailleCssParser(BrailleCSSParserFactory parserFactory) {
+		super(null, parserFactory);
+	}
 
 	public static BrailleCssParser getInstance() {
 		if (INSTANCE_WITH_EXTENSIONS == null) {
@@ -69,16 +72,14 @@ public abstract class BrailleCssParser implements TextStyleParser {
 			BrailleCSSParserFactory parserFactory = new BrailleCSSParserFactory(
 				new BrailleCSSRuleFactory(extensions, allowUnknownVendorExtensions));
 			Map<Context,SupportedBrailleCSS> supportedBrailleCSS = new HashMap<>();
-			INSTANCE_WITH_EXTENSIONS = new BrailleCssParser() {{
+			INSTANCE_WITH_EXTENSIONS = new BrailleCssParser(parserFactory) {{
 				for (Context context : new Context[]{Context.ELEMENT, Context.PAGE, Context.VOLUME})
 					supportedBrailleCSS.put(
 						context,
 						new DeepDeclarationTransformer(
 							context, true, false, extensions, allowUnknownVendorExtensions));
 			}
-					public BrailleCSSParserFactory getBrailleCSSParserFactory() {
-						return parserFactory;
-					}
+					@Override
 					public Optional<SupportedBrailleCSS> getSupportedBrailleCSS(Context context) {
 						return Optional.ofNullable(supportedBrailleCSS.get(context));
 					}
@@ -87,9 +88,7 @@ public abstract class BrailleCssParser implements TextStyleParser {
 		return INSTANCE_WITH_EXTENSIONS;
 	}
 
-	abstract BrailleCSSParserFactory getBrailleCSSParserFactory();
-
-	abstract Optional<SupportedBrailleCSS> getSupportedBrailleCSS(Context context);
+	public abstract Optional<SupportedBrailleCSS> getSupportedBrailleCSS(Context context);
 
 	private SupportedBrailleCSS supportedBrailleCSS = null;
 
@@ -103,22 +102,162 @@ public abstract class BrailleCssParser implements TextStyleParser {
 		return supportedBrailleCSS.isSupportedCSSProperty(propertyName);
 	}
 
+	@Override
+	public SelfCachingInlineStyleBuilder builder(Context context, Object underlyingObject) {
+		return new SelfCachingInlineStyleBuilder(context, underlyingObject);
+	}
+
+	private class SelfCachingInlineStyleBuilder extends Builder {
+
+		private final Context context;
+		private final Object underlyingObject;
+
+		private SelfCachingInlineStyleBuilder(Context context, Object underlyingObject) {
+			super(BrailleCssParser.this);
+			this.context = context;
+			this.underlyingObject = underlyingObject;
+		}
+
+		@Override
+		public SelfCachingInlineStyle build() {
+			SortedMap<String,InlineStyle> nested = nestedStyles != null && !nestedStyles.isEmpty()
+				? ImmutableSortedMap.copyOfSorted(buildNestedStyles())
+				: null;
+			if ((context != null && getSupportedBrailleCSS(context).isPresent())
+			    || (declarations != null && Iterables.any(declarations.values(),
+			                                              d -> d instanceof PropertyValue))) {
+				ParsedDeclarations decls = new ParsedDeclarations(
+					BrailleCssParser.this,
+					context,
+					declarations != null ? declarations.values() : null);
+				return new SelfCachingInlineStyle(decls.context,
+				                                  underlyingObject,
+				                                  decls,
+				                                  nested);
+			} else
+				return new SelfCachingInlineStyle(context,
+				                                  underlyingObject,
+				                                  (declarations == null || declarations.isEmpty())
+				                                      ? null
+				                                      : ImmutableList.copyOf(declarations.values()),
+				                                  nested);
+		}
+	}
+
+	private class SelfCachingInlineStyle extends InlineStyle {
+
+		private String serialized = null;
+
+		private SelfCachingInlineStyle(Context context,
+		                               Object underlyingObject,
+		                               Iterable<? extends Declaration> declarations,
+		                               SortedMap<String,InlineStyle> nestedStyles) {
+			super(BrailleCssParser.this, underlyingObject);
+			this.context = context;
+			this.declarations = declarations;
+			this.nestedStyles = nestedStyles;
+
+		}
+
+		@Override
+		public String toString() {
+			if (serialized == null) {
+				serialized = super.toString();
+				// cache
+				BrailleCssParser.this.cache.put(context, serialized, this);
+			} else {
+				// access cache to keep entry longer in it
+				BrailleCssParser.this.cache.get(context, serialized);
+			}
+			return serialized;
+		}
+
+		@Override
+		public String toString(InlineStyle relativeTo) {
+			String s = super.toString(relativeTo);
+			if (relativeTo != null)
+				// cache
+				BrailleCssParser.this.cache.put(context,
+				                                s,
+				                                relativeTo,
+				                                true,
+				                                this);
+			return s;
+		}
+
+		@Override
+		public InlineStyle clone() {
+			SelfCachingInlineStyle clone = (SelfCachingInlineStyle)super.clone();
+			clone.serialized = null;
+			return clone;
+		}
+
+		@Override
+		public boolean equals(Object other) {
+			if (this == other)
+				return true;
+			if (!(other instanceof SelfCachingInlineStyle))
+				return false;
+			SelfCachingInlineStyle that = (SelfCachingInlineStyle)other;
+			if (this.declarations == null)
+				return that.declarations == null;
+			else if (that.declarations == null)
+				return false;
+			if (this.declarations instanceof ParsedDeclarations) {
+				if (!(that.declarations instanceof ParsedDeclarations))
+					return false;
+				if (((ParsedDeclarations)that.declarations).parser
+				    != ((ParsedDeclarations)this.declarations).parser)
+					return false;
+				if (((ParsedDeclarations)that.declarations).context
+				    != ((ParsedDeclarations)this.declarations).context)
+					return false;
+			} else if (that.declarations instanceof ParsedDeclarations)
+				return false;
+			// using toString() for efficiency, because toString() is memoized
+			return this.toString().equals(that.toString());
+		}
+	}
+
+	@Override
+	public InlineStyle create(SimpleInlineStyle declarations) {
+		if (!(declarations instanceof ParsedDeclarations))
+			declarations = new ParsedDeclarations(null, null, declarations);
+		BrailleCssParser parser = ((ParsedDeclarations)declarations).parser;
+		if (parser == null) parser = this;
+		return parser.new SelfCachingInlineStyle(((ParsedDeclarations)declarations).context,
+		                                         null,
+		                                         ((ParsedDeclarations)declarations).lock(),
+		                                         null);
+	}
+
+	@Override
+	public InlineStyle create(Declaration declaration) {
+		ParsedDeclarations declarations = new ParsedDeclarations(null, null, Collections.singleton(declaration));
+		BrailleCssParser parser = ((ParsedDeclarations)declarations).parser;
+		if (parser == null) parser = this;
+		return parser.new SelfCachingInlineStyle(((ParsedDeclarations)declarations).context,
+		                                         null,
+		                                         ((ParsedDeclarations)declarations).lock(),
+		                                         null);
+	}
+
 	/**
 	 * The returned object is immutable.
 	 */
-	public BrailleCssStyle parseInlineStyle(String style, Context context) {
+	public InlineStyle parseInlineStyle(String style, Context context) {
 		if (context == null)
 			throw new IllegalArgumentException();
-		BrailleCssStyle s = cache.get(context, style);
+		InlineStyle s = cache.get(context, style);
 		if (s == null) {
 			// try if a declaration was cached
 			if (context == Context.ELEMENT) {
 				Declaration d = declCache.get(style);
 				if (d != null)
-					s = BrailleCssStyle.of(d);
+					s = create(d);
 			}
 			if (s == null)
-				s = BrailleCssStyle.of(this, context, style);
+				s = create(context, style);
 			cache.put(context, style, s);
 		}
 		return s;
@@ -129,22 +268,14 @@ public abstract class BrailleCssParser implements TextStyleParser {
 	 *
 	 * The returned object is immutable.
 	 */
-	public BrailleCssStyle parseInlineStyle(String style, Context context, BrailleCssStyle parent) {
+	public InlineStyle parseInlineStyle(String style, Context context, InlineStyle parent) {
 		if (context != Context.ELEMENT)
 			throw new IllegalArgumentException();
-		ParsedDeclarations parentDecls; {
-			if (parent == null || parent.declarations == null)
-				parentDecls = ParsedDeclarations.EMPTY;
-			else if (!(parent.declarations instanceof ParsedDeclarations))
-				throw new IllegalArgumentException();
-			else
-				parentDecls = (ParsedDeclarations)parent.declarations;
-		}
-		BrailleCssStyle s = cache.get(context, style, parentDecls, true);
+		InlineStyle s = cache.get(context, style, parent, true);
 		if (s == null) {
 			s = parseInlineStyle(style, context);
-			s = s.inheritFrom(parentDecls);
-			cache.put(context, style, parentDecls, true, s);
+			s = s.inheritFrom(parent);
+			cache.put(context, style, parent, true, s);
 		}
 		return s;
 	}
@@ -155,7 +286,7 @@ public abstract class BrailleCssParser implements TextStyleParser {
 	 * @param context element for evaluating attr() and content() values against.
 	 * @param mutable Whether the caller wishes to mutate the returned declaration.
 	 */
-	public Optional<Declaration> parseDeclaration(String property, String value, Element context, boolean mutable) {
+	public Optional<Declaration> parseDeclaration(String property, String value, Element context) {
 		String style = String.format("%s: %s", property, value);
 		Declaration declaration = declCache.get(style);
 		if (declaration == null) {
@@ -165,15 +296,9 @@ public abstract class BrailleCssParser implements TextStyleParser {
 			declCache.put(style, declaration);
 		}
 		if (context != null) {
-			Declaration evaluated = BrailleCssStyle.evaluateDeclaration(declaration, context);
+			Declaration evaluated = InlineStyle.evaluateDeclaration(declaration, context);
 			if (evaluated != declaration)
 				return Optional.of(evaluated);
-		}
-		if (mutable) {
-			Declaration unlocked = BrailleCssStyle.unlockDeclaration(declaration);
-			if (unlocked != declaration)
-				return Optional.of(unlocked);
-			return Optional.of((Declaration)declaration.clone());
 		}
 		return Optional.of(declaration);
 	}
@@ -184,7 +309,7 @@ public abstract class BrailleCssParser implements TextStyleParser {
 	 * @param mutable Whether the caller wishes to mutate the returned style object.
 	 */
 	public SimpleInlineStyle parseSimpleInlineStyle(String style, Element context, boolean mutable) {
-		BrailleCssStyle s = parseInlineStyle(style, Context.ELEMENT);
+		InlineStyle s = parseInlineStyle(style, Context.ELEMENT);
 		// evaluate attr() and content() values in content and string-set properties
 		if (context != null)
 			s = s.evaluate(context);
@@ -202,8 +327,7 @@ public abstract class BrailleCssParser implements TextStyleParser {
 	                                                Element context,
 	                                                SimpleInlineStyle parent,
 	                                                boolean mutable) {
-		BrailleCssStyle s = parseInlineStyle(
-			style, Context.ELEMENT, parent != null ? BrailleCssStyle.of(parent) : null);
+		InlineStyle s = parseInlineStyle(style, Context.ELEMENT, parent != null ? create(parent) : null);
 		// evaluate attr() and content() values in content and string-set properties
 		if (context != null)
 			s = s.evaluate(context);
@@ -228,18 +352,13 @@ public abstract class BrailleCssParser implements TextStyleParser {
 		return parseSimpleInlineStyle(style, null, parent, true);
 	}
 
-	private final Map<String,Declaration> declCache = CacheBuilder.newBuilder()
-	                                                              .expireAfterAccess(60, TimeUnit.SECONDS)
-	                                                              .<String,Declaration>build()
-	                                                              .asMap();
-
 	/* =================================================================== */
-	/* The fields and classes below are used only from BrailleCssStyle but */
+	/* The fields and classes below are used only from InlineStyle but     */
 	/* we keep it in this class because it is all related with parsing.    */
 	/* =================================================================== */
 
 	/**
-	 * {@link SimpleInlineStyle} that is part of a {@link BrailleCssStyle} and created
+	 * {@link SimpleInlineStyle} that is part of a {@link InlineStyle} and created
 	 * by {@link BrailleCssParser}.
 	 *
 	 * The purpose of having this class instead of {@link SimpleInlineStyle} is:
@@ -248,32 +367,26 @@ public abstract class BrailleCssParser implements TextStyleParser {
 	 *
 	 * 2. to control by whom and when styles can be mutated. Objects are mutable, but should be regarded as
 	 *    being immutable outside this class, unless the {@code locked} field was set to {@code false}.
+	 *
+	 * 3. to make {@link SimpleInlineStyle#inheritFrom} return something that can be cached
 	 */
-	static class ParsedDeclarations extends SimpleInlineStyle {
+	private static class ParsedDeclarations extends SimpleInlineStyle {
 
-		public static final ParsedDeclarations EMPTY = new ParsedDeclarations();
 		private BrailleCssParser parser;
 		private Context context;
 
 		/**
 		 * @param parser {@link BrailleCssParser} to be used to process declarations that are not {@link
-		 *               ParsedDeclaration} instances. If non-{@code null}, assert that declarations that are
-		 *               {@link ParsedDeclaration} were created using the given {@link BrailleCssParser}. If
-		 *               {@code null}, assert that all {@link ParsedDeclaration} declarations were created with
+		 *               SelfCachingDeclaration} instances. If non-{@code null}, assert that declarations that are
+		 *               {@link SelfCachingDeclaration} were created using the given {@link BrailleCssParser}. If
+		 *               {@code null}, assert that all {@link SelfCachingDeclaration} declarations were created with
 		 *               the same {@link BrailleCssParser}.
 		 */
-		ParsedDeclarations(BrailleCssParser parser, Context context, Iterable<? extends Declaration> declarations) {
-			super(declarations, null, parser != null ? parser.getSupportedBrailleCSS(context).get() : null);
+		private ParsedDeclarations(BrailleCssParser parser, Context context, Iterable<? extends Declaration> declarations) {
+			super(declarations, null, parser != null && context != null ? parser.getSupportedBrailleCSS(context).get() : null);
 			this.parser = parser;
 			this.context = context;
 			checkParserAndContext();
-		}
-
-		// for ParsedDeclarations.EMPTY
-		private ParsedDeclarations() {
-			super(null, null, null);
-			parser = null;
-			context = null;
 		}
 
 		/**
@@ -281,13 +394,17 @@ public abstract class BrailleCssParser implements TextStyleParser {
 		 * and attach parser and context to the Quadruple.
 		 */
 		private void checkParserAndContext() {
-			for (Map.Entry<String,cz.vutbr.web.domassign.SingleMapNodeData.Quadruple> e : map.entrySet()) {
-				ParsedDeclaration d = new ParsedDeclaration(parser, context, super.get(e.getKey()));
-				if (parser == null)
-					parser = d.getParser();
-				if (context == null)
-					context = d.getContext();
-				e.setValue(d.quadruple);
+			for (Map.Entry<String,SingleMapNodeData.Quadruple> e : map.entrySet()) {
+				try {
+					SelfCachingDeclaration.Quadruple q
+						= new SelfCachingDeclaration(parser, context, super.get(e.getKey())).getUnderlyingQuadruple();
+					if (parser == null)
+						parser = q.parser();
+					if (context == null)
+						context = q.context();
+					e.setValue(q);
+				} catch (IllegalArgumentException _e) {
+				}
 			}
 		}
 
@@ -300,38 +417,35 @@ public abstract class BrailleCssParser implements TextStyleParser {
 		// copying is needed because the XPath API doesn't allow for mutation.
 
 		// object should always be cloned before it is unlocked
-		boolean locked = true;
+		private boolean locked = true;
 
-		BrailleCssParser getParser() {
-			return parser;
+		private ParsedDeclarations lock() {
+			locked = true;
+			return this;
 		}
 
-		Context getContext() {
-			return context;
-		}
-
-		// override only method of SimpleInlineStyle that creates new instances of PropertyValue
+		// override only methods of SimpleInlineStyle that creates new instances of PropertyValue
 		@Override
 		public PropertyValue get(String property) {
 			PropertyValue d = super.get(property);
-			if (d != null)
-				d = new ParsedDeclaration(parser, context, d);
+			if (d != null && !(d instanceof SelfCachingDeclaration))
+				try {
+					d = new SelfCachingDeclaration(parser, context, d);
+				} catch (IllegalArgumentException _e) {
+					// do not create SelfCachingDeclaration
+				}
 			return d;
 		}
 
+		@Override
 		public PropertyValue getOrDefault(String property) {
-			PropertyValue d = get(property);
-			if (d == null && parser != null) {
-				SupportedBrailleCSS css = parser.getSupportedBrailleCSS(context).orElse(null);
-				if (css != null)
-					return new ParsedDeclaration(
-						parser,
-						context,
-						property,
-						css.getDefaultProperty(property),
-						css.getDefaultValue(property),
-						null);
-			}
+			PropertyValue d = super.getOrDefault(property);
+			if (d != null && !(d instanceof SelfCachingDeclaration))
+				try {
+					d = new SelfCachingDeclaration(parser, context, d);
+				} catch (IllegalArgumentException _e) {
+					// do not create SelfCachingDeclaration
+				}
 			return d;
 		}
 
@@ -352,43 +466,25 @@ public abstract class BrailleCssParser implements TextStyleParser {
 				throw new IllegalArgumentException();
 			r.checkParserAndContext();
 			if (!r.isEmpty()) {
-				// Make sure that the resulting SimpleInlineStyle is not based on a parent and that it
-				// is not concretized because that would result in an exception when inheritFrom() is
-				// called on it. Note that concretize() does not have the same effect.
-				// Also perform special inheritance of text-transform.
+				// Make sure that the resulting SimpleInlineStyle is not based on a parent and that it is
+				// not concretized because that would result in an exception when inheritFrom() is called
+				// on it (which is possible because we cache values). Note that concretize() does not
+				// have the same effect.
 				List<PropertyValue> list = new ArrayList<>();
 				r.forEach(list::add);
 				ListIterator<PropertyValue> i = list.listIterator();
 				while (i.hasNext()) {
-					ParsedDeclaration v = (ParsedDeclaration)i.next();
-					PropertyValue flat = null;
-					if (!((ParsedDeclarations)parent).isEmpty() && v.getCSSProperty() instanceof TextTransform)
-						for (PropertyValue vv : (ParsedDeclarations)parent)
-							if (vv.getCSSProperty() instanceof TextTransform) {
-								TextTransformList t = TextTransformList.of(v);
-								t.inheritFrom(TextTransformList.of(vv)); // this mutates the value
-								if (t != v.getValue())
-									flat = new ParsedDeclaration(
-										v.getParser(),
-										v.getContext(),
-										v.getProperty(),
-										t.equalsAuto() ? TextTransform.AUTO
-										               : t.equalsInitial() ? TextTransform.INITIAL
-										                                   : t.equalsNone() ? TextTransform.NONE
-										                                                    : TextTransform.list_values,
-										t.equalsAuto() || t.equalsInitial() || t.equalsNone() ? null : t,
-										v.getSourceDeclaration());
-								break;
-							}
-					if (flat == null)
-						flat = new ParsedDeclaration(
-							v.getParser(),
-							v.getContext(),
-							v.getProperty(),
-							v.getCSSProperty(),
-							v.getValue(),
-							v.getSourceDeclaration());
-					i.set(flat);
+					SelfCachingDeclaration v = (SelfCachingDeclaration)i.next();
+					i.set(
+						new SelfCachingDeclaration(
+							v.parser,
+							v.context,
+							new PropertyValue(
+								v.getProperty(),
+								v.getCSSProperty(),
+								v.getValue(),
+								v.getSourceDeclaration(),
+								v.getSupportedBrailleCSS())));
 				}
 				r = new ParsedDeclarations(r.parser, r.context, list);
 			}
@@ -396,8 +492,11 @@ public abstract class BrailleCssParser implements TextStyleParser {
 		}
 
 		@Override
-		public String toString() {
-			return serializer.toString(this);
+		public ParsedDeclarations mutableClone() {
+			ParsedDeclarations clone = (ParsedDeclarations)super.mutableClone();
+			// mark as mutable
+			clone.locked = false;
+			return clone;
 		}
 	}
 
@@ -407,79 +506,79 @@ public abstract class BrailleCssParser implements TextStyleParser {
 	 *
 	 * Clones are never cached.
 	 */
-	static class ParsedDeclaration extends PropertyValue {
+	private static class SelfCachingDeclaration extends PropertyValue {
 
 		private final BrailleCssParser parser;
 		private final Context context;
-		private final Quadruple quadruple; // to make propertyValue available outside this class
 		private boolean enableCaching = false;
-
-		/**
-		 * @throws IllegalArgumentException if the used parser and parser context can
-		 *                                  not be derived from the declaration.
-		 */
-		ParsedDeclaration(PropertyValue declaration) {
-			this(null, null, declaration);
-		}
 
 		/**
 		 * @param parser If {@code null}, parser is derived from declaration
 		 * @param context If {@code null}, context is derived from declaration
+		 * @throws IllegalArgumentException if the used parser and parser context can
+		 *                                  not be derived from the declaration.
 		 */
-		ParsedDeclaration(BrailleCssParser parser, Context context, PropertyValue declaration) {
+		private SelfCachingDeclaration(BrailleCssParser parser, Context context, PropertyValue declaration) {
 			super(declaration);
 			if (this.propertyValue instanceof Quadruple) {
-				this.parser = ((Quadruple)this.propertyValue).getParser();
-				this.context = ((Quadruple)this.propertyValue).getContext();
+				this.parser = ((Quadruple)this.propertyValue).parser();
+				this.context = ((Quadruple)this.propertyValue).context();
 				if (parser != null && this.parser != parser)
 					throw new IllegalArgumentException();
 				if (context != null && this.context != context)
 					throw new IllegalArgumentException();
 			} else {
-				if (parser == null || context == null)
-					throw new IllegalArgumentException();
-				this.parser = parser;
-				this.context = context;
+				if (this.getSupportedBrailleCSS() instanceof DeepDeclarationTransformer) {
+					this.parser = ((DeepDeclarationTransformer)this.getSupportedBrailleCSS()).parser();
+					this.context = ((DeepDeclarationTransformer)this.getSupportedBrailleCSS()).context;
+					if (parser != null && this.parser != parser)
+						throw new IllegalArgumentException();
+					if (context != null && this.context != context)
+						throw new IllegalArgumentException();
+				} else {
+					if (parser == null || context == null)
+						throw new IllegalArgumentException();
+					this.parser = parser;
+					this.context = context;
+				}
 				this.propertyValue = new Quadruple(this.getProperty(),
 				                                   this.getCSSProperty(),
 				                                   this.getValue(),
 				                                   this.getSourceDeclaration(),
 				                                   this.getSupportedBrailleCSS());
 			}
-			this.quadruple = (Quadruple)this.propertyValue;
 			this.enableCaching = (this.context == Context.ELEMENT);
+			this.declaration = new UnmodifiableTerm<Object>((Term<Object>)this.declaration) {
+					@Override
+					public String toString() {
+						if (valueSerialized == null) {
+							valueSerialized = super.toString();
+							serialized = getProperty() + OutputUtil.PROPERTY_OPENING + valueSerialized;
+							if (enableCaching)
+								parser.declCache.put(serialized, SelfCachingDeclaration.this);
+						} else {
+							// access cache to keep entry longer in it
+							if (enableCaching)
+								parser.declCache.get(serialized);
+						}
+						return valueSerialized;
+					}
+			};
 		}
 
-		ParsedDeclaration(BrailleCssParser parser,
-		                  Context context,
-		                  String propertyName,
-		                  CSSProperty property,
-		                  Term<?> value,
-		                  Declaration sourceDeclaration) {
-			this(parser, context, new PropertyValue(propertyName,
-			                                        property,
-			                                        value,
-			                                        sourceDeclaration,
-			                                        parser.getSupportedBrailleCSS(context).get()));
-		}
-
-		BrailleCssParser getParser() {
-			return parser;
-		}
-
-		Context getContext() {
-			return context;
+		private Quadruple getUnderlyingQuadruple() {
+			return (Quadruple)this.propertyValue;
 		}
 
 		@Override
-		public ParsedDeclaration getDefault() {
+		public SelfCachingDeclaration getDefault() {
 			PropertyValue d = super.getDefault();
 			if (d == null)
 				return null;
-			else if (d instanceof ParsedDeclaration)
-				return (ParsedDeclaration)d;
+			else if (d instanceof SelfCachingDeclaration)
+				return (SelfCachingDeclaration)d;
 			else
-				return new ParsedDeclaration(parser, context, d);
+				return new SelfCachingDeclaration(parser, context, d);
 		}
 
 		private String valueSerialized = null;
@@ -487,29 +586,15 @@ public abstract class BrailleCssParser implements TextStyleParser {
 
 		@Override
 		public String toString() {
-			if (serialized == null)
-				valueToString(); // this also sets serialized and updates cache
-			return serialized;
-		}
-
-		// for use in serializer.serializePropertyValue()
-		String valueToString() {
-			if (valueSerialized == null) {
-				valueSerialized = serializer.serializePropertyValue(new PropertyValue(this));
-				serialized = getProperty() + ": " + valueSerialized;
-				if (enableCaching)
-					parser.declCache.put(serialized, this);
-			} else {
-				// access cache to keep entry longer in it
-				if (enableCaching)
-					parser.declCache.get(serialized);
-			}
-			return valueSerialized;
+			if (serialized != null)
+				return serialized;
+			else
+				return super.toString(); // this sets serialized and updates cache
 		}
 
 		@Override
-		public ParsedDeclaration clone() {
-			ParsedDeclaration clone = (ParsedDeclaration)super.clone();
+		public SelfCachingDeclaration clone() {
+			SelfCachingDeclaration clone = (SelfCachingDeclaration)super.clone();
 			// Clones are never cached because we assume that clones are made to expose a
 			// declaration to the outside, where they may possibly be mutated. If a clone is made
 			// for another purpose, such as for running evaluate() on it, caching might be
@@ -524,53 +609,80 @@ public abstract class BrailleCssParser implements TextStyleParser {
 			return clone;
 		}
 
-		private class Quadruple extends cz.vutbr.web.domassign.SingleMapNodeData.Quadruple {
-		
+		@Override
+		public SelfCachingDeclaration mutableClone() {
+			SelfCachingDeclaration clone = (SelfCachingDeclaration)super.mutableClone();
+			clone.enableCaching = false;
+			clone.valueSerialized = null;
+			clone.serialized = null;
+			return clone;
+		}
+
+		private class Quadruple extends SimpleInlineStyle.Quadruple {
+
 			private Quadruple(String propertyName,
 			                  final CSSProperty property,
 			                  final Term<?> value,
 			                  final Declaration sourceDeclaration,
 			                  SupportedBrailleCSS css) {
-				super(css, propertyName);
-				curProp = property;
-				curValue = value;
-				curSource = sourceDeclaration;
+				super(propertyName, property, value, sourceDeclaration, css);
 			}
-		
-			private BrailleCssParser getParser() {
-				return ParsedDeclaration.this.getParser();
+
+			private BrailleCssParser parser() {
+				return SelfCachingDeclaration.this.parser;
 			}
-		
-			private Context getContext() {
-				return ParsedDeclaration.this.getContext();
+
+			private Context context() {
+				return SelfCachingDeclaration.this.context;
 			}
 		}
 	}
 
-	// used in BrailleCssSerializer
-	final Cache cache = new Cache();
+	private class DeepDeclarationTransformer extends SupportedBrailleCSS {
 
-	class Cache {
+		private BrailleCssParser parser() {
+			return BrailleCssParser.this;
+		}
 
-		private final Map<CacheKey,BrailleCssStyle> cache = CacheBuilder.newBuilder()
+		private final Context context;
+
+		public DeepDeclarationTransformer(Context context,
+		                                  boolean allowComponentProperties,
+		                                  boolean allowShorthandProperties,
+		                                  Collection<BrailleCSSExtension> extensions,
+		                                  boolean allowUnknownVendorExtensions) {
+			super(allowComponentProperties, allowShorthandProperties, extensions, allowUnknownVendorExtensions);
+			this.context = context;
+		}
+	}
+
+	private final Map<String,Declaration> declCache = CacheBuilder.newBuilder()
+	                                                              .expireAfterAccess(60, TimeUnit.SECONDS)
+	                                                              .<String,Declaration>build()
+	                                                              .asMap();
+	private final Cache cache = new Cache();
+	
+	private class Cache {
+
+		private final Map<CacheKey,InlineStyle> cache = CacheBuilder.newBuilder()
 		                                                                .expireAfterAccess(60, TimeUnit.SECONDS)
-		                                                                .<CacheKey,BrailleCssStyle>build()
+		                                                                .<CacheKey,InlineStyle>build()
 		                                                                .asMap();
-		void put(Context context, String serializedStyle, BrailleCssStyle style) {
+		private void put(Context context, String serializedStyle, InlineStyle style) {
 			put(context, serializedStyle, null, false, style);
 		}
 
-		void put(Context context, String serializedStyle, ParsedDeclarations parent, boolean concretizeInherit, BrailleCssStyle style) {
+		private void put(Context context, String serializedStyle, InlineStyle parent, boolean concretizeInherit, InlineStyle style) {
 			if (context == null) return;
 			CacheKey key = new CacheKey(context, serializedStyle, parent, concretizeInherit);
 			cache.put(key, style);
 		}
 
-		BrailleCssStyle get(Context context, String serializedStyle) {
+		private InlineStyle get(Context context, String serializedStyle) {
 			return get(context, serializedStyle, null, false);
 		}
 
-		BrailleCssStyle get(Context context, String serializedStyle, ParsedDeclarations parent, boolean concretizeInherit) {
+		private InlineStyle get(Context context, String serializedStyle, InlineStyle parent, boolean concretizeInherit) {
 			if (context == null) return null;
 			CacheKey key = new CacheKey(context, serializedStyle, parent, concretizeInherit);
 			return cache.get(key);
@@ -582,12 +694,12 @@ public abstract class BrailleCssParser implements TextStyleParser {
 		private final String style;
 		private final String parent;
 		private final boolean concretizeInherit;
-		public CacheKey(Context context, String style, ParsedDeclarations parent, boolean concretizeInherit) {
+		public CacheKey(Context context, String style, InlineStyle parent, boolean concretizeInherit) {
 			if (parent != null && context != Context.ELEMENT)
 				throw new IllegalArgumentException();
 			this.context = context;
 			this.style = style;
-			this.parent = parent != null ? serializer.toString(parent) : null;
+			this.parent = parent != null ? Declaration.serializeDeclarationList(parent.getDeclarations(), "; ") : null;
 			this.concretizeInherit = concretizeInherit;
 		}
 		@Override
@@ -639,102 +751,6 @@ public abstract class BrailleCssParser implements TextStyleParser {
 				return false;
 			else
 				return this.concretizeInherit == that.concretizeInherit;
-		}
-	}
-
-	private class DeepDeclarationTransformer extends SupportedBrailleCSS {
-
-		private final Context context;
-
-		public DeepDeclarationTransformer(Context context,
-		                                  boolean allowComponentProperties,
-		                                  boolean allowShorthandProperties,
-		                                  Collection<BrailleCSSExtension> extensions,
-		                                  boolean allowUnknownVendorExtensions) {
-			super(allowComponentProperties, allowShorthandProperties, extensions, allowUnknownVendorExtensions);
-			this.context = context;
-		}
-
-		@Override
-		public boolean parseDeclaration(Declaration d, Map<String,CSSProperty> properties, Map<String,Term<?>> values, MediaSpec medium) {
-			if ("text-transform".equalsIgnoreCase(d.getProperty())) {
-				if (super.processTextTransform(d, properties, values)) {
-					if (properties.get("text-transform") == TextTransform.list_values) {
-						Term<?> value = values.get("text-transform");
-						if (value instanceof TermList)
-							values.put("text-transform", TextTransformList.of((TermList)value));
-						else
-							throw new IllegalStateException(); // should not happen
-					}
-					return true;
-				} else
-					return false;
-			} else if ("content".equalsIgnoreCase(d.getProperty())) {
-				if (super.processContent(d, properties, values)) {
-					if (properties.get("content") == Content.content_list) {
-						Term<?> value = values.get("content");
-						if (value instanceof TermList) {
-							ContentList l = ContentList.of(BrailleCssParser.this, extensions, context, (TermList)value);
-							for (Term<?> t : l)
-								if (t instanceof ContentFunction && !((ContentFunction)t).target.isPresent())
-									throw new IllegalArgumentException("unexpected term in content list: " + t);
-							values.put("content", l);
-						} else
-							throw new IllegalStateException(); // should not happen
-					}
-					return true;
-				} else
-					return false;
-			} else if ("string-set".equalsIgnoreCase(d.getProperty())) {
-				if (super.processStringSet(d, properties, values)) {
-					if (properties.get("string-set") == StringSet.list_values) {
-						Term<?> value = values.get("string-set");
-						if (value instanceof TermList)
-							values.put("string-set", StringSetList.of(BrailleCssParser.this, context, (TermList)value));
-						else
-							throw new IllegalStateException(); // should not happen
-					}
-					return true;
-				} else
-					return false;
-			} else if ("counter-set".equalsIgnoreCase(d.getProperty())) {
-				if (super.processCounterSet(d, properties, values)) {
-					if (properties.get("counter-set") == CounterSet.list_values) {
-						Term<?> value = values.get("counter-set");
-						if (value instanceof TermList)
-							values.put("counter-set", CounterSetList.of((TermList)value));
-						else
-							throw new IllegalStateException(); // should not happen
-					}
-					return true;
-				} else
-					return false;
-			} else if ("counter-reset".equalsIgnoreCase(d.getProperty())) {
-				if (super.processCounterReset(d, properties, values)) {
-					if (properties.get("counter-reset") == CounterReset.list_values) {
-						Term<?> value = values.get("counter-reset");
-						if (value instanceof TermList)
-							values.put("counter-reset", CounterSetList.of((TermList)value));
-						else
-							throw new IllegalStateException(); // should not happen
-					}
-					return true;
-				} else
-					return false;
-			} else if ("counter-increment".equalsIgnoreCase(d.getProperty())) {
-				if (super.processCounterIncrement(d, properties, values)) {
-					if (properties.get("counter-increment") == CounterIncrement.list_values) {
-						Term<?> value = values.get("counter-increment");
-						if (value instanceof TermList)
-							values.put("counter-increment", CounterSetList.of((TermList)value));
-						else
-							throw new IllegalStateException(); // should not happen
-					}
-					return true;
-				} else
-					return false;
-			} else
-				return super.parseDeclaration(d, properties, values, medium);
 		}
 	}
 

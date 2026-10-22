@@ -14,12 +14,12 @@ import cz.vutbr.web.css.TermList;
 import org.daisy.braille.css.SimpleInlineStyle;
 import org.daisy.braille.css.BrailleCSSProperty.ListStyleType;
 import org.daisy.braille.css.BrailleCSSProperty.TextTransform;
+import org.daisy.braille.css.CounterStyle;
 import org.daisy.pipeline.braille.common.AbstractBrailleTranslator;
 import org.daisy.pipeline.braille.common.BrailleTranslator;
 import org.daisy.pipeline.braille.common.BrailleTranslator.LineBreakingFromStyledText;
 import org.daisy.pipeline.braille.common.Hyphenator;
 import org.daisy.pipeline.braille.css.CSSStyledText;
-import org.daisy.pipeline.css.CounterStyle;
 
 /**
  * {@link BrailleTranslator} that handles the <code>text-transform</code> value

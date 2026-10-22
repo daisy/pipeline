@@ -1,4 +1,4 @@
-package org.daisy.pipeline.braille.css.saxon.impl;
+package org.daisy.pipeline.braille.css.impl;
 
 public class InvalidTableException extends RuntimeException {
 

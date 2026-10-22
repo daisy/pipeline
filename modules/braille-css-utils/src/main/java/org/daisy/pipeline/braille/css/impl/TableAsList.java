@@ -1,9 +1,12 @@
-package org.daisy.pipeline.braille.css.saxon.impl;
+package org.daisy.pipeline.braille.css.impl;
 
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.concurrent.atomic.AtomicReference;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import java.util.Deque;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -14,6 +17,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.NoSuchElementException;
 import java.util.Set;
+import java.util.TreeMap;
 
 import javax.xml.namespace.QName;
 import static javax.xml.stream.XMLStreamConstants.CHARACTERS;
@@ -26,23 +30,17 @@ import javax.xml.XMLConstants;
 
 import com.google.common.base.Predicate;
 import com.google.common.base.Splitter;
+import com.google.common.collect.FluentIterable;
 import com.google.common.collect.ImmutableList;
+import com.google.common.collect.Lists;
 
-import cz.vutbr.web.css.Rule;
-import cz.vutbr.web.css.RuleBlock;
-import cz.vutbr.web.css.Selector;
+import cz.vutbr.web.css.Declaration;
 import cz.vutbr.web.css.Selector.PseudoClass;
-import cz.vutbr.web.css.Selector.SelectorPart;
-import cz.vutbr.web.csskit.AbstractRuleBlock;
 
 import org.daisy.braille.css.InlineStyle;
-import org.daisy.braille.css.InlineStyle.RuleMainBlock;
-import org.daisy.braille.css.InlineStyle.RuleRelativeBlock;
-import org.daisy.braille.css.SelectorImpl;
 import org.daisy.braille.css.SelectorImpl.PseudoClassImpl;
-import org.daisy.braille.css.SelectorImpl.PseudoElementImpl;
 import org.daisy.braille.css.SimpleInlineStyle;
-
+import org.daisy.braille.css.BrailleCSSParserFactory.Context;
 import org.daisy.common.stax.XMLStreamWriterHelper.ToStringWriter;
 import org.daisy.common.stax.XMLStreamWriterHelper.WriterEvent;
 import org.daisy.common.transform.InputValue;
@@ -51,14 +49,10 @@ import org.daisy.common.transform.SingleInSingleOutXMLTransformer;
 import org.daisy.common.transform.TransformerException;
 import org.daisy.common.transform.XMLInputValue;
 import org.daisy.common.transform.XMLOutputValue;
-import org.daisy.common.stax.BaseURIAwareXMLStreamReader;
 import org.daisy.common.stax.BaseURIAwareXMLStreamWriter;
 import static org.daisy.common.stax.XMLStreamWriterHelper.writeAttribute;
 import static org.daisy.common.stax.XMLStreamWriterHelper.writeElement;
 import static org.daisy.common.stax.XMLStreamWriterHelper.writeStartElement;
-import org.daisy.pipeline.braille.css.CSSStyledText;
-import org.daisy.pipeline.braille.css.impl.BrailleCssSerializer;
-import org.daisy.pipeline.braille.css.TextStyleParser;
 
 public class TableAsList extends SingleInSingleOutXMLTransformer {
 
@@ -96,12 +90,15 @@ public class TableAsList extends SingleInSingleOutXMLTransformer {
 
 	private static final Splitter HEADERS_SPLITTER = Splitter.on(' ').trimResults().omitEmptyStrings();
 	private static final Splitter AXIS_SPLITTER = Splitter.on(',').trimResults().omitEmptyStrings();
+	private static final Pattern TABLE_BY_SELECTOR = Pattern.compile("^&::table-by\\(([^,)]+)\\)$");;
+	private static final Pattern PSEUDO_CLASS = Pattern.compile("^&:([^:(]+)(\\((.*)\\))?");
+	private static final Splitter PSEUDO_CLASS_ARGS_SPLITTER = Splitter.on(',').trimResults().omitEmptyStrings();
 
-	private static final TextStyleParser cssParser = TextStyleParser.getInstance();
+	private static final BrailleCssParser cssParser = BrailleCssParser.getInstance();
 
-	final List<String> axes;
+	private final List<String> axes;
 
-	TableAsList(String axes) {
+	public TableAsList(String axes) {
 		this.axes = new ArrayList<String>(AXIS_SPLITTER.splitToList(axes));
 		if (this.axes.remove("auto"))
 			if (!this.axes.isEmpty())
@@ -252,7 +249,7 @@ public class TableAsList extends SingleInSingleOutXMLTransformer {
 									withinCell.scope = TableCell.Scope.COL;
 								else if ("colgroup".equals(attrValue) || "rowgroup".equals(attrValue))
 									throw new RuntimeException(
-											"Value " + attrValue + " for scope attribute not supported yet.");
+										"Value " + attrValue + " for scope attribute not supported yet.");
 								else
 									throw new RuntimeException(
 											"Expected value col|row|colgroup|rowgroup for scope attribute but got " + attrValue); }
@@ -287,70 +284,45 @@ public class TableAsList extends SingleInSingleOutXMLTransformer {
 							else if (isCell && _ID.equals(attrName))
 								withinCell.id = attrValue;
 							else if (depth == 1 && _STYLE.equals(attrName)) {
-								String newStyle; {
-									InlineStyle style = new InlineStyle(attrValue);
-									List<RuleBlock<? extends Rule<?>>> builder = new ArrayList<>();
-									for (RuleBlock<?> block : style) {
-										if (block instanceof RuleMainBlock)
-											builder.add(style.getMainStyle());
-										else if (block instanceof RuleRelativeBlock) {
-											RuleRelativeBlock ruleblock = (RuleRelativeBlock)block;
-											List<Selector> selector = ruleblock.getSelector();
-											if (selector.size() > 0) { // should always be true
-												if (selector.get(0).size() > 0) { // should always be true
-													// the first part is normally a PseudoElementImpl, i.e. a pseudo element or a custom
-													// pseudo class like :-obfl-alternate-scenario
-													// other parts are possible too, but will in practice already have been processed
-													// by css:inline
-													if (selector.get(0).get(0) instanceof PseudoElementImpl) {
-														// selector.get(0).size() should normally always be 1
-														// pseudo classes and pseudo elements are stacked onto the first pseudo element,
-														// and for other parts (classes or attributes) it does not makes sense to come after
-														// a pseudo element
-														PseudoElementImpl pseudo = (PseudoElementImpl)selector.get(0).get(0);
-														if ("list-item".equals(pseudo.getName()))
-															// could be present in old style sheets that are still based on the old meaning of ::table-by
-															// ignore it
-															;
-														else if ("list-header".equals(pseudo.getName())) {
-															if (pseudo.getPseudoClasses().isEmpty())
-																addListHeaderStyle(
-																	new ListItemStyle(rest(ruleblock))); }
-														else if ("table-by".equals(pseudo.getName())) {
-															String axis = pseudo.getArguments()[0];
-															if (pseudo.getPseudoClasses().isEmpty()) {
-																if (pseudo.hasStackedPseudoElement()) {
-																	pseudo = pseudo.getStackedPseudoElement();
-																	ruleblock = (RuleRelativeBlock)rest(ruleblock);
-																	if ("list-item".equals(pseudo.getName()))
-																		getTableByStyle(axis).addListItemStyle(
-																			pseudo.getPseudoClasses(),
-																			new ListItemStyle(rest(ruleblock)));
-																	else if ("list-header".equals(pseudo.getName())) {
-																		if (pseudo.getPseudoClasses().isEmpty())
-																			getTableByStyle(axis).addListHeaderStyle(
-																				new ListItemStyle(rest(ruleblock))); }
-																	else
-																		getTableByStyle(axis).addRuleBlock(ruleblock); }
-																else
-																	getTableByStyle(axis).addRuleBlock(rest(ruleblock)); }}
-														else
-															// could be some other pseudo element or a custom pseudo class like
-															// :-obfl-alternate-scenario (yes, it is implemented as a PseudoElementImpl even
-															// though it is a class)
-															// in the case a ::list-item, ::list-header or ::table-by follows later in the
-															// selector, they will be handled later in a subsequent call to css:render-table-by,
-															// after the pseudo elements/classes have been handled elsewhere
-															builder.add(ruleblock); }
-													else
-														builder.add(ruleblock); }
-												else
-													builder.add(ruleblock); }}
-										else
-											throw new RuntimeException("Unexpected style " + block); }
-									newStyle = BrailleCssSerializer.getInstance().serializeRuleBlockList(builder); }
-								if (!newStyle.isEmpty())
-									writeActions.add(w -> writeAttribute(w, attrName, newStyle)); }
+								InlineStyle.Factory.Builder newStyle = cssParser.builder(Context.ELEMENT); {
+									InlineStyle style = cssParser.parseInlineStyle(attrValue, Context.ELEMENT);
+									for (Declaration d : style.getDeclarations())
+										newStyle.add(d);
+									for (String sel : style.getSelectors()) {
+										InlineStyle r = style.getNestedStyle(sel);
+										Matcher m;
+										if ("&::list-item".equals(sel))
+											// could be present in old style sheets that are still based on the old meaning of ::table-by
+											// ignore it
+											;
+										else if ("&::list-header".equals(sel))
+											addListHeaderStyle(new ListItemStyle(r));
+										else if ((m = TABLE_BY_SELECTOR.matcher(sel)).matches()) {
+											String axis = m.group(1);
+											InlineStyle item = r.getNestedStyle("&::list-item");
+											if (item != null) {
+												getTableByStyle(axis).addListItemStyle(item);
+												r = r.remove("&::list-item");
+											}
+											InlineStyle header = r.getNestedStyle("&::list-header");
+											if (header != null) {
+												getTableByStyle(axis).addListHeaderStyle(item);
+												r = r.remove("&::list-header");
+											}
+											getTableByStyle(axis).add(r);
+										} else
+											// could be some other pseudo element or a custom pseudo class like
+											// :-obfl-alternate-scenario (yes, it is implemented as a PseudoElementImpl even
+											// though it is a class)
+											// in the case a ::list-item, ::list-header or ::table-by follows later in the
+											// selector, they will be handled later in a subsequent call to css:render-table-by,
+											// after the pseudo elements/classes have been handled elsewhere
+											newStyle.add(sel, r);
+									}
+								}
+								String styleAttr = newStyle.build().toString();
+								if (!styleAttr.isEmpty())
+									writeActions.add(w -> writeAttribute(w, attrName, styleAttr)); }
 							else if (isCell && _STYLE.equals(attrName))
 								; // handled above
 							else
@@ -940,8 +912,9 @@ public class TableAsList extends SingleInSingleOutXMLTransformer {
 	}
 
 	private static void writeStyleAttribute(XMLStreamWriter writer, PseudoElementStyle style) throws XMLStreamException {
-		if (!style.isEmpty())
-			writeAttribute(writer, _STYLE, style.toString());
+		String attrValue = style.toString();
+		if (!attrValue.isEmpty())
+			writeAttribute(writer, _STYLE, attrValue);
 	}
 
 	final private Map<String,TableByStyle> tableByStyles = new HashMap<String,TableByStyle>();
@@ -965,62 +938,65 @@ public class TableAsList extends SingleInSingleOutXMLTransformer {
 
 	private static class PseudoElementStyle {
 
-		final protected Map<List<Selector>,RuleBlock<Rule<?>>> ruleBlocks = new HashMap<>();
+		final protected InlineStyle.Factory.Builder style = cssParser.builder(Context.ELEMENT);
 
-		public void addRuleBlock(RuleBlock<Rule<?>> ruleblock) {
-			if (!ruleblock.isEmpty()) {
-				List<Selector> selector = null;
-				if (ruleblock instanceof RuleRelativeBlock)
-					selector = ((RuleRelativeBlock)ruleblock).getSelector();
-				RuleBlock<Rule<?>> r;
-				if (ruleBlocks.containsKey(selector))
-					r = ruleBlocks.get(selector);
-				else {
-					// we make a copy so that we can modify the rule later without affecting the
-					// original which might be used in other places (it should be considered
-					// immutable)
-					r = selector != null
-						? new RuleRelativeBlock(selector)
-						: new AbstractRuleBlock<Rule<?>>();
-					r.unlock();
-				}
-				// we can modify the existing rule because it is mutable and dedicated to this class
-				r.addAll(ruleblock);
-				ruleBlocks.put(selector, r);
-			}
-		}
-
-		public boolean isEmpty() {
-			return ruleBlocks.isEmpty();
+		public void add(InlineStyle style) {
+			this.style.add(style);
 		}
 
 		@Override
 		public String toString() {
-			return BrailleCssSerializer.getInstance().serializeRuleBlockList(ruleBlocks.values());
+			return style.build().toString();
 		}
 	}
 
 	private static class TableByStyle extends PseudoElementStyle {
 
-		final private Map<List<PseudoClass>,ListItemStyle> listItemStyles = new LinkedHashMap<List<PseudoClass>,ListItemStyle>();
+		final private Map<Collection<PseudoClass>,ListItemStyle> listItemStyles = new TreeMap<>(
+			(a, b) -> a.size() > b.size()
+			              ? 1
+			              : a.size() < b.size()
+			                  ? -1
+			                  : a.toString().compareTo(b.toString()));
 		private ListItemStyle listHeaderStyle = new ListItemStyle();
 
 		public TableByStyle() {}
 
-		public void addListItemStyle(List<PseudoClass> pseudo, ListItemStyle style) {
-			if (!listItemStyles.containsKey(pseudo))
-				listItemStyles.put(pseudo, style);
-			else
-				listItemStyles.put(pseudo, listItemStyles.get(pseudo).mergeWith(style));
+		public void addListItemStyle(InlineStyle style) {
+			addListItemStyle(Collections.emptyList(), style);
 		}
 
-		public void addListHeaderStyle(ListItemStyle style) {
-			listHeaderStyle = listHeaderStyle.mergeWith(style);
+		private void addListItemStyle(Collection<PseudoClass> pseudo, InlineStyle style) {
+			for (String sel : style.getSelectors()) {
+				Matcher m;
+				if ((m = PSEUDO_CLASS.matcher(sel)).matches()) {
+					addListItemStyle(
+						Lists.newArrayList(
+							FluentIterable.from(pseudo)
+							              .append(
+							                  new PseudoClassImpl(
+							                      m.group(1),
+							                      m.group(2) == null
+							                          ? new String[0]
+							                          : PSEUDO_CLASS_ARGS_SPLITTER.splitToList(m.group(3))
+							                                                      .toArray(new String[0])))),
+						style.getNestedStyle(sel));
+					style = style.remove(sel);
+				}
+			}
+			if (!listItemStyles.containsKey(pseudo))
+				listItemStyles.put(pseudo, new ListItemStyle(style));
+			else
+				listItemStyles.put(pseudo, listItemStyles.get(pseudo).mergeWith(new ListItemStyle(style)));
+		}
+
+		public void addListHeaderStyle(InlineStyle style) {
+			listHeaderStyle = listHeaderStyle.mergeWith(new ListItemStyle(style));
 		}
 
 		public ListItemStyle getListItemStyle(Predicate<PseudoClass> matcher) {
 			ListItemStyle style = new ListItemStyle();
-		  outer: for (List<PseudoClass> pseudoClasses : listItemStyles.keySet()) {
+		  outer: for (Iterable<PseudoClass> pseudoClasses : listItemStyles.keySet()) {
 				for (PseudoClass pseudoClass : pseudoClasses)
 					if (!matcher.apply(pseudoClass))
 						continue outer;
@@ -1037,13 +1013,12 @@ public class TableAsList extends SingleInSingleOutXMLTransformer {
 
 		public ListItemStyle() {}
 
-		public ListItemStyle(RuleBlock<Rule<?>> ruleblock) {
-			addRuleBlock(ruleblock);
+		public ListItemStyle(InlineStyle style) {
+			add(style);
 		}
 
 		public ListItemStyle mergeWith(ListItemStyle style) {
-			for (RuleBlock<Rule<?>> r: style.ruleBlocks.values())
-				addRuleBlock(r);
+			add(style.style.build());
 			return this;
 		}
 	}
@@ -1280,7 +1255,7 @@ public class TableAsList extends SingleInSingleOutXMLTransformer {
 			if (lang != null)
 				writeAttribute(writer, XML_LANG, lang);
 			if (style != null) {
-				String styleAttr = BrailleCssSerializer.getInstance().toString(style);
+				String styleAttr = style.toString();
 				if (styleAttr != null && !"".equals(styleAttr))
 					writeAttribute(writer, _STYLE, styleAttr); }
 			for (WriterEvent action : content)
@@ -1399,37 +1374,6 @@ public class TableAsList extends SingleInSingleOutXMLTransformer {
 			catch (NoSuchElementException e) {
 				throw new RuntimeException("coding error"); }
 		return list;
-	}
-
-	/* Remove the first part of the selector, or the whole selector if it exists of only one part */
-	private static RuleBlock<Rule<?>> rest(RuleRelativeBlock rule) {
-		List<Selector> combinedSelector = rule.getSelector();
-		if (combinedSelector.size() == 0 || combinedSelector.get(0).size() == 0)
-			throw new RuntimeException("coding error");
-		SelectorPart first = combinedSelector.get(0).get(0);
-		if (first instanceof PseudoElementImpl) {
-			// combinedSelector.get(0).size() should normally always be 1
-			List<Selector> rest = combinedSelector.subList(1, combinedSelector.size());
-			RuleBlock<Rule<?>> newRule;
-			PseudoElementImpl pseudo = (PseudoElementImpl)first;
-			if (pseudo.hasStackedPseudoElement()) {
-				combinedSelector = new ArrayList<>();
-				Selector selector = (Selector)new SelectorImpl().unlock();
-				selector.add(pseudo.getStackedPseudoElement());
-				combinedSelector.add(selector);
-				combinedSelector.addAll(rest);
-				newRule = new RuleRelativeBlock(combinedSelector);
-			} else {
-				combinedSelector = pseudo.getCombinedSelectors();
-				newRule = combinedSelector.isEmpty()
-					? new AbstractRuleBlock<Rule<?>>()
-					: new RuleRelativeBlock(combinedSelector);
-			}
-			newRule.replaceAll(rule); // we can do this because rule is considered immutable
-			return newRule;
-		} else {
-			throw new RuntimeException("not implemented");
-		}
 	}
 	
 	private static String elementToString(XMLInputValue<?> element) {

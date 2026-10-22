@@ -28,7 +28,7 @@ import net.sf.saxon.s9api.SaxonApiException;
 import net.sf.saxon.s9api.Serializer;
 import net.sf.saxon.s9api.XdmNode;
 
-import org.daisy.braille.css.InlineStyle;
+import org.daisy.braille.css.CounterStyle;
 import org.daisy.braille.css.RuleCounterStyle;
 import org.daisy.common.xproc.calabash.XProcStep;
 import org.daisy.common.xproc.calabash.XProcStepProvider;
@@ -60,7 +60,6 @@ import org.daisy.pipeline.braille.common.util.Functions;
 import static org.daisy.pipeline.braille.common.util.Locales.parseLocale;
 import org.daisy.pipeline.braille.dotify.impl.CounterHandlingBrailleTranslator;
 import org.daisy.pipeline.braille.pef.TableRegistry;
-import org.daisy.pipeline.css.CounterStyle;
 
 import org.osgi.service.component.annotations.Activate;
 import org.osgi.service.component.annotations.Component;
@@ -253,8 +252,7 @@ public class OBFLToPEFStep extends DefaultStep implements XProcStep {
 				String counterStyleDefinitions = getOption(_css_counter_style_definitions, "");
 				Map<String,CounterStyle> counterStyles = "".equals(counterStyleDefinitions)
 					? null
-					: CounterStyle.parseCounterStyleRules(
-						Iterables.filter(new InlineStyle(counterStyleDefinitions), RuleCounterStyle.class));
+					: CounterStyle.parseCounterStyleRules(counterStyleDefinitions);
 				// handle text-transform: -dotify-counter
 				translator = new CounterHandlingBrailleTranslator(translator, counterStyles);
 				translator = logCreate(translator, logger);

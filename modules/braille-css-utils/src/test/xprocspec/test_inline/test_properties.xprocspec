@@ -150,7 +150,7 @@
     </x:context>
     <x:expect label="result" type="compare">
       <x:document type="inline">
-        <body style="counter-set: page 0 page 99">
+        <body style="counter-set: page 99">
           <pagenum style="string-set: print-page content(), foo '\27 bar\27 '">1</pagenum>
         </body>
       </x:document>

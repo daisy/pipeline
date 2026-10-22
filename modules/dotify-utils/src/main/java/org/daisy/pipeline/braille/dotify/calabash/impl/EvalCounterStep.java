@@ -35,6 +35,9 @@ import net.sf.saxon.om.Item;
 import net.sf.saxon.s9api.SaxonApiException;
 
 import org.daisy.braille.css.BrailleCSSProperty.Display;
+import org.daisy.braille.css.CounterFunction;
+import org.daisy.braille.css.CounterSet;
+import org.daisy.braille.css.CounterStyle;
 import org.daisy.braille.css.PropertyValue;
 import org.daisy.common.saxon.SaxonBuffer;
 import org.daisy.common.saxon.SaxonHelper;
@@ -56,13 +59,9 @@ import org.daisy.common.xproc.calabash.XMLCalabashOutputValue;
 import org.daisy.common.xproc.calabash.XProcStep;
 import org.daisy.common.xproc.calabash.XProcStepProvider;
 import org.daisy.common.xproc.XProcMonitor;
-import org.daisy.pipeline.braille.css.CounterFunction;
-import org.daisy.pipeline.braille.css.CounterSet;
 import org.daisy.pipeline.braille.css.TextStyleParser;
 import org.daisy.pipeline.braille.css.xpath.Style;
 import org.daisy.pipeline.css.CounterEvaluator;
-import org.daisy.pipeline.css.CounterStyle;
-import org.daisy.pipeline.css.CssSerializer;
 
 import org.osgi.service.component.annotations.Component;
 
@@ -323,7 +322,7 @@ public class EvalCounterStep extends DefaultStep implements XProcStep {
 
 		private static void writeAttribute(XMLStreamWriter writer, QName name, Collection<CounterSet> value) throws XMLStreamException {
 			if (value != null && !value.isEmpty()) {
-				String v = CssSerializer.getInstance().serializeTermList(value);
+				String v = Term.serializeTermList(value);
 				if (!v.isEmpty())
 					writeAttribute(writer, name, v);
 			}
@@ -483,7 +482,7 @@ public class EvalCounterStep extends DefaultStep implements XProcStep {
 					CounterFunction f = (CounterFunction)list.get(0);
 					style = f.getStyle().orElse(null); }}}
 		if (style == null)
-			style = CounterStyle.DECIMAL;
+			style = CounterStyle.predefined("decimal");
 		return style;
 	}
 

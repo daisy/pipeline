@@ -167,7 +167,13 @@ public class MockCSSExtension extends BrailleCSSExtension {
 		Term t = d.get(0);
 		if (t instanceof TermIdent) {
 			String display = ((TermIdent)t).getValue();
-			if ((prefix + "bar").equals(display)) {
+			if (display.equals("-foo-bar")) {
+				String prop = d.getProperty();
+				properties.put(prop, Display.custom);
+				values.put(prop, t);
+				return true;
+			} else if (display.matches("a|b|c|d|e|f")) {
+				// for test_render-table-by.xspec
 				String prop = d.getProperty();
 				properties.put(prop, Display.custom);
 				values.put(prop, t);

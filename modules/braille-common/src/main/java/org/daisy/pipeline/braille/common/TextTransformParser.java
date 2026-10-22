@@ -5,15 +5,13 @@ import java.util.Map;
 import java.net.URI;
 import java.net.URL;
 
-import static com.google.common.collect.Iterables.filter;
-
 import cz.vutbr.web.css.Declaration;
 import cz.vutbr.web.css.TermIdent;
 import cz.vutbr.web.css.TermInteger;
 import cz.vutbr.web.css.TermURI;
 
 import org.daisy.braille.css.InlineStyle;
-import org.daisy.braille.css.RuleTextTransform;
+import org.daisy.braille.css.BrailleCSSParserFactory.Context;
 import org.daisy.common.file.URLs;
 
 import org.daisy.pipeline.braille.common.Query.MutableQuery;
@@ -30,11 +28,22 @@ public class TextTransformParser {
 	 */
 	public static Map<String,Query> getBrailleTranslatorQueries(String style, URI baseURI, Query baseQuery) {
 		if (style != null && !"".equals(style)) {
+			Map<String,Iterable<Declaration>> textTransformRules = new HashMap<>(); {
+				InlineStyle s = InlineStyle.factory().create(Context.ELEMENT, style).getNestedStyle("@text-transform");
+				if (s != null) {
+					textTransformRules.put("auto", s.getDeclarations());
+					for (String sel : s.getSelectors()) {
+						if (!sel.startsWith("& "))
+							throw new IllegalStateException("coding error");
+						textTransformRules.put(sel.substring(2), s.getNestedStyle(sel).getDeclarations());
+					}
+				}
+			}
 			Map<String,Query> queries = null;
-			for (RuleTextTransform rule : filter(new InlineStyle(style), RuleTextTransform.class)) {
+			for (Map.Entry<String,Iterable<Declaration>> rule : textTransformRules.entrySet()) {
 				// default system is braille
 				String system = "braille";
-				for (Declaration d : rule)
+				for (Declaration d : rule.getValue())
 					if (d.getProperty().equals("system")) {
 						if (d.size() == 1
 						    && d.get(0) instanceof TermIdent)
@@ -67,7 +76,7 @@ public class TextTransformParser {
 						query.removeAll("translator");
 					query.add("translator", translator);
 				}
-				for (Declaration d : rule)
+				for (Declaration d : rule.getValue())
 					if (d.getProperty().equals("system")) continue;
 					else if (d.size() == 1
 					         && (d.get(0) instanceof TermIdent
@@ -128,8 +137,7 @@ public class TextTransformParser {
 					}
 				if (query != null) {
 					if (queries == null) queries = new HashMap<>();
-					String name = rule.getName();
-					queries.put(name == null ? "auto" : name, query);
+					queries.put(rule.getKey(), query);
 				}
 			}
 			return queries;

@@ -1,6 +1,5 @@
 package org.daisy.pipeline.braille.dotify.impl;
 
-import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 
@@ -9,7 +8,6 @@ import cz.vutbr.web.css.Declaration;
 import cz.vutbr.web.css.MediaSpec;
 import cz.vutbr.web.css.PrettyOutput;
 import cz.vutbr.web.css.Rule;
-import cz.vutbr.web.css.RuleBlock;
 import cz.vutbr.web.css.Selector.PseudoClass;
 import cz.vutbr.web.css.Selector.PseudoElement;
 import cz.vutbr.web.css.Term;

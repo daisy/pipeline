@@ -20,8 +20,7 @@ import cz.vutbr.web.csskit.RuleFactoryImpl;
 import cz.vutbr.web.domassign.SupportedCSS21;
 
 import org.daisy.braille.css.BrailleCSSParserFactory;
-import org.daisy.pipeline.css.CssSerializer;
-import org.daisy.pipeline.css.impl.UnmodifiableTerm;
+import org.daisy.braille.css.UnmodifiableTerm;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -76,7 +75,7 @@ public class VoiceFamilyList extends AbstractList<Term<?>> implements TermList {
 				}
 			}
 			if (!extra) {
-				String oldSyntax = CssSerializer.getInstance().serializeTermList(l);
+				String oldSyntax = Term.serializeTermList(l);
 				l.clear();
 				if (age != null && gender == null) {
 					// Handle age without gender:
@@ -87,7 +86,7 @@ public class VoiceFamilyList extends AbstractList<Term<?>> implements TermList {
 				} else {
 					l.add(new VoiceFamily(name, age, gender, null, null));
 				}
-				logger.warn("Use `font-family: " + CssSerializer.getInstance().serializeTermList(l)
+				logger.warn("Use `font-family: " + Term.serializeTermList(l)
 				            + "` instead of `font-family: " + oldSyntax + "`");
 			}
 		}
@@ -120,7 +119,7 @@ public class VoiceFamilyList extends AbstractList<Term<?>> implements TermList {
 
 	@Override
 	public String toString() {
-		return CssSerializer.getInstance().toString(this);
+		return Term.serializeTermList(this);
 	}
 
 	@Override
@@ -292,7 +291,6 @@ public class VoiceFamilyList extends AbstractList<Term<?>> implements TermList {
 		@Override
 		public String toString() {
 			StringBuilder s = new StringBuilder();
-			if (comma != null) s.append(", ");
 			if (age != null || gender != null) {
 				if (age != null)
 					s.append(age.toString());

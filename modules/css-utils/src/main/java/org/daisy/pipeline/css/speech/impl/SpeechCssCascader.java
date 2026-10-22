@@ -4,8 +4,6 @@ import java.net.URI;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.HashSet;
-import java.util.Iterator;
-import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
@@ -22,6 +20,8 @@ import cz.vutbr.web.css.Term;
 import cz.vutbr.web.css.TermFunction;
 import cz.vutbr.web.css.TermIdent;
 import cz.vutbr.web.css.TermList;
+import cz.vutbr.web.css.TermNumeric;
+import cz.vutbr.web.css.TermPair;
 import cz.vutbr.web.css.TermString;
 import cz.vutbr.web.css.TermURI;
 import cz.vutbr.web.csskit.antlr.CSSParserFactory;
@@ -34,7 +34,6 @@ import org.daisy.common.file.URLs;
 import org.daisy.common.transform.XMLTransformer;
 import org.daisy.pipeline.css.CssCascader;
 import org.daisy.pipeline.css.CssPreProcessor;
-import org.daisy.pipeline.css.CssSerializer;
 import org.daisy.pipeline.css.JStyleParserCssCascader;
 import org.daisy.pipeline.css.Medium;
 import org.daisy.pipeline.css.speech.SpeechDeclarationTransformer;
@@ -119,9 +118,8 @@ public class SpeechCssCascader implements CssCascader {
 								if (prop == null) // can be null for unspecified inherited properties
 									continue;
 								s = prop.toString().replace('_', '-');
-							} else {
-								s = serializer.toString(v);
-							}
+							} else
+								s = serializeValue(v, property);
 						}
 						if (style == null)
 							style = new HashMap<>();
@@ -183,27 +181,27 @@ public class SpeechCssCascader implements CssCascader {
 		}
 
 		@Override
-		protected String serializeValue(Term<?> value, String property) {
-			throw new UnsupportedOperationException();
+		protected String serializeValue(Term<?> term, String property) {
+			if (term instanceof TermIdent)
+				return term.toString().replace('_', '-');
+			else if (term instanceof TermString)
+				return ((TermString)term).getValue();
+			else if (term instanceof TermURI) {
+				TermURI termURI = (TermURI)term;
+				URI uri = URLs.asURI(termURI.getValue());
+				if (termURI.getBase() != null)
+					uri = URLs.resolve(URLs.asURI(termURI.getBase()), uri);
+				return uri.toASCIIString();
+			} else if (term instanceof TermNumeric ||
+			           term instanceof TermList)
+				return term.toString();
+			else if (term instanceof TermPair) {
+				TermPair<?,?> pair = (TermPair<?,?>)term;
+				Object val = pair.getValue();
+				return "" + pair.getKey() + " " + (val instanceof Term ? serializeValue((Term<?>)val, property) : val.toString()); }
+			else
+				return term.toString().replaceAll("^[,/ ]+", "");
 		}
-
-		private final static CssSerializer serializer = new CssSerializer() {
-				@Override
-				public String toString(Term<?> term) {
-					if (term instanceof TermString)
-						return ((TermString)term).getValue();
-					else if (term instanceof TermURI) {
-						TermURI termURI = (TermURI)term;
-						URI uri = URLs.asURI(termURI.getValue());
-						if (termURI.getBase() != null)
-							uri = URLs.resolve(URLs.asURI(termURI.getBase()), uri);
-						return uri.toASCIIString();
-					} else if (term instanceof TermIdent)
-						return super.toString(term).replace('_', '-');
-					else
-						return super.toString(term);
-				}
-			};
 	}
 
 	private final static Logger logger = LoggerFactory.getLogger(SpeechCssCascader.class);

@@ -112,7 +112,7 @@
       <x:document type="inline">
         <body>
           <toc>
-            <entry ref="h1" style="content: target-text(attr(ref)) leader('⠄') target-string(attr(ref), print-page) target-counter(attr(ref), braille-page); display: block"/>
+            <entry ref="h1" style="content: target-text(attr(ref url)) leader('⠄') target-string(attr(ref url), print-page) target-counter(attr(ref url), braille-page); display: block"/>
           </toc>
           <h xml:id="h1">foo</h>
         </body>

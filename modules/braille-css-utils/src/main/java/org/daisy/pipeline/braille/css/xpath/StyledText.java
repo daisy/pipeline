@@ -6,10 +6,9 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Locale;
 
-import org.daisy.braille.css.BrailleCSSParserFactory.Context;
 import org.daisy.braille.css.SimpleInlineStyle;
 import org.daisy.pipeline.braille.css.CSSStyledText;
-import org.daisy.pipeline.braille.css.impl.BrailleCssStyle;
+import org.daisy.pipeline.braille.css.impl.BrailleCssParser;
 import org.daisy.pipeline.braille.css.TextStyleParser;
 import org.daisy.pipeline.braille.css.xpath.impl.Stylesheet;
 
@@ -32,7 +31,7 @@ public class StyledText {
 		SimpleInlineStyle s = t.getStyle();
 		if (s == null || s.isEmpty())
 			return Optional.empty();
-		return Optional.of(Stylesheet.of(BrailleCssStyle.of(s)));
+		return Optional.of(Stylesheet.of(BrailleCssParser.getInstance().create(s)));
 	}
 
 	public static Optional<String> getLanguage(CSSStyledText t) {

@@ -15,8 +15,6 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 
-import com.google.common.collect.Lists;
-
 import cz.vutbr.web.css.CSSFactory;
 import cz.vutbr.web.css.MediaExpression;
 import cz.vutbr.web.css.MediaSpec;
@@ -28,11 +26,13 @@ import cz.vutbr.web.css.Term;
 import cz.vutbr.web.css.TermIdent;
 import cz.vutbr.web.css.TermInteger;
 import cz.vutbr.web.css.TermLength;
-import cz.vutbr.web.css.TermNumeric;
+import cz.vutbr.web.csskit.TermIdentImpl;
+import cz.vutbr.web.csskit.TermIntegerImpl;
 import cz.vutbr.web.domassign.Analyzer;
 
 import org.daisy.braille.css.Dimension;
-import org.daisy.pipeline.css.impl.UnmodifiableTerm;
+import org.daisy.braille.css.UnmodifiableTermIdent;
+import org.daisy.braille.css.UnmodifiableTermInteger;
 
 import org.unbescape.css.CssEscape;
 
@@ -907,25 +907,27 @@ public class Medium implements Dimension.RelativeDimensionBase {
 				throw new IndexOutOfBoundsException("index must be 0");
 			if (value == null)
 				if ("width".equals(feature))
-					value = new UnmodifiableTermLength(width);
+					value = width.asTermLength();
 				else if ("height".equals(feature))
-					value = new UnmodifiableTermLength(height);
+					value = height.asTermLength();
 				else if ("device-width".equals(feature))
-					value = new UnmodifiableTermLength(deviceWidth);
+					value = deviceWidth.asTermLength();
 				else if ("device-height".equals(feature))
-					value = new UnmodifiableTermLength(deviceHeight);
+					value = deviceHeight.asTermLength();
 				else {
 					Object v = nonStandardFeatures.get(feature);
 					if (v instanceof Integer)
-						value = new UnmodifiableTermInteger((Integer)v);
+						value = new UnmodifiableTermInteger(new TermIntegerImpl(){}.setValue((Integer)v));
 					else if (v instanceof Boolean)
-						value = new UnmodifiableTermInteger(((Boolean)v) ? 1 : 0);
+						value = new UnmodifiableTermInteger(new TermIntegerImpl(){}.setValue(((Boolean)v) ? 1 : 0));
 					else if (v instanceof Dimension)
-						value = new UnmodifiableTermLength((Dimension)v);
+						value = ((Dimension)v).asTermLength();
 					else if (v instanceof Locale)
-						value = new UnmodifiableTermIdent(((Locale)v).toLanguageTag());
+						value = new UnmodifiableTermIdent(
+							new TermIdentImpl(){}.setValue(((Locale)v).toLanguageTag()));
 					else
-						value = new UnmodifiableTermIdent(CssEscape.escapeCssIdentifierMinimal(v.toString()));
+						value = new UnmodifiableTermIdent(
+							new TermIdentImpl(){}.setValue(CssEscape.escapeCssIdentifierMinimal(v.toString())));
 				}
 			return value;
 		}
@@ -978,112 +980,6 @@ public class Medium implements Dimension.RelativeDimensionBase {
 		@Override
 		public Rule<Term<?>> unlock() {
 			throw new UnsupportedOperationException("immutable object");
-		}
-	}
-
-	private static class UnmodifiableTermIdent extends UnmodifiableTerm<String> implements TermIdent {
-
-		private final String value;
-
-		private UnmodifiableTermIdent(String value) {
-			this.value = value;
-		}
-
-		@Override
-		public String getValue() {
-			return value;
-		}
-
-		@Override
-		public String toString() {
-			return value;
-		}
-	}
-
-	private static class UnmodifiableTermInteger extends UnmodifiableTerm<Float> implements TermInteger {
-
-		private final int value;
-
-		private UnmodifiableTermInteger(int value) {
-			this.value = value;
-		}
-
-		@Override
-		public Float getValue() {
-			return Float.valueOf(value);
-		}
-
-		@Override
-		public TermNumeric.Unit getUnit() {
-			return null;
-		}
-
-		@Override
-		public boolean isPercentage() {
-			return false;
-		}
-
-		@Override
-		public int getIntValue() {
-			return value;
-		}
-
-		@Override
-		public TermInteger setValue(int value) {
-			throw new UnsupportedOperationException("immutable object");
-		}
-
-		@Override
-		public TermInteger setUnit(TermNumeric.Unit unit) {
-			throw new UnsupportedOperationException("immutable object");
-		}
-
-		@Override
-		public String toString() {
-			return "" + value;
-		}
-	}
-
-	private static class UnmodifiableTermLength extends UnmodifiableTerm<Float> implements TermLength {
-
-		private final float value;
-		private final TermNumeric.Unit unit;
-
-		private UnmodifiableTermLength(Dimension length) {
-			this.value = length.getValue().floatValue();
-			this.unit = length.getUnit() != null
-				? TermNumeric.Unit.valueOf(TermNumeric.Unit.class, length.getUnit().name().toLowerCase())
-				: TermNumeric.Unit.none;
-		}
-
-		private UnmodifiableTermLength(float value, TermNumeric.Unit unit) {
-			this.value = value;
-			this.unit = unit;
-		}
-
-		@Override
-		public Float getValue() {
-			return value;
-		}
-
-		@Override
-		public TermNumeric.Unit getUnit() {
-			return unit;
-		}
-
-		@Override
-		public boolean isPercentage() {
-			return false;
-		}
-
-		@Override
-		public TermLength setUnit(TermNumeric.Unit unit) {
-			throw new UnsupportedOperationException("immutable object");
-		}
-
-		@Override
-		public String toString() {
-			return "" + value + unit.toString();
 		}
 	}
 }

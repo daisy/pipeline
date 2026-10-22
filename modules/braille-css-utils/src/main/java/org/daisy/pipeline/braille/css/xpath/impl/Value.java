@@ -17,11 +17,11 @@ import cz.vutbr.web.css.TermString;
 
 import org.daisy.braille.css.BrailleCSSProperty.Content;
 import org.daisy.braille.css.BrailleCSSProperty.StringSet;
+import org.daisy.braille.css.ContentList;
+import org.daisy.braille.css.CounterSetList;
+import org.daisy.braille.css.StringSetList;
 import org.daisy.braille.css.PropertyValue;
 import org.daisy.pipeline.braille.css.impl.BrailleCssSerializer;
-import org.daisy.pipeline.braille.css.impl.ContentList;
-import org.daisy.pipeline.braille.css.impl.CounterSetList;
-import org.daisy.pipeline.braille.css.impl.StringSetList;
 import org.daisy.pipeline.braille.css.xpath.Style;
 
 public class Value extends Style {
@@ -74,9 +74,8 @@ public class Value extends Style {
 			return Iterators.transform(value.iterator(),
 			                           v -> v instanceof TermString
 			                                    ? ((TermString)v).getValue()
-			                           : new Value(ContentList.of(((ContentList)value).getParser(),
-			                                                      ((ContentList)value).getContext(),
-			                                                      Collections.singletonList(v))));
+			                                    : new Value(ContentList.of(((ContentList)value).getSupportedBrailleCSS(),
+			                                                               Collections.singletonList(v))));
 		else if (value instanceof CounterSetList)
 			return Iterators.transform(value.iterator(),
 			                           v -> new Value(CounterSetList.of(Collections.singletonList(v))));
@@ -88,10 +87,8 @@ public class Value extends Style {
 	protected String toString(Style parent) {
 		if (parent != null)
 			throw new UnsupportedOperationException();
-		if (value instanceof PropertyValue)
-			return BrailleCssSerializer.getInstance().serializePropertyValue((PropertyValue)value);
 		else if (value != null)
-			return BrailleCssSerializer.getInstance().serializeTermList(value);
+			return Term.serializeTermList(value);
 		else
 			return "";
 	}
