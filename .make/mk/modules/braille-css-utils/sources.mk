@@ -11,18 +11,11 @@ modules/braille-css-utils/.test modules/braille-css-utils/.install modules/brail
 	modules/braille-css-utils/src/main/resources/xml/library.xpl \
 	modules/braille-css-utils/src/main/resources/xml/library.xsl \
 	modules/braille-css-utils/src/main/java/org/daisy/pipeline/braille/css/impl/BrailleCssParser.java \
-	modules/braille-css-utils/src/main/java/org/daisy/pipeline/braille/css/impl/UnmodifiableTermIdent.java \
 	modules/braille-css-utils/src/main/java/org/daisy/pipeline/braille/css/impl/StyleTransformerImpl.java \
-	modules/braille-css-utils/src/main/java/org/daisy/pipeline/braille/css/impl/ContentList.java \
-	modules/braille-css-utils/src/main/java/org/daisy/pipeline/braille/css/impl/CounterSetList.java \
-	modules/braille-css-utils/src/main/java/org/daisy/pipeline/braille/css/impl/StringSetList.java \
+	modules/braille-css-utils/src/main/java/org/daisy/pipeline/braille/css/impl/InvalidTableException.java \
 	modules/braille-css-utils/src/main/java/org/daisy/pipeline/braille/css/impl/BrailleCssSerializer.java \
-	modules/braille-css-utils/src/main/java/org/daisy/pipeline/braille/css/impl/TextTransformList.java \
-	modules/braille-css-utils/src/main/java/org/daisy/pipeline/braille/css/impl/UnmodifiableTermString.java \
-	modules/braille-css-utils/src/main/java/org/daisy/pipeline/braille/css/impl/UnmodifiableTerm.java \
-	modules/braille-css-utils/src/main/java/org/daisy/pipeline/braille/css/impl/BrailleCssStyle.java \
+	modules/braille-css-utils/src/main/java/org/daisy/pipeline/braille/css/impl/TableAsList.java \
 	modules/braille-css-utils/src/main/java/org/daisy/pipeline/braille/css/impl/BrailleCssCascader.java \
-	modules/braille-css-utils/src/main/java/org/daisy/pipeline/braille/css/impl/UnmodifiableTermURI.java \
 	modules/braille-css-utils/src/main/java/org/daisy/pipeline/braille/css/StyleTransformer.java \
 	modules/braille-css-utils/src/main/java/org/daisy/pipeline/braille/css/xpath/impl/Declaration.java \
 	modules/braille-css-utils/src/main/java/org/daisy/pipeline/braille/css/xpath/impl/Stylesheet.java \
@@ -33,15 +26,11 @@ modules/braille-css-utils/.test modules/braille-css-utils/.install modules/brail
 	modules/braille-css-utils/src/main/java/org/daisy/pipeline/braille/css/xpath/Style.java \
 	modules/braille-css-utils/src/main/java/org/daisy/pipeline/braille/css/SupportedPrintCSS.java \
 	modules/braille-css-utils/src/main/java/org/daisy/pipeline/braille/css/TextStyleParser.java \
-	modules/braille-css-utils/src/main/java/org/daisy/pipeline/braille/css/CounterSet.java \
 	modules/braille-css-utils/src/main/java/org/daisy/pipeline/braille/css/EmbossedMedium.java \
-	modules/braille-css-utils/src/main/java/org/daisy/pipeline/braille/css/saxon/impl/InvalidTableException.java \
 	modules/braille-css-utils/src/main/java/org/daisy/pipeline/braille/css/saxon/impl/StyledTextFunctionProvider.java \
 	modules/braille-css-utils/src/main/java/org/daisy/pipeline/braille/css/saxon/impl/RenderTableByDefinition.java \
 	modules/braille-css-utils/src/main/java/org/daisy/pipeline/braille/css/saxon/impl/StyleFunctionProvider.java \
-	modules/braille-css-utils/src/main/java/org/daisy/pipeline/braille/css/saxon/impl/TableAsList.java \
 	modules/braille-css-utils/src/main/java/org/daisy/pipeline/braille/css/CSSStyledText.java \
-	modules/braille-css-utils/src/main/java/org/daisy/pipeline/braille/css/CounterFunction.java \
 	modules/braille-css-utils/src/main/java/org/daisy/pipeline/braille/css/package-info.java \
 	modules/braille-css-utils/src/main/README.md
 modules/braille-css-utils/.test modules/braille-css-utils/.install-doc : \

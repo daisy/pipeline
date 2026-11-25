@@ -1,4 +1,4 @@
-modules/parent/VERSION := 1.15.6-SNAPSHOT
+modules/parent/VERSION := 1.15.6
 
 $(TARGET_DIR)/state/modules/parent/last-tested : $(TARGET_DIR)/state/%/last-tested : %/.test | .group-eval
 	+$(EVAL) mkdirs("$(dir $@)"); touch("$@");
@@ -9,37 +9,29 @@ modules/parent/.test : | .maven-init .group-eval
 
 modules/parent/.test : %/.test : %/pom.xml %/.compile-dependencies %/.test-dependencies
 
-$(MVN_LOCAL_REPOSITORY)/org/daisy/pipeline/modules/modules-parent/1.15.6-SNAPSHOT/modules-parent-1.15.6-SNAPSHOT.pom : modules/parent/.install.pom | .group-eval
+$(MVN_LOCAL_REPOSITORY)/org/daisy/pipeline/modules/modules-parent/1.15.6/modules-parent-1.15.6.pom : modules/parent/.install.pom | .group-eval
 	+$(EVAL) if (new File("$@").exists()) touch("$@"); else exit(1);
 
-$(MVN_LOCAL_REPOSITORY)/org/daisy/pipeline/modules/modules-parent/1.15.6-SNAPSHOT/modules-parent-1.15.6-SNAPSHOT% : modules/parent/.install% | .group-eval
+$(MVN_LOCAL_REPOSITORY)/org/daisy/pipeline/modules/modules-parent/1.15.6/modules-parent-1.15.6% : modules/parent/.install% | .group-eval
 	+$(EVAL) if (new File("$@").exists()) touch("$@"); else exit(1);
 
 .SECONDARY : modules/parent/.install.pom
 modules/parent/.install.pom : | .maven-init .group-eval
 	+$(EVAL) mvn.installPom("modules/parent");
 
-modules/parent/.install.pom : %/.install.pom : %/pom.xml %/.compile-dependencies | %/.test-dependencies
+modules/parent/.install.pom : %/.install.pom : | %/.compile-dependencies %/.test-dependencies
 
 .SECONDARY : modules/parent/.install-doc
 modules/parent/.install-doc : | .maven-init .group-eval
 	+$(EVAL) mvn.installDoc("$(patsubst %/,%,$(dir $@))");
 
-modules/parent/.install-doc : %/.install-doc : %/pom.xml | %/.compile-dependencies %/.test-dependencies
+modules/parent/.install-doc : %/.install-doc : | %/.compile-dependencies %/.test-dependencies
 
 .SECONDARY : modules/parent/.compile-dependencies modules/parent/.test-dependencies
-modules/parent/.compile-dependencies : $(MVN_LOCAL_REPOSITORY)/org/daisy/pipeline/modules/modules-bom/1.15.6-SNAPSHOT/modules-bom-1.15.6-SNAPSHOT.pom
-modules/parent/.test-dependencies : $(MVN_LOCAL_REPOSITORY)/org/daisy/pipeline/modules/modules-bom/1.15.6-SNAPSHOT/modules-bom-1.15.6-SNAPSHOT.pom
-
-$(MVN_LOCAL_REPOSITORY)/org/daisy/pipeline/modules/modules-parent/1.15.6/modules-parent-1.15.6.% \
-$(MVN_LOCAL_REPOSITORY)/org/daisy/pipeline/modules/modules-parent/1.15.6/modules-parent-1.15.6-% : modules/parent/.release
-	+//
+modules/parent/.compile-dependencies :
+modules/parent/.test-dependencies :
 
 .SECONDARY : modules/parent/.release
-modules/parent/.release : modules/.release
-	+$(EVAL) mvn.releaseModulesInDir("modules").apply("parent");
-
-modules/parent/.release : $(MVN_LOCAL_REPOSITORY)/org/daisy/pipeline/modules/modules-bom/1.15.6/modules-bom-1.15.6.pom
 
 clean : modules/parent/.clean
 .PHONY : modules/parent/.clean

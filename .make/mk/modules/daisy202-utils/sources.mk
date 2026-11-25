@@ -7,6 +7,7 @@ modules/daisy202-utils/.test modules/daisy202-utils/.install modules/daisy202-ut
 	modules/daisy202-utils/src/main/resources/xml/xproc/validate/steps/validate.smil-times-2.xsl \
 	modules/daisy202-utils/src/main/resources/xml/xproc/validate/steps/validate.smil-times-1.xsl \
 	modules/daisy202-utils/src/main/resources/xml/xproc/validate/i18n.xml \
+	modules/daisy202-utils/src/main/resources/xml/xproc/audio-transcode.script.xpl \
 	modules/daisy202-utils/src/main/resources/xml/xproc/fix-audio-file-order.script.xpl \
 	modules/daisy202-utils/src/main/resources/xml/xproc/rename-files.xpl \
 	modules/daisy202-utils/src/main/resources/xml/xproc/fix-audio-file-order.xpl \

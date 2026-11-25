@@ -107,6 +107,7 @@ modules/dotify-utils/.test modules/dotify-utils/.install-doc : \
 	modules/dotify-utils/src/test/java/DotifyCoreTest.java \
 	modules/dotify-utils/src/test/xprocspec/test_eval-target-content.xprocspec \
 	modules/dotify-utils/src/test/xprocspec/test_flow-from.xprocspec \
+	modules/dotify-utils/src/test/xprocspec/test_eval-target-text.xprocspec \
 	modules/dotify-utils/src/test/xprocspec/test_label-targets.xprocspec \
 	modules/dotify-utils/src/test/xprocspec/test_split.xprocspec \
 	modules/dotify-utils/src/test/xprocspec/test_new-definition.xprocspec \

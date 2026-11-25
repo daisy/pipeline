@@ -1,4 +1,17 @@
-modules/dtbook-to-pef/.test modules/dtbook-to-pef/.install modules/dtbook-to-pef/.install-doc $(TARGET_DIR)/state/modules/dtbook-to-pef/modified-since-release_ : \
+modules/dtbook-to-pef/.test : \
+	modules/dtbook-to-pef/src/test/xspec/leaf-sections.xspec \
+	modules/dtbook-to-pef/src/test/resources/logback.xml \
+	modules/dtbook-to-pef/src/test/resources/dtbook.2005.basic.css \
+	modules/dtbook-to-pef/src/test/resources/reset.css \
+	modules/dtbook-to-pef/src/test/resources/test_ascii-table_2.brf \
+	modules/dtbook-to-pef/src/test/resources/test_ascii-table_1.brf \
+	modules/dtbook-to-pef/src/test/resources/style.css \
+	modules/dtbook-to-pef/src/test/resources/valentin.jpg \
+	modules/dtbook-to-pef/src/test/resources/hauy_valid.xml \
+	modules/dtbook-to-pef/src/test/java/XProcSpecTest.java \
+	modules/dtbook-to-pef/src/test/xprocspec/test_dtbook-to-pef.script.xprocspec \
+	modules/dtbook-to-pef/src/test/xprocspec/test_dtbook-to-pef.xprocspec \
+	modules/dtbook-to-pef/src/test/xprocspec/test_generate-toc.xprocspec \
 	modules/dtbook-to-pef/src/main/resources/css/lists.xsl \
 	modules/dtbook-to-pef/src/main/resources/css/tables.md \
 	modules/dtbook-to-pef/src/main/resources/css/tables.xsl \
@@ -25,22 +38,6 @@ modules/dtbook-to-pef/.test modules/dtbook-to-pef/.install modules/dtbook-to-pef
 	modules/dtbook-to-pef/src/main/resources/xml/xproc/dtbook-to-pef.convert.xpl \
 	modules/dtbook-to-pef/src/main/resources/xml/xproc/dtbook-to-pef.xpl \
 	modules/dtbook-to-pef/src/main/README.md
-modules/dtbook-to-pef/.test modules/dtbook-to-pef/.install-doc : \
-	modules/dtbook-to-pef/src/test/xspec/leaf-sections.xspec \
-	modules/dtbook-to-pef/src/test/resources/logback.xml \
-	modules/dtbook-to-pef/src/test/resources/dtbook.2005.basic.css \
-	modules/dtbook-to-pef/src/test/resources/reset.css \
-	modules/dtbook-to-pef/src/test/resources/test_ascii-table_2.brf \
-	modules/dtbook-to-pef/src/test/resources/test_ascii-table_1.brf \
-	modules/dtbook-to-pef/src/test/resources/style.css \
-	modules/dtbook-to-pef/src/test/resources/valentin.jpg \
-	modules/dtbook-to-pef/src/test/resources/hauy_valid.xml \
-	modules/dtbook-to-pef/src/test/java/XProcSpecTest.java \
-	modules/dtbook-to-pef/src/test/xprocspec/test_dtbook-to-pef.script.xprocspec \
-	modules/dtbook-to-pef/src/test/xprocspec/test_dtbook-to-pef.xprocspec \
-	modules/dtbook-to-pef/src/test/xprocspec/test_generate-toc.xprocspec
-modules/dtbook-to-pef/.install-doc : \
-	modules/dtbook-to-pef/doc/index.md
 .make/mk/modules/dtbook-to-pef/sources.mk : \
 	modules/dtbook-to-pef/src \
 	modules/dtbook-to-pef/src/test \
@@ -53,5 +50,4 @@ modules/dtbook-to-pef/.install-doc : \
 	modules/dtbook-to-pef/src/main/resources/css \
 	modules/dtbook-to-pef/src/main/resources/META-INF \
 	modules/dtbook-to-pef/src/main/resources/xml \
-	modules/dtbook-to-pef/src/main/resources/xml/xproc \
-	modules/dtbook-to-pef/doc
+	modules/dtbook-to-pef/src/main/resources/xml/xproc

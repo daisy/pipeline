@@ -1,4 +1,21 @@
-framework/framework-persistence/.test framework/framework-persistence/.install framework/framework-persistence/.install-doc $(TARGET_DIR)/state/framework/framework-persistence/modified-since-release_ : \
+framework/framework-persistence/.test : \
+	framework/framework-persistence/src/test/resources/META-INF/persistence.xml \
+	framework/framework-persistence/src/test/java/org/daisy/pipeline/persistence/impl/webservice/PersistentClientStorageTest.java \
+	framework/framework-persistence/src/test/java/org/daisy/pipeline/persistence/impl/webservice/PersistentJobConfigurationTest.java \
+	framework/framework-persistence/src/test/java/org/daisy/pipeline/persistence/impl/job/PersistentSourceTest.java \
+	framework/framework-persistence/src/test/java/org/daisy/pipeline/persistence/impl/job/PersistentJobStorageTest.java \
+	framework/framework-persistence/src/test/java/org/daisy/pipeline/persistence/impl/job/PersistentParameterTest.java \
+	framework/framework-persistence/src/test/java/org/daisy/pipeline/persistence/impl/job/PersistentOptionResultTest.java \
+	framework/framework-persistence/src/test/java/org/daisy/pipeline/persistence/impl/job/PersistentPortResultTest.java \
+	framework/framework-persistence/src/test/java/org/daisy/pipeline/persistence/impl/job/IdFilterTest.java \
+	framework/framework-persistence/src/test/java/org/daisy/pipeline/persistence/impl/job/PersistentJobContextTest.java \
+	framework/framework-persistence/src/test/java/org/daisy/pipeline/persistence/impl/job/PersistentOptionTest.java \
+	framework/framework-persistence/src/test/java/org/daisy/pipeline/persistence/impl/job/PersistentInputPortTest.java \
+	framework/framework-persistence/src/test/java/org/daisy/pipeline/persistence/impl/job/Mocks.java \
+	framework/framework-persistence/src/test/java/org/daisy/pipeline/persistence/impl/job/QueryDecoratorTest.java \
+	framework/framework-persistence/src/test/java/org/daisy/pipeline/persistence/impl/job/DatabaseProvider.java \
+	framework/framework-persistence/src/test/java/org/daisy/pipeline/persistence/impl/job/ClientFilterTest.java \
+	framework/framework-persistence/src/test/java/org/daisy/pipeline/persistence/impl/job/PersistentJobTest.java \
 	framework/framework-persistence/src/main/resources/META-INF/persistence.xml \
 	framework/framework-persistence/src/main/java/org/daisy/pipeline/persistence/impl/Database.java \
 	framework/framework-persistence/src/main/java/org/daisy/pipeline/persistence/impl/webservice/PersistentRequestLog.java \
@@ -28,24 +45,6 @@ framework/framework-persistence/.test framework/framework-persistence/.install f
 	framework/framework-persistence/src/main/java/org/daisy/pipeline/persistence/impl/messaging/PersistentMessageStorage.java \
 	framework/framework-persistence/src/main/java/org/daisy/pipeline/persistence/ForwardingEntityManagerFactory.java \
 	framework/framework-persistence/src/main/java/org/daisy/pipeline/persistence/logging/Slf4jSessionLogger.java
-framework/framework-persistence/.test framework/framework-persistence/.install-doc : \
-	framework/framework-persistence/src/test/resources/META-INF/persistence.xml \
-	framework/framework-persistence/src/test/java/org/daisy/pipeline/persistence/impl/webservice/PersistentClientStorageTest.java \
-	framework/framework-persistence/src/test/java/org/daisy/pipeline/persistence/impl/webservice/PersistentJobConfigurationTest.java \
-	framework/framework-persistence/src/test/java/org/daisy/pipeline/persistence/impl/job/PersistentSourceTest.java \
-	framework/framework-persistence/src/test/java/org/daisy/pipeline/persistence/impl/job/PersistentJobStorageTest.java \
-	framework/framework-persistence/src/test/java/org/daisy/pipeline/persistence/impl/job/PersistentParameterTest.java \
-	framework/framework-persistence/src/test/java/org/daisy/pipeline/persistence/impl/job/PersistentOptionResultTest.java \
-	framework/framework-persistence/src/test/java/org/daisy/pipeline/persistence/impl/job/PersistentPortResultTest.java \
-	framework/framework-persistence/src/test/java/org/daisy/pipeline/persistence/impl/job/IdFilterTest.java \
-	framework/framework-persistence/src/test/java/org/daisy/pipeline/persistence/impl/job/PersistentJobContextTest.java \
-	framework/framework-persistence/src/test/java/org/daisy/pipeline/persistence/impl/job/PersistentOptionTest.java \
-	framework/framework-persistence/src/test/java/org/daisy/pipeline/persistence/impl/job/PersistentInputPortTest.java \
-	framework/framework-persistence/src/test/java/org/daisy/pipeline/persistence/impl/job/Mocks.java \
-	framework/framework-persistence/src/test/java/org/daisy/pipeline/persistence/impl/job/QueryDecoratorTest.java \
-	framework/framework-persistence/src/test/java/org/daisy/pipeline/persistence/impl/job/DatabaseProvider.java \
-	framework/framework-persistence/src/test/java/org/daisy/pipeline/persistence/impl/job/ClientFilterTest.java \
-	framework/framework-persistence/src/test/java/org/daisy/pipeline/persistence/impl/job/PersistentJobTest.java
 .make/mk/framework/framework-persistence/sources.mk : \
 	framework/framework-persistence/src \
 	framework/framework-persistence/src/test \

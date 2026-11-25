@@ -1,4 +1,10 @@
 modules/html-utils/.test modules/html-utils/.install modules/html-utils/.install-doc $(TARGET_DIR)/state/modules/html-utils/modified-since-release_ : \
+	modules/html-utils/src/main/resources/css/default-braille.scss \
+	modules/html-utils/src/main/resources/css/braille/lists.xsl \
+	modules/html-utils/src/main/resources/css/braille/_notes.scss \
+	modules/html-utils/src/main/resources/css/braille/_volume-breaking.scss \
+	modules/html-utils/src/main/resources/css/braille/volume-breaking.xsl \
+	modules/html-utils/src/main/resources/css/braille/notes.xsl \
 	modules/html-utils/src/main/resources/css/default-speech.scss \
 	modules/html-utils/src/main/resources/META-INF/catalog.xml \
 	modules/html-utils/src/main/resources/xml/xproc/html-downgrade.xpl \
@@ -92,8 +98,10 @@ modules/html-utils/.test modules/html-utils/.install modules/html-utils/.install
 	modules/html-utils/src/main/resources/xml/xslt/library.xsl \
 	modules/html-utils/src/main/java/org/daisy/pipeline/html/impl/HtmlDocumentBuilder.java
 modules/html-utils/.test modules/html-utils/.install-doc : \
+	modules/html-utils/src/test/xspec/leaf-sections.xspec \
 	modules/html-utils/src/test/xspec/namespace-fixup.xspec \
 	modules/html-utils/src/test/xspec/html5-outline.xspec \
+	modules/html-utils/src/test/xspec/leaf-sections_2.xspec \
 	modules/html-utils/src/test/xspec/html5-upgrade.xspec \
 	modules/html-utils/src/test/xspec/html5-to-html4.xspec \
 	modules/html-utils/src/test/resources/logback.xml \
@@ -122,6 +130,7 @@ modules/html-utils/.test modules/html-utils/.install-doc : \
 	modules/html-utils/src/main \
 	modules/html-utils/src/main/resources \
 	modules/html-utils/src/main/resources/css \
+	modules/html-utils/src/main/resources/css/braille \
 	modules/html-utils/src/main/resources/META-INF \
 	modules/html-utils/src/main/resources/xml \
 	modules/html-utils/src/main/resources/xml/xproc \

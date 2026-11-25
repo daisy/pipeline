@@ -1,4 +1,30 @@
-framework/webservice/.test framework/webservice/.install framework/webservice/.install-doc $(TARGET_DIR)/state/framework/webservice/modified-since-release_ : \
+framework/webservice/.test : \
+	framework/webservice/src/test/resources/logback.xml \
+	framework/webservice/src/test/resources/data.zip \
+	framework/webservice/src/test/resources/data2.zip \
+	framework/webservice/src/test/resources/cover\ image.jpg \
+	framework/webservice/src/test/resources/META-INF/catalog.xml \
+	framework/webservice/src/test/resources/hello.xml \
+	framework/webservice/src/test/resources/mock-module/script.xpl \
+	framework/webservice/src/test/resources/mock-module/foo.xsl \
+	framework/webservice/src/test/resources/mock-module/messages-script.xpl \
+	framework/webservice/src/test/resources/mock-module/error-script.xpl \
+	framework/webservice/src/test/java/TestMultipleJobs.java \
+	framework/webservice/src/test/java/TestClients.java \
+	framework/webservice/src/test/java/Base.java \
+	framework/webservice/src/test/java/TestMessages.java \
+	framework/webservice/src/test/java/ignore \
+	framework/webservice/src/test/java/org/daisy/pipeline/webservice/impl/VolatileClientStorageTest.java \
+	framework/webservice/src/test/java/TestAdmin.java \
+	framework/webservice/src/test/java/TestNonLocalJobs.java \
+	framework/webservice/src/test/java/SleepStep.java \
+	framework/webservice/src/test/java/SampleXmlFormatsTest.java \
+	framework/webservice/src/test/java/TestAuthenticationErrors.java \
+	framework/webservice/src/test/java/TestPushNotifications.java \
+	framework/webservice/src/test/java/TestMessagesWithDerby.java \
+	framework/webservice/src/test/java/JobWrapper.java \
+	framework/webservice/src/test/java/TestLocalJobs.java \
+	framework/webservice/src/test/java/TestClientJobs.java \
 	framework/webservice/src/main/resources/org/daisy/pipeline/webservice/resources/script/scripts.rnc \
 	framework/webservice/src/main/resources/org/daisy/pipeline/webservice/resources/script/script.rnc \
 	framework/webservice/src/main/resources/org/daisy/pipeline/webservice/resources/script/scriptElement.rnc \
@@ -95,47 +121,6 @@ framework/webservice/.test framework/webservice/.install framework/webservice/.i
 	framework/webservice/src/main/java/org/daisy/pipeline/webservice/CallbackHandler.java \
 	framework/webservice/src/main/java/org/daisy/pipeline/webservice/PipelineWebServiceConfiguration.java \
 	framework/webservice/src/main/java/org/daisy/pipeline/webservice/package-info.java
-framework/webservice/.test framework/webservice/.install-doc : \
-	framework/webservice/src/test/resources/logback.xml \
-	framework/webservice/src/test/resources/data.zip \
-	framework/webservice/src/test/resources/data2.zip \
-	framework/webservice/src/test/resources/cover\ image.jpg \
-	framework/webservice/src/test/resources/META-INF/catalog.xml \
-	framework/webservice/src/test/resources/hello.xml \
-	framework/webservice/src/test/resources/mock-module/script.xpl \
-	framework/webservice/src/test/resources/mock-module/foo.xsl \
-	framework/webservice/src/test/resources/mock-module/messages-script.xpl \
-	framework/webservice/src/test/resources/mock-module/error-script.xpl \
-	framework/webservice/src/test/java/TestMultipleJobs.java \
-	framework/webservice/src/test/java/TestClients.java \
-	framework/webservice/src/test/java/Base.java \
-	framework/webservice/src/test/java/TestMessages.java \
-	framework/webservice/src/test/java/ignore \
-	framework/webservice/src/test/java/org/daisy/pipeline/webservice/impl/VolatileClientStorageTest.java \
-	framework/webservice/src/test/java/TestAdmin.java \
-	framework/webservice/src/test/java/TestNonLocalJobs.java \
-	framework/webservice/src/test/java/SleepStep.java \
-	framework/webservice/src/test/java/SampleXmlFormatsTest.java \
-	framework/webservice/src/test/java/TestAuthenticationErrors.java \
-	framework/webservice/src/test/java/TestPushNotifications.java \
-	framework/webservice/src/test/java/TestMessagesWithDerby.java \
-	framework/webservice/src/test/java/JobWrapper.java \
-	framework/webservice/src/test/java/TestLocalJobs.java \
-	framework/webservice/src/test/java/TestClientJobs.java
-framework/webservice/.install-doc : \
-	framework/webservice/doc/xml-formats/alive.xml \
-	framework/webservice/doc/xml-formats/scripts.xml \
-	framework/webservice/doc/xml-formats/queue.xml \
-	framework/webservice/doc/xml-formats/jobRequest1.xml \
-	framework/webservice/doc/xml-formats/jobRequest2.xml \
-	framework/webservice/doc/xml-formats/script.xml \
-	framework/webservice/doc/xml-formats/error.xml \
-	framework/webservice/doc/xml-formats/jobs.xml \
-	framework/webservice/doc/xml-formats/job.xml \
-	framework/webservice/doc/xml-formats/sizes.xml \
-	framework/webservice/doc/xml-formats/client.xml \
-	framework/webservice/doc/xml-formats/clients.xml \
-	framework/webservice/doc/xml-formats/jobRequest1.localmode.xml
 .make/mk/framework/webservice/sources.mk : \
 	framework/webservice/src \
 	framework/webservice/src/test \
@@ -173,6 +158,4 @@ framework/webservice/.install-doc : \
 	framework/webservice/src/main/java/org/daisy/pipeline/webservice/xml \
 	framework/webservice/src/main/java/org/daisy/pipeline/webservice/restlet \
 	framework/webservice/src/main/java/org/daisy/pipeline/webservice/restlet/impl \
-	framework/webservice/src/main/java/org/daisy/pipeline/webservice/request \
-	framework/webservice/doc \
-	framework/webservice/doc/xml-formats
+	framework/webservice/src/main/java/org/daisy/pipeline/webservice/request

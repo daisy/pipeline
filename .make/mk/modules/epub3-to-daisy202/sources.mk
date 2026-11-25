@@ -1,30 +1,4 @@
-modules/epub3-to-daisy202/.test modules/epub3-to-daisy202/.install modules/epub3-to-daisy202/.install-doc $(TARGET_DIR)/state/modules/epub3-to-daisy202/modified-since-release_ : \
-	modules/epub3-to-daisy202/src/main/resources/css/dtbook.2005.basic.css \
-	modules/epub3-to-daisy202/src/main/resources/css/accessibility.css \
-	modules/epub3-to-daisy202/src/main/resources/css/fonts/opendyslexic/OpenDyslexicMono-Regular.otf \
-	modules/epub3-to-daisy202/src/main/resources/css/fonts/opendyslexic/OpenDyslexic-Italic.otf \
-	modules/epub3-to-daisy202/src/main/resources/css/fonts/opendyslexic/OpenDyslexic-BoldItalic.otf \
-	modules/epub3-to-daisy202/src/main/resources/css/fonts/opendyslexic/OpenDyslexic-Bold.otf \
-	modules/epub3-to-daisy202/src/main/resources/css/fonts/opendyslexic/LICENSE.txt \
-	modules/epub3-to-daisy202/src/main/resources/css/fonts/opendyslexic/OpenDyslexic-Regular.otf \
-	modules/epub3-to-daisy202/src/main/resources/META-INF/catalog.xml \
-	modules/epub3-to-daisy202/src/main/resources/xml/xproc/step/create-ncc.xpl \
-	modules/epub3-to-daisy202/src/main/resources/xml/xproc/step/opf-to-ncc-metadata.xpl \
-	modules/epub3-to-daisy202/src/main/resources/xml/xproc/step/epub3-to-daisy202.convert.xpl \
-	modules/epub3-to-daisy202/src/main/resources/xml/xproc/epub3-to-daisy202.xpl \
-	modules/epub3-to-daisy202/src/main/resources/xml/xproc/library.xpl \
-	modules/epub3-to-daisy202/src/main/resources/xml/xslt/deep-level-grouping.xsl \
-	modules/epub3-to-daisy202/src/main/resources/xml/xslt/noterefs-in-smil.xsl \
-	modules/epub3-to-daisy202/src/main/resources/xml/xslt/smil-metadata.xsl \
-	modules/epub3-to-daisy202/src/main/resources/xml/xslt/opf-to-ncc-metadata.xsl \
-	modules/epub3-to-daisy202/src/main/resources/xml/xslt/make-skippables.xsl \
-	modules/epub3-to-daisy202/src/main/resources/xml/xslt/rearrange-notes.xsl \
-	modules/epub3-to-daisy202/src/main/resources/xml/xslt/augment-smil.xsl \
-	modules/epub3-to-daisy202/src/main/resources/xml/xslt/outline-to-ncc-body.xsl \
-	modules/epub3-to-daisy202/src/main/resources/xml/xslt/create-linkbacks.xsl \
-	modules/epub3-to-daisy202/src/main/resources/xml/xslt/identify-pagebreaks-and-noterefs.xsl \
-	modules/epub3-to-daisy202/src/main/resources/xml/xslt/pretty-print.xsl
-modules/epub3-to-daisy202/.test modules/epub3-to-daisy202/.install-doc : \
+modules/epub3-to-daisy202/.test : \
 	modules/epub3-to-daisy202/src/test/xspec/create-linkbacks.xspec \
 	modules/epub3-to-daisy202/src/test/xspec/catalog.xml \
 	modules/epub3-to-daisy202/src/test/xspec/mock/uri-functions.xsl \
@@ -390,9 +364,32 @@ modules/epub3-to-daisy202/.test modules/epub3-to-daisy202/.install-doc : \
 	modules/epub3-to-daisy202/src/test/xprocspec/hefty-water/EPUB/package.opf \
 	modules/epub3-to-daisy202/src/test/xprocspec/moby-dick-mo-20120214.epub \
 	modules/epub3-to-daisy202/src/test/xprocspec/augment-smil.xprocspec \
-	modules/epub3-to-daisy202/src/test/xprocspec/xprocspec-assert-xml-declaration.xpl
-modules/epub3-to-daisy202/.install-doc : \
-	modules/epub3-to-daisy202/doc/index.md
+	modules/epub3-to-daisy202/src/test/xprocspec/xprocspec-assert-xml-declaration.xpl \
+	modules/epub3-to-daisy202/src/main/resources/css/dtbook.2005.basic.css \
+	modules/epub3-to-daisy202/src/main/resources/css/accessibility.css \
+	modules/epub3-to-daisy202/src/main/resources/css/fonts/opendyslexic/OpenDyslexicMono-Regular.otf \
+	modules/epub3-to-daisy202/src/main/resources/css/fonts/opendyslexic/OpenDyslexic-Italic.otf \
+	modules/epub3-to-daisy202/src/main/resources/css/fonts/opendyslexic/OpenDyslexic-BoldItalic.otf \
+	modules/epub3-to-daisy202/src/main/resources/css/fonts/opendyslexic/OpenDyslexic-Bold.otf \
+	modules/epub3-to-daisy202/src/main/resources/css/fonts/opendyslexic/LICENSE.txt \
+	modules/epub3-to-daisy202/src/main/resources/css/fonts/opendyslexic/OpenDyslexic-Regular.otf \
+	modules/epub3-to-daisy202/src/main/resources/META-INF/catalog.xml \
+	modules/epub3-to-daisy202/src/main/resources/xml/xproc/step/create-ncc.xpl \
+	modules/epub3-to-daisy202/src/main/resources/xml/xproc/step/opf-to-ncc-metadata.xpl \
+	modules/epub3-to-daisy202/src/main/resources/xml/xproc/step/epub3-to-daisy202.convert.xpl \
+	modules/epub3-to-daisy202/src/main/resources/xml/xproc/epub3-to-daisy202.xpl \
+	modules/epub3-to-daisy202/src/main/resources/xml/xproc/library.xpl \
+	modules/epub3-to-daisy202/src/main/resources/xml/xslt/deep-level-grouping.xsl \
+	modules/epub3-to-daisy202/src/main/resources/xml/xslt/noterefs-in-smil.xsl \
+	modules/epub3-to-daisy202/src/main/resources/xml/xslt/smil-metadata.xsl \
+	modules/epub3-to-daisy202/src/main/resources/xml/xslt/opf-to-ncc-metadata.xsl \
+	modules/epub3-to-daisy202/src/main/resources/xml/xslt/make-skippables.xsl \
+	modules/epub3-to-daisy202/src/main/resources/xml/xslt/rearrange-notes.xsl \
+	modules/epub3-to-daisy202/src/main/resources/xml/xslt/augment-smil.xsl \
+	modules/epub3-to-daisy202/src/main/resources/xml/xslt/outline-to-ncc-body.xsl \
+	modules/epub3-to-daisy202/src/main/resources/xml/xslt/create-linkbacks.xsl \
+	modules/epub3-to-daisy202/src/main/resources/xml/xslt/identify-pagebreaks-and-noterefs.xsl \
+	modules/epub3-to-daisy202/src/main/resources/xml/xslt/pretty-print.xsl
 .make/mk/modules/epub3-to-daisy202/sources.mk : \
 	modules/epub3-to-daisy202/src \
 	modules/epub3-to-daisy202/src/test \
@@ -441,5 +438,4 @@ modules/epub3-to-daisy202/.install-doc : \
 	modules/epub3-to-daisy202/src/main/resources/xml \
 	modules/epub3-to-daisy202/src/main/resources/xml/xproc \
 	modules/epub3-to-daisy202/src/main/resources/xml/xproc/step \
-	modules/epub3-to-daisy202/src/main/resources/xml/xslt \
-	modules/epub3-to-daisy202/doc
+	modules/epub3-to-daisy202/src/main/resources/xml/xslt

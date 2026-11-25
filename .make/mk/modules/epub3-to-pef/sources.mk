@@ -1,15 +1,4 @@
-modules/epub3-to-pef/.test modules/epub3-to-pef/.install modules/epub3-to-pef/.install-doc $(TARGET_DIR)/state/modules/epub3-to-pef/modified-since-release_ : \
-	modules/epub3-to-pef/src/main/resources/css/reset.css \
-	modules/epub3-to-pef/src/main/resources/META-INF/catalog.xml \
-	modules/epub3-to-pef/src/main/resources/xml/xproc/xml-to-pef.store.xpl \
-	modules/epub3-to-pef/src/main/resources/xml/xproc/epub3-to-pef.xpl \
-	modules/epub3-to-pef/src/main/resources/xml/xproc/epub3-to-pef.convert.xpl \
-	modules/epub3-to-pef/src/main/resources/xml/xproc/epub3-to-pef.store.xpl \
-	modules/epub3-to-pef/src/main/resources/xml/xproc/epub3-to-pef.load.xpl \
-	modules/epub3-to-pef/src/main/resources/xml/xproc/library.xpl \
-	modules/epub3-to-pef/src/main/resources/xml/xslt/opf-to-html-head.xsl \
-	modules/epub3-to-pef/src/main/README.md
-modules/epub3-to-pef/.test modules/epub3-to-pef/.install-doc : \
+modules/epub3-to-pef/.test : \
 	modules/epub3-to-pef/src/test/xspec/catalog.xml \
 	modules/epub3-to-pef/src/test/xspec/mock-functions.xsl \
 	modules/epub3-to-pef/src/test/resources/logback.xml \
@@ -42,9 +31,17 @@ modules/epub3-to-pef/.test modules/epub3-to-pef/.install-doc : \
 	modules/epub3-to-pef/src/test/java/XProcSpecTest.java \
 	modules/epub3-to-pef/src/test/xprocspec/test_epub3-to-pef.script.xprocspec \
 	modules/epub3-to-pef/src/test/xprocspec/test_epub3-to-pef.xprocspec \
-	modules/epub3-to-pef/src/test/xprocspec/test_epub3-to-pef.load.xprocspec
-modules/epub3-to-pef/.install-doc : \
-	modules/epub3-to-pef/doc/index.md
+	modules/epub3-to-pef/src/test/xprocspec/test_epub3-to-pef.load.xprocspec \
+	modules/epub3-to-pef/src/main/resources/css/reset.css \
+	modules/epub3-to-pef/src/main/resources/META-INF/catalog.xml \
+	modules/epub3-to-pef/src/main/resources/xml/xproc/xml-to-pef.store.xpl \
+	modules/epub3-to-pef/src/main/resources/xml/xproc/epub3-to-pef.xpl \
+	modules/epub3-to-pef/src/main/resources/xml/xproc/epub3-to-pef.convert.xpl \
+	modules/epub3-to-pef/src/main/resources/xml/xproc/epub3-to-pef.store.xpl \
+	modules/epub3-to-pef/src/main/resources/xml/xproc/epub3-to-pef.load.xpl \
+	modules/epub3-to-pef/src/main/resources/xml/xproc/library.xpl \
+	modules/epub3-to-pef/src/main/resources/xml/xslt/opf-to-html-head.xsl \
+	modules/epub3-to-pef/src/main/README.md
 .make/mk/modules/epub3-to-pef/sources.mk : \
 	modules/epub3-to-pef/src \
 	modules/epub3-to-pef/src/test \
@@ -62,5 +59,4 @@ modules/epub3-to-pef/.install-doc : \
 	modules/epub3-to-pef/src/main/resources/META-INF \
 	modules/epub3-to-pef/src/main/resources/xml \
 	modules/epub3-to-pef/src/main/resources/xml/xproc \
-	modules/epub3-to-pef/src/main/resources/xml/xslt \
-	modules/epub3-to-pef/doc
+	modules/epub3-to-pef/src/main/resources/xml/xslt

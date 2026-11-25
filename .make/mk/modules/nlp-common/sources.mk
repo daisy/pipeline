@@ -1,4 +1,20 @@
-modules/nlp-common/.test modules/nlp-common/.install modules/nlp-common/.install-doc $(TARGET_DIR)/state/modules/nlp-common/modified-since-release_ : \
+modules/nlp-common/.test : \
+	modules/nlp-common/src/test/resources/epub3_test.html \
+	modules/nlp-common/src/test/resources/zedai_test.xml \
+	modules/nlp-common/src/test/resources/dtbook_test.xml \
+	modules/nlp-common/src/test/java/org/daisy/pipeline/nlp/FrenchCategorizerTest.java \
+	modules/nlp-common/src/test/java/org/daisy/pipeline/nlp/RuledCategorizerTest.java \
+	modules/nlp-common/src/test/java/org/daisy/pipeline/nlp/calabash/impl/ActualFilesTest.java \
+	modules/nlp-common/src/test/java/org/daisy/pipeline/nlp/calabash/impl/SegmentsPrettyPrinter.java \
+	modules/nlp-common/src/test/java/org/daisy/pipeline/nlp/calabash/impl/DummyLexer.java \
+	modules/nlp-common/src/test/java/org/daisy/pipeline/nlp/calabash/impl/BreakDetectTest.java \
+	modules/nlp-common/src/test/java/org/daisy/pipeline/nlp/calabash/impl/StringComposerTest.java \
+	modules/nlp-common/src/test/java/org/daisy/pipeline/nlp/PrefixMatchTest.java \
+	modules/nlp-common/src/test/java/org/daisy/pipeline/nlp/lexing/ruled/impl/LexingTest.java \
+	modules/nlp-common/src/test/java/org/daisy/pipeline/nlp/lexing/ruled/impl/FrenchLexingTest.java \
+	modules/nlp-common/src/test/java/org/daisy/pipeline/nlp/lexing/light/impl/LightLexingTest.java \
+	modules/nlp-common/src/test/java/org/daisy/pipeline/nlp/lexing/omni/impl/OmnilangTest.java \
+	modules/nlp-common/src/test/xprocspec/reshape.xprocspec \
 	modules/nlp-common/src/main/resources/META-INF/catalog.xml \
 	modules/nlp-common/src/main/resources/xml/break-detect.xpl \
 	modules/nlp-common/src/main/resources/xml/distribute-sentences.xsl \
@@ -45,23 +61,6 @@ modules/nlp-common/.test modules/nlp-common/.install modules/nlp-common/.install
 	modules/nlp-common/src/main/java/org/daisy/pipeline/nlp/lexing/LexService.java \
 	modules/nlp-common/src/main/java/org/daisy/pipeline/nlp/lexing/light/impl/LightLexer.java \
 	modules/nlp-common/src/main/java/org/daisy/pipeline/nlp/lexing/omni/impl/OmnilangLexer.java
-modules/nlp-common/.test modules/nlp-common/.install-doc : \
-	modules/nlp-common/src/test/resources/epub3_test.html \
-	modules/nlp-common/src/test/resources/zedai_test.xml \
-	modules/nlp-common/src/test/resources/dtbook_test.xml \
-	modules/nlp-common/src/test/java/org/daisy/pipeline/nlp/FrenchCategorizerTest.java \
-	modules/nlp-common/src/test/java/org/daisy/pipeline/nlp/RuledCategorizerTest.java \
-	modules/nlp-common/src/test/java/org/daisy/pipeline/nlp/calabash/impl/ActualFilesTest.java \
-	modules/nlp-common/src/test/java/org/daisy/pipeline/nlp/calabash/impl/SegmentsPrettyPrinter.java \
-	modules/nlp-common/src/test/java/org/daisy/pipeline/nlp/calabash/impl/DummyLexer.java \
-	modules/nlp-common/src/test/java/org/daisy/pipeline/nlp/calabash/impl/BreakDetectTest.java \
-	modules/nlp-common/src/test/java/org/daisy/pipeline/nlp/calabash/impl/StringComposerTest.java \
-	modules/nlp-common/src/test/java/org/daisy/pipeline/nlp/PrefixMatchTest.java \
-	modules/nlp-common/src/test/java/org/daisy/pipeline/nlp/lexing/ruled/impl/LexingTest.java \
-	modules/nlp-common/src/test/java/org/daisy/pipeline/nlp/lexing/ruled/impl/FrenchLexingTest.java \
-	modules/nlp-common/src/test/java/org/daisy/pipeline/nlp/lexing/light/impl/LightLexingTest.java \
-	modules/nlp-common/src/test/java/org/daisy/pipeline/nlp/lexing/omni/impl/OmnilangTest.java \
-	modules/nlp-common/src/test/xprocspec/reshape.xprocspec
 .make/mk/modules/nlp-common/sources.mk : \
 	modules/nlp-common/src \
 	modules/nlp-common/src/test \

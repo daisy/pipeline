@@ -22,6 +22,7 @@ modules/common-utils/.test modules/common-utils/.install modules/common-utils/.i
 	modules/common-utils/src/main/java/org/daisy/pipeline/common/calabash/impl/LogError.java \
 	modules/common-utils/src/main/java/org/daisy/pipeline/common/calabash/impl/ChunkerStep.java \
 	modules/common-utils/src/main/java/org/daisy/pipeline/common/calabash/impl/Error.java \
+	modules/common-utils/src/main/java/org/daisy/pipeline/common/LanguageNormalizer.java \
 	modules/common-utils/src/main/java/org/daisy/pipeline/common/saxon/impl/NormalizeLangDefinition.java \
 	modules/common-utils/src/main/java/org/daisy/pipeline/common/saxon/impl/ErrorDefinition.java \
 	modules/common-utils/src/main/java/org/daisy/pipeline/common/saxon/impl/DateTimeParser.java \

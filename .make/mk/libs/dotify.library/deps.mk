@@ -1,4 +1,4 @@
-libs/dotify.library/VERSION := 1.0.9-SNAPSHOT
+libs/dotify.library/VERSION := 1.0.11-SNAPSHOT
 
 $(TARGET_DIR)/state/libs/dotify.library/last-tested : $(TARGET_DIR)/state/%/last-tested : %/.test | .group-eval
 	+$(EVAL) mkdirs("$(dir $@)"); touch("$@");
@@ -9,7 +9,7 @@ libs/dotify.library/.test : | .gradle-init .group-eval
 
 libs/dotify.library/.test : %/.test : %/build.gradle %/gradle.properties %/.dependencies
 
-$(MVN_LOCAL_REPOSITORY)/org/daisy/dotify/dotify.library/1.0.9-SNAPSHOT/dotify.library-1.0.9-SNAPSHOT.jar : libs/dotify.library/.install.jar
+$(MVN_LOCAL_REPOSITORY)/org/daisy/dotify/dotify.library/1.0.11-SNAPSHOT/dotify.library-1.0.11-SNAPSHOT.jar : libs/dotify.library/.install.jar
 	+$(EVAL) exit(new File("$@").exists());
 	+$(EVAL) touch("$@");
 
@@ -25,7 +25,7 @@ libs/dotify.library/.install : %/.install : %/build.gradle %/gradle.properties %
 .SECONDARY : libs/dotify.library/.dependencies
 libs/dotify.library/.dependencies :
 
-$(MVN_LOCAL_REPOSITORY)/org/daisy/dotify/dotify.library/1.0.9/dotify.library-1.0.9.jar : libs/dotify.library/.release
+$(MVN_LOCAL_REPOSITORY)/org/daisy/dotify/dotify.library/1.0.11/dotify.library-1.0.11.jar : libs/dotify.library/.release
 
 .SECONDARY : libs/dotify.library/.release
 libs/dotify.library/.release : | .gradle-init .group-eval

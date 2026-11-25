@@ -36,6 +36,7 @@ modules/dtbook-to-daisy3/.test modules/dtbook-to-daisy3/.install-doc : \
 	modules/dtbook-to-daisy3/src/test/resources/samples/shuffled_1449_dune_herbert.xml \
 	modules/dtbook-to-daisy3/src/test/java/XProcSpecTest.java \
 	modules/dtbook-to-daisy3/src/test/java/org/daisy/pipeline/dtbook2daisy3/FullConversionTest.java \
+	modules/dtbook-to-daisy3/src/test/java/MockEncoder.java \
 	modules/dtbook-to-daisy3/src/test/xprocspec/test_dtbook-to-daisy3.xprocspec \
 	modules/dtbook-to-daisy3/src/test/xprocspec/test_dtbook-to-daisy3.script.xprocspec
 modules/dtbook-to-daisy3/.install-doc : \

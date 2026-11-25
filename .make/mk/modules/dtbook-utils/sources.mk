@@ -1,4 +1,38 @@
-modules/dtbook-utils/.test modules/dtbook-utils/.install modules/dtbook-utils/.install-doc $(TARGET_DIR)/state/modules/dtbook-utils/modified-since-release_ : \
+modules/dtbook-utils/.test : \
+	modules/dtbook-utils/src/test/resources/logback.xml \
+	modules/dtbook-utils/src/test/resources/test6.css \
+	modules/dtbook-utils/src/test/resources/test7.css \
+	modules/dtbook-utils/src/test/resources/invalid-doctype.xml \
+	modules/dtbook-utils/src/test/resources/test5.css \
+	modules/dtbook-utils/src/test/resources/dtbook.2005.basic.css \
+	modules/dtbook-utils/src/test/resources/test4.css \
+	modules/dtbook-utils/src/test/resources/test1.css \
+	modules/dtbook-utils/src/test/resources/MathML_Sample2.xml \
+	modules/dtbook-utils/src/test/resources/dtbook110.xml \
+	modules/dtbook-utils/src/test/resources/test3.css \
+	modules/dtbook-utils/src/test/resources/test2.css \
+	modules/dtbook-utils/src/test/resources/lexicon.pls \
+	modules/dtbook-utils/src/test/resources/font.ttf \
+	modules/dtbook-utils/src/test/resources/test10.css \
+	modules/dtbook-utils/src/test/resources/nativemathml.xml \
+	modules/dtbook-utils/src/test/resources/test11.css \
+	modules/dtbook-utils/src/test/resources/style.css \
+	modules/dtbook-utils/src/test/resources/dtbook_valid_2005-3.xml \
+	modules/dtbook-utils/src/test/resources/valentin.jpg \
+	modules/dtbook-utils/src/test/resources/dtbook_valid_2005-2.xml \
+	modules/dtbook-utils/src/test/resources/dtbook_not_well_formed.xml \
+	modules/dtbook-utils/src/test/resources/hauy_valid.xml \
+	modules/dtbook-utils/src/test/resources/test9.css \
+	modules/dtbook-utils/src/test/resources/dtbook-with-stylesheets.xml \
+	modules/dtbook-utils/src/test/resources/test8.css \
+	modules/dtbook-utils/src/test/resources/image.png \
+	modules/dtbook-utils/src/test/java/XProcSpecTest.java \
+	modules/dtbook-utils/src/test/xprocspec/test_dtd_catalog.xprocspec \
+	modules/dtbook-utils/src/test/xprocspec/test_validate.xprocspec \
+	modules/dtbook-utils/src/test/xprocspec/test_dtbook-validator.script.xprocspec \
+	modules/dtbook-utils/src/test/xprocspec/test_dtbook-to-mods-meta.xprocspec \
+	modules/dtbook-utils/src/test/xprocspec/test_load.xprocspec \
+	modules/dtbook-utils/src/test/xprocspec/test_upgrade.xprocspec \
 	modules/dtbook-utils/src/main/resources/css/default-speech.scss \
 	modules/dtbook-utils/src/main/resources/META-INF/catalog.xml \
 	modules/dtbook-utils/src/main/resources/xml/validate-dtbook/dtbook-validator.store.xpl \
@@ -37,47 +71,6 @@ modules/dtbook-utils/.test modules/dtbook-utils/.install modules/dtbook-utils/.i
 	modules/dtbook-utils/src/main/resources/xml/merge-dtbook/merge-dtbook.xsl \
 	modules/dtbook-utils/src/main/resources/xml/merge-dtbook/merge-dtbook.xpl \
 	modules/dtbook-utils/src/main/resources/xml/dtbook-utils-library.xpl
-modules/dtbook-utils/.test modules/dtbook-utils/.install-doc : \
-	modules/dtbook-utils/src/test/resources/logback.xml \
-	modules/dtbook-utils/src/test/resources/test6.css \
-	modules/dtbook-utils/src/test/resources/test7.css \
-	modules/dtbook-utils/src/test/resources/invalid-doctype.xml \
-	modules/dtbook-utils/src/test/resources/test5.css \
-	modules/dtbook-utils/src/test/resources/dtbook.2005.basic.css \
-	modules/dtbook-utils/src/test/resources/test4.css \
-	modules/dtbook-utils/src/test/resources/test1.css \
-	modules/dtbook-utils/src/test/resources/MathML_Sample2.xml \
-	modules/dtbook-utils/src/test/resources/dtbook110.xml \
-	modules/dtbook-utils/src/test/resources/test3.css \
-	modules/dtbook-utils/src/test/resources/test2.css \
-	modules/dtbook-utils/src/test/resources/lexicon.pls \
-	modules/dtbook-utils/src/test/resources/font.ttf \
-	modules/dtbook-utils/src/test/resources/test10.css \
-	modules/dtbook-utils/src/test/resources/nativemathml.xml \
-	modules/dtbook-utils/src/test/resources/test11.css \
-	modules/dtbook-utils/src/test/resources/style.css \
-	modules/dtbook-utils/src/test/resources/dtbook_valid_2005-3.xml \
-	modules/dtbook-utils/src/test/resources/valentin.jpg \
-	modules/dtbook-utils/src/test/resources/dtbook_valid_2005-2.xml \
-	modules/dtbook-utils/src/test/resources/dtbook_not_well_formed.xml \
-	modules/dtbook-utils/src/test/resources/hauy_valid.xml \
-	modules/dtbook-utils/src/test/resources/test9.css \
-	modules/dtbook-utils/src/test/resources/dtbook-with-stylesheets.xml \
-	modules/dtbook-utils/src/test/resources/test8.css \
-	modules/dtbook-utils/src/test/resources/image.png \
-	modules/dtbook-utils/src/test/java/XProcSpecTest.java \
-	modules/dtbook-utils/src/test/xprocspec/test_dtd_catalog.xprocspec \
-	modules/dtbook-utils/src/test/xprocspec/test_validate.xprocspec \
-	modules/dtbook-utils/src/test/xprocspec/test_dtbook-validator.script.xprocspec \
-	modules/dtbook-utils/src/test/xprocspec/test_dtbook-to-mods-meta.xprocspec \
-	modules/dtbook-utils/src/test/xprocspec/test_load.xprocspec \
-	modules/dtbook-utils/src/test/xprocspec/test_upgrade.xprocspec
-modules/dtbook-utils/.install-doc : \
-	modules/dtbook-utils/doc/dtbook-validator.md \
-	modules/dtbook-utils/doc/routines.md \
-	modules/dtbook-utils/doc/dtbook-validator-dev-notes.md \
-	modules/dtbook-utils/doc/index.md \
-	modules/dtbook-utils/doc/dtbook-cleaner.md
 .make/mk/modules/dtbook-utils/sources.mk : \
 	modules/dtbook-utils/src \
 	modules/dtbook-utils/src/test \
@@ -99,5 +92,4 @@ modules/dtbook-utils/.install-doc : \
 	modules/dtbook-utils/src/main/resources/xml/break-detect \
 	modules/dtbook-utils/src/main/resources/xml/upgrade-dtbook \
 	modules/dtbook-utils/src/main/resources/xml/dtd \
-	modules/dtbook-utils/src/main/resources/xml/merge-dtbook \
-	modules/dtbook-utils/doc
+	modules/dtbook-utils/src/main/resources/xml/merge-dtbook

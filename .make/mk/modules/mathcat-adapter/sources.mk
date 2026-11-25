@@ -141,6 +141,7 @@ modules/mathcat-adapter/.test modules/mathcat-adapter/.install-doc : \
 	modules/mathcat-adapter/src/test/xspec/test_asciimath-to-ssml.xspec \
 	modules/mathcat-adapter/src/test/resources/logback.xml \
 	modules/mathcat-adapter/src/test/java/XProcSpecTest.java \
+	modules/mathcat-adapter/src/test/xprocspec/test_mathml-to-braille.xprocspec \
 	modules/mathcat-adapter/src/test/xprocspec/test_mathml-to-ssml.xprocspec
 .make/mk/modules/mathcat-adapter/sources.mk : \
 	modules/mathcat-adapter/src \

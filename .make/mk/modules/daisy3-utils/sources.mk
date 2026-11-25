@@ -1,70 +1,4 @@
-modules/daisy3-utils/.test modules/daisy3-utils/.install modules/daisy3-utils/.install-doc $(TARGET_DIR)/state/modules/daisy3-utils/modified-since-release_ : \
-	modules/daisy3-utils/src/main/resources/META-INF/catalog.xml \
-	modules/daisy3-utils/src/main/resources/xml/daisy3-library.xpl \
-	modules/daisy3-utils/src/main/resources/xml/validate/nimas-fileset-validator.script.xpl \
-	modules/daisy3-utils/src/main/resources/xml/validate/schema/sch/package-doc-with-mathml.sch \
-	modules/daisy3-utils/src/main/resources/xml/validate/schema/sch/package-doc-without-mathml.sch \
-	modules/daisy3-utils/src/main/resources/xml/validate/schema/sch/mod/package-doc-common.sch \
-	modules/daisy3-utils/src/main/resources/xml/validate/schema/sch/mod/package-doc-without-mathml-mod.sch \
-	modules/daisy3-utils/src/main/resources/xml/validate/schema/sch/mod/package-doc-with-mathml-mod.sch \
-	modules/daisy3-utils/src/main/resources/xml/validate/schema/rng/package-doc-1.2.rng \
-	modules/daisy3-utils/src/main/resources/xml/validate/schema/rng/mod/datatypes.rng \
-	modules/daisy3-utils/src/main/resources/xml/validate/schema/rng/mod/attributes.rng \
-	modules/daisy3-utils/src/main/resources/xml/validate/nimas-fileset-validator.validate.xpl \
-	modules/daisy3-utils/src/main/resources/xml/validate/nimas-fileset-validator.validate-package-doc.xpl \
-	modules/daisy3-utils/src/main/resources/xml/validate/nimas-fileset-validator.fileset-filter.xpl \
-	modules/daisy3-utils/src/main/resources/xml/validate/nimas-fileset-validator.store.xpl \
-	modules/daisy3-utils/src/main/resources/xml/daisy3-upgrader.script.xpl \
-	modules/daisy3-utils/src/main/resources/xml/internal/ncx/1.1.0-to-2005-1.xsl \
-	modules/daisy3-utils/src/main/resources/xml/internal/ncx/create-ncx.xpl \
-	modules/daisy3-utils/src/main/resources/xml/internal/ncx/create-ncx.xsl \
-	modules/daisy3-utils/src/main/resources/xml/internal/ncx/update-links.xpl \
-	modules/daisy3-utils/src/main/resources/xml/internal/ncx/update-links.xsl \
-	modules/daisy3-utils/src/main/resources/xml/internal/upgrade.xpl \
-	modules/daisy3-utils/src/main/resources/xml/internal/audio-transcode-update-opf.xsl \
-	modules/daisy3-utils/src/main/resources/xml/internal/resources/create-res-file.xpl \
-	modules/daisy3-utils/src/main/resources/xml/internal/resources/resources.res \
-	modules/daisy3-utils/src/main/resources/xml/internal/resources/update-links.xpl \
-	modules/daisy3-utils/src/main/resources/xml/internal/resources/update-links.xsl \
-	modules/daisy3-utils/src/main/resources/xml/internal/dtbook/fix-dtbook-structure.xsl \
-	modules/daisy3-utils/src/main/resources/xml/internal/dtbook/prepare-dtbook.xpl \
-	modules/daisy3-utils/src/main/resources/xml/internal/smils/fill-end-attrs.xsl \
-	modules/daisy3-utils/src/main/resources/xml/internal/smils/add-elapsed-time.xpl \
-	modules/daisy3-utils/src/main/resources/xml/internal/smils/add-smilrefs.xpl \
-	modules/daisy3-utils/src/main/resources/xml/internal/smils/1.1.0-to-2005-1.xsl \
-	modules/daisy3-utils/src/main/resources/xml/internal/smils/add-smilrefs.xsl \
-	modules/daisy3-utils/src/main/resources/xml/internal/smils/add-ids.xsl \
-	modules/daisy3-utils/src/main/resources/xml/internal/smils/create-daisy3-smils.xpl \
-	modules/daisy3-utils/src/main/resources/xml/internal/smils/add-smilrefs-audio-only.xsl \
-	modules/daisy3-utils/src/main/resources/xml/internal/smils/audio-order.xsl \
-	modules/daisy3-utils/src/main/resources/xml/internal/smils/add-smilrefs-from-smils.xsl \
-	modules/daisy3-utils/src/main/resources/xml/internal/smils/copy-smilrefs.xsl \
-	modules/daisy3-utils/src/main/resources/xml/internal/smils/create-smils.xsl \
-	modules/daisy3-utils/src/main/resources/xml/internal/smils/compute-elapsed-time.xsl \
-	modules/daisy3-utils/src/main/resources/xml/internal/load/opf-to-fileset.xsl \
-	modules/daisy3-utils/src/main/resources/xml/internal/load/load.xpl \
-	modules/daisy3-utils/src/main/resources/xml/internal/audio-transcode.xpl \
-	modules/daisy3-utils/src/main/resources/xml/internal/tts/dtbook-semantic-transform.xsl \
-	modules/daisy3-utils/src/main/resources/xml/internal/tts/dtbook-annotating.xsl \
-	modules/daisy3-utils/src/main/resources/xml/internal/tts/dtbook-to-ssml.xpl \
-	modules/daisy3-utils/src/main/resources/xml/internal/tts/tts-for-dtbook.xpl \
-	modules/daisy3-utils/src/main/resources/xml/internal/opf/compute-total-time.xsl \
-	modules/daisy3-utils/src/main/resources/xml/internal/opf/create-opf.xsl \
-	modules/daisy3-utils/src/main/resources/xml/internal/opf/1.0.1-to-1.2.xsl \
-	modules/daisy3-utils/src/main/resources/xml/internal/opf/create-daisy3-opf.xpl \
-	modules/daisy3-utils/src/main/resources/xml/internal/opf/update-links.xpl \
-	modules/daisy3-utils/src/main/resources/xml/internal/opf/update-links.xsl \
-	modules/daisy3-utils/src/main/resources/xml/internal/update-links.xpl \
-	modules/daisy3-utils/src/main/resources/xml/dtd/ncx110.dtd \
-	modules/daisy3-utils/src/main/resources/xml/dtd/resource110.dtd \
-	modules/daisy3-utils/src/main/resources/xml/dtd/oeb12.ent \
-	modules/daisy3-utils/src/main/resources/xml/dtd/oebpkg12.dtd \
-	modules/daisy3-utils/src/main/resources/xml/dtd/oebpkg101.dtd \
-	modules/daisy3-utils/src/main/resources/xml/dtd/ncx-2005-1.dtd \
-	modules/daisy3-utils/src/main/resources/xml/dtd/resource-2005-1.dtd \
-	modules/daisy3-utils/src/main/resources/xml/dtd/oeb1.ent \
-	modules/daisy3-utils/src/main/resources/xml/daisy3-upgrader.xpl
-modules/daisy3-utils/.test modules/daisy3-utils/.install-doc : \
+modules/daisy3-utils/.test : \
 	modules/daisy3-utils/src/test/resources/logback.xml \
 	modules/daisy3-utils/src/test/resources/9781122334455NIMAS/9781122334455NIMAS.pdf \
 	modules/daisy3-utils/src/test/resources/9781122334455NIMAS/9781122334455NIMAS.xml \
@@ -270,12 +204,72 @@ modules/daisy3-utils/.test modules/daisy3-utils/.install-doc : \
 	modules/daisy3-utils/src/test/xprocspec/audio-transcode.xprocspec \
 	modules/daisy3-utils/src/test/xprocspec/nimas-fileset-validator.xprocspec \
 	modules/daisy3-utils/src/test/xprocspec/nimas-fileset-validator.script.xprocspec \
-	modules/daisy3-utils/src/test/xprocspec/upgrade.script.xprocspec
-modules/daisy3-utils/.install-doc : \
-	modules/daisy3-utils/doc/index.md \
-	modules/daisy3-utils/doc/daisy3-upgrader.md \
-	modules/daisy3-utils/doc/nimas-fileset-validator.md \
-	modules/daisy3-utils/doc/nimas-fileset-validator-dev-notes.md
+	modules/daisy3-utils/src/test/xprocspec/upgrade.script.xprocspec \
+	modules/daisy3-utils/src/main/resources/META-INF/catalog.xml \
+	modules/daisy3-utils/src/main/resources/xml/daisy3-library.xpl \
+	modules/daisy3-utils/src/main/resources/xml/validate/nimas-fileset-validator.script.xpl \
+	modules/daisy3-utils/src/main/resources/xml/validate/schema/sch/package-doc-with-mathml.sch \
+	modules/daisy3-utils/src/main/resources/xml/validate/schema/sch/package-doc-without-mathml.sch \
+	modules/daisy3-utils/src/main/resources/xml/validate/schema/sch/mod/package-doc-common.sch \
+	modules/daisy3-utils/src/main/resources/xml/validate/schema/sch/mod/package-doc-without-mathml-mod.sch \
+	modules/daisy3-utils/src/main/resources/xml/validate/schema/sch/mod/package-doc-with-mathml-mod.sch \
+	modules/daisy3-utils/src/main/resources/xml/validate/schema/rng/package-doc-1.2.rng \
+	modules/daisy3-utils/src/main/resources/xml/validate/schema/rng/mod/datatypes.rng \
+	modules/daisy3-utils/src/main/resources/xml/validate/schema/rng/mod/attributes.rng \
+	modules/daisy3-utils/src/main/resources/xml/validate/nimas-fileset-validator.validate.xpl \
+	modules/daisy3-utils/src/main/resources/xml/validate/nimas-fileset-validator.validate-package-doc.xpl \
+	modules/daisy3-utils/src/main/resources/xml/validate/nimas-fileset-validator.fileset-filter.xpl \
+	modules/daisy3-utils/src/main/resources/xml/validate/nimas-fileset-validator.store.xpl \
+	modules/daisy3-utils/src/main/resources/xml/daisy3-upgrader.script.xpl \
+	modules/daisy3-utils/src/main/resources/xml/internal/ncx/1.1.0-to-2005-1.xsl \
+	modules/daisy3-utils/src/main/resources/xml/internal/ncx/create-ncx.xpl \
+	modules/daisy3-utils/src/main/resources/xml/internal/ncx/create-ncx.xsl \
+	modules/daisy3-utils/src/main/resources/xml/internal/ncx/update-links.xpl \
+	modules/daisy3-utils/src/main/resources/xml/internal/ncx/update-links.xsl \
+	modules/daisy3-utils/src/main/resources/xml/internal/upgrade.xpl \
+	modules/daisy3-utils/src/main/resources/xml/internal/audio-transcode-update-opf.xsl \
+	modules/daisy3-utils/src/main/resources/xml/internal/resources/create-res-file.xpl \
+	modules/daisy3-utils/src/main/resources/xml/internal/resources/resources.res \
+	modules/daisy3-utils/src/main/resources/xml/internal/resources/update-links.xpl \
+	modules/daisy3-utils/src/main/resources/xml/internal/resources/update-links.xsl \
+	modules/daisy3-utils/src/main/resources/xml/internal/dtbook/fix-dtbook-structure.xsl \
+	modules/daisy3-utils/src/main/resources/xml/internal/dtbook/prepare-dtbook.xpl \
+	modules/daisy3-utils/src/main/resources/xml/internal/smils/fill-end-attrs.xsl \
+	modules/daisy3-utils/src/main/resources/xml/internal/smils/add-elapsed-time.xpl \
+	modules/daisy3-utils/src/main/resources/xml/internal/smils/add-smilrefs.xpl \
+	modules/daisy3-utils/src/main/resources/xml/internal/smils/1.1.0-to-2005-1.xsl \
+	modules/daisy3-utils/src/main/resources/xml/internal/smils/add-smilrefs.xsl \
+	modules/daisy3-utils/src/main/resources/xml/internal/smils/add-ids.xsl \
+	modules/daisy3-utils/src/main/resources/xml/internal/smils/create-daisy3-smils.xpl \
+	modules/daisy3-utils/src/main/resources/xml/internal/smils/add-smilrefs-audio-only.xsl \
+	modules/daisy3-utils/src/main/resources/xml/internal/smils/audio-order.xsl \
+	modules/daisy3-utils/src/main/resources/xml/internal/smils/add-smilrefs-from-smils.xsl \
+	modules/daisy3-utils/src/main/resources/xml/internal/smils/copy-smilrefs.xsl \
+	modules/daisy3-utils/src/main/resources/xml/internal/smils/create-smils.xsl \
+	modules/daisy3-utils/src/main/resources/xml/internal/smils/compute-elapsed-time.xsl \
+	modules/daisy3-utils/src/main/resources/xml/internal/load/opf-to-fileset.xsl \
+	modules/daisy3-utils/src/main/resources/xml/internal/load/load.xpl \
+	modules/daisy3-utils/src/main/resources/xml/internal/audio-transcode.xpl \
+	modules/daisy3-utils/src/main/resources/xml/internal/tts/dtbook-semantic-transform.xsl \
+	modules/daisy3-utils/src/main/resources/xml/internal/tts/dtbook-annotating.xsl \
+	modules/daisy3-utils/src/main/resources/xml/internal/tts/dtbook-to-ssml.xpl \
+	modules/daisy3-utils/src/main/resources/xml/internal/tts/tts-for-dtbook.xpl \
+	modules/daisy3-utils/src/main/resources/xml/internal/opf/compute-total-time.xsl \
+	modules/daisy3-utils/src/main/resources/xml/internal/opf/create-opf.xsl \
+	modules/daisy3-utils/src/main/resources/xml/internal/opf/1.0.1-to-1.2.xsl \
+	modules/daisy3-utils/src/main/resources/xml/internal/opf/create-daisy3-opf.xpl \
+	modules/daisy3-utils/src/main/resources/xml/internal/opf/update-links.xpl \
+	modules/daisy3-utils/src/main/resources/xml/internal/opf/update-links.xsl \
+	modules/daisy3-utils/src/main/resources/xml/internal/update-links.xpl \
+	modules/daisy3-utils/src/main/resources/xml/dtd/ncx110.dtd \
+	modules/daisy3-utils/src/main/resources/xml/dtd/resource110.dtd \
+	modules/daisy3-utils/src/main/resources/xml/dtd/oeb12.ent \
+	modules/daisy3-utils/src/main/resources/xml/dtd/oebpkg12.dtd \
+	modules/daisy3-utils/src/main/resources/xml/dtd/oebpkg101.dtd \
+	modules/daisy3-utils/src/main/resources/xml/dtd/ncx-2005-1.dtd \
+	modules/daisy3-utils/src/main/resources/xml/dtd/resource-2005-1.dtd \
+	modules/daisy3-utils/src/main/resources/xml/dtd/oeb1.ent \
+	modules/daisy3-utils/src/main/resources/xml/daisy3-upgrader.xpl
 .make/mk/modules/daisy3-utils/sources.mk : \
 	modules/daisy3-utils/src \
 	modules/daisy3-utils/src/test \
@@ -308,5 +302,4 @@ modules/daisy3-utils/.install-doc : \
 	modules/daisy3-utils/src/main/resources/xml/internal/load \
 	modules/daisy3-utils/src/main/resources/xml/internal/tts \
 	modules/daisy3-utils/src/main/resources/xml/internal/opf \
-	modules/daisy3-utils/src/main/resources/xml/dtd \
-	modules/daisy3-utils/doc
+	modules/daisy3-utils/src/main/resources/xml/dtd

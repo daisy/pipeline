@@ -9,7 +9,8 @@ modules/dtbook-to-ebraille/.test modules/dtbook-to-ebraille/.install modules/dtb
 	modules/dtbook-to-ebraille/src/main/java/org/daisy/pipeline/dtbook_to_ebraille/calabash/impl/DTBookInsertSyncPointsStep.java
 modules/dtbook-to-ebraille/.test modules/dtbook-to-ebraille/.install-doc : \
 	modules/dtbook-to-ebraille/src/test/resources/logback.xml \
-	modules/dtbook-to-ebraille/src/test/java/XProcSpecTest.java
+	modules/dtbook-to-ebraille/src/test/java/XProcSpecTest.java \
+	modules/dtbook-to-ebraille/src/test/xprocspec/test_dtbook-to-ebraille.xprocspec
 modules/dtbook-to-ebraille/.install-doc : \
 	modules/dtbook-to-ebraille/doc/index.md
 .make/mk/modules/dtbook-to-ebraille/sources.mk : \
@@ -17,6 +18,7 @@ modules/dtbook-to-ebraille/.install-doc : \
 	modules/dtbook-to-ebraille/src/test \
 	modules/dtbook-to-ebraille/src/test/resources \
 	modules/dtbook-to-ebraille/src/test/java \
+	modules/dtbook-to-ebraille/src/test/xprocspec \
 	modules/dtbook-to-ebraille/src/main \
 	modules/dtbook-to-ebraille/src/main/resources \
 	modules/dtbook-to-ebraille/src/main/resources/META-INF \

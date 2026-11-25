@@ -1,4 +1,27 @@
-framework/common-utils/.test framework/common-utils/.install framework/common-utils/.install-doc $(TARGET_DIR)/state/framework/common-utils/modified-since-release_ : \
+framework/common-utils/.test : \
+	framework/common-utils/src/test/resources/logback.xml \
+	framework/common-utils/src/test/resources/dir/subdir/file3 \
+	framework/common-utils/src/test/resources/dir/file\ 2 \
+	framework/common-utils/src/test/resources/dir/file1 \
+	framework/common-utils/src/test/java/org/daisy/common/file/URLsTest.java \
+	framework/common-utils/src/test/java/org/daisy/common/file/MockFile.java \
+	framework/common-utils/src/test/java/org/daisy/common/shell/BinaryFinderTest.java \
+	framework/common-utils/src/test/java/org/daisy/common/fuzzy/InferenceEngineTest.java \
+	framework/common-utils/src/test/java/org/daisy/common/fuzzy/FuzzySetTest.java \
+	framework/common-utils/src/test/java/org/daisy/common/fuzzy/InferenceEngineBenchmarksTest.java \
+	framework/common-utils/src/test/java/org/daisy/common/fuzzy/MembershipFunctionsTest.java \
+	framework/common-utils/src/test/java/org/daisy/common/fuzzy/FuzzyVariableTest.java \
+	framework/common-utils/src/test/java/org/daisy/common/zip/ZipUtilsTest.java \
+	framework/common-utils/src/test/java/org/daisy/common/priority/PriorityTest.java \
+	framework/common-utils/src/test/java/org/daisy/common/priority/PrioritizableRunnableTest.java \
+	framework/common-utils/src/test/java/org/daisy/common/priority/PrioritizableComparatorTest.java \
+	framework/common-utils/src/test/java/org/daisy/common/priority/UpdatablePriorityBlockingQueueTest.java \
+	framework/common-utils/src/test/java/org/daisy/common/priority/timetracking/LinearTimeNormalizerTest.java \
+	framework/common-utils/src/test/java/org/daisy/common/priority/timetracking/TimeTrackerTest.java \
+	framework/common-utils/src/test/java/org/daisy/common/priority/timetracking/TimeTrackingTest.java \
+	framework/common-utils/src/test/java/org/daisy/common/priority/timetracking/TimeStatsTest.java \
+	framework/common-utils/src/test/java/URLsTest.java \
+	framework/common-utils/src/test/java/PatternMatcher.java \
 	framework/common-utils/src/main/resources/org/daisy/pipeline/logging/jul-to-slf4j.xml \
 	framework/common-utils/src/main/java/org/daisy/common/stax/DelegatingXMLStreamReader.java \
 	framework/common-utils/src/main/java/org/daisy/common/stax/DelegatingXMLStreamWriter.java \
@@ -65,30 +88,6 @@ framework/common-utils/.test framework/common-utils/.install framework/common-ut
 	framework/common-utils/src/main/java/org/daisy/common/transform/XMLOutputValue.java \
 	framework/common-utils/src/main/java/org/daisy/common/transform/TransformerException.java \
 	framework/common-utils/src/main/java/org/daisy/common/logging/impl/JulToSlf4jBridgeSetup.java
-framework/common-utils/.test framework/common-utils/.install-doc : \
-	framework/common-utils/src/test/resources/logback.xml \
-	framework/common-utils/src/test/resources/dir/subdir/file3 \
-	framework/common-utils/src/test/resources/dir/file\ 2 \
-	framework/common-utils/src/test/resources/dir/file1 \
-	framework/common-utils/src/test/java/org/daisy/common/file/URLsTest.java \
-	framework/common-utils/src/test/java/org/daisy/common/file/MockFile.java \
-	framework/common-utils/src/test/java/org/daisy/common/shell/BinaryFinderTest.java \
-	framework/common-utils/src/test/java/org/daisy/common/fuzzy/InferenceEngineTest.java \
-	framework/common-utils/src/test/java/org/daisy/common/fuzzy/FuzzySetTest.java \
-	framework/common-utils/src/test/java/org/daisy/common/fuzzy/InferenceEngineBenchmarksTest.java \
-	framework/common-utils/src/test/java/org/daisy/common/fuzzy/MembershipFunctionsTest.java \
-	framework/common-utils/src/test/java/org/daisy/common/fuzzy/FuzzyVariableTest.java \
-	framework/common-utils/src/test/java/org/daisy/common/zip/ZipUtilsTest.java \
-	framework/common-utils/src/test/java/org/daisy/common/priority/PriorityTest.java \
-	framework/common-utils/src/test/java/org/daisy/common/priority/PrioritizableRunnableTest.java \
-	framework/common-utils/src/test/java/org/daisy/common/priority/PrioritizableComparatorTest.java \
-	framework/common-utils/src/test/java/org/daisy/common/priority/UpdatablePriorityBlockingQueueTest.java \
-	framework/common-utils/src/test/java/org/daisy/common/priority/timetracking/LinearTimeNormalizerTest.java \
-	framework/common-utils/src/test/java/org/daisy/common/priority/timetracking/TimeTrackerTest.java \
-	framework/common-utils/src/test/java/org/daisy/common/priority/timetracking/TimeTrackingTest.java \
-	framework/common-utils/src/test/java/org/daisy/common/priority/timetracking/TimeStatsTest.java \
-	framework/common-utils/src/test/java/URLsTest.java \
-	framework/common-utils/src/test/java/PatternMatcher.java
 .make/mk/framework/common-utils/sources.mk : \
 	framework/common-utils/src \
 	framework/common-utils/src/test \
