@@ -36,6 +36,7 @@ modules/tts-common/.test modules/tts-common/.install modules/tts-common/.install
 	modules/tts-common/src/main/java/org/daisy/pipeline/tts/AudioFootprintMonitor.java \
 	modules/tts-common/src/main/java/org/daisy/pipeline/tts/Voice.java \
 	modules/tts-common/src/main/java/org/daisy/pipeline/tts/TimedTTSExecutor.java \
+	modules/tts-common/src/main/java/org/daisy/pipeline/tts/AbstractTTSService.java \
 	modules/tts-common/src/main/java/org/daisy/pipeline/tts/StructuredSSMLSplitter.java \
 	modules/tts-common/src/main/java/org/daisy/pipeline/tts/config/AnnotationsConfigExtension.java \
 	modules/tts-common/src/main/java/org/daisy/pipeline/tts/config/VoiceConfigExtension.java \

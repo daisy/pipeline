@@ -1567,6 +1567,7 @@ libs/dotify.library/.test : \
 	libs/dotify.library/integrationtest/org/daisy/dotify/formatter/test/resource-files/dp2/block-underline-with-child-block-expected.pef \
 	libs/dotify.library/integrationtest/org/daisy/dotify/formatter/test/resource-files/dp2/multi-line-header-partly-empty-expected.pef \
 	libs/dotify.library/integrationtest/org/daisy/dotify/formatter/test/resource-files/obfl-input-content-items-fallback.obfl \
+	libs/dotify.library/integrationtest/org/daisy/dotify/formatter/test/resource-files/external-reference7-expected.pef \
 	libs/dotify.library/integrationtest/org/daisy/dotify/formatter/test/RowSpacingTest.java \
 	libs/dotify.library/integrationtest/org/daisy/dotify/formatter/test/PaddingTest.java \
 	libs/dotify.library/integrationtest/org/daisy/dotify/formatter/test/FieldTest.java \

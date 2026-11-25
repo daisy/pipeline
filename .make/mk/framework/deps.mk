@@ -40,4 +40,4 @@ $(TARGET_DIR)/state/framework/last-tested : \
 .SECONDARY : framework/.release
 framework/.release : | .maven-init .group-eval
 
-framework/.release :
+framework/.release : $(MVN_LOCAL_REPOSITORY)/org/daisy/libs/com.xmlcalabash/1.1.20-p21-98/com.xmlcalabash-1.1.20-p21-98.jar
