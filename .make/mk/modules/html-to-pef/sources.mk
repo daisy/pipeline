@@ -1,24 +1,18 @@
 modules/html-to-pef/.test modules/html-to-pef/.install modules/html-to-pef/.install-doc $(TARGET_DIR)/state/modules/html-to-pef/modified-since-release_ : \
-	modules/html-to-pef/src/main/resources/css/lists.xsl \
 	modules/html-to-pef/src/main/resources/css/tables.md \
 	modules/html-to-pef/src/main/resources/css/tables.xsl \
-	modules/html-to-pef/src/main/resources/css/default.scss \
 	modules/html-to-pef/src/main/resources/css/dotify.params \
 	modules/html-to-pef/src/main/resources/css/generate-toc.xsl \
 	modules/html-to-pef/src/main/resources/css/reset.css \
 	modules/html-to-pef/src/main/resources/css/medium.params \
 	modules/html-to-pef/src/main/resources/css/_legacy.scss \
-	modules/html-to-pef/src/main/resources/css/_notes.scss \
 	modules/html-to-pef/src/main/resources/css/definition-lists.xsl \
-	modules/html-to-pef/src/main/resources/css/_volume-breaking.scss \
 	modules/html-to-pef/src/main/resources/css/_tables.scss \
 	modules/html-to-pef/src/main/resources/css/_definition-lists.scss \
 	modules/html-to-pef/src/main/resources/css/_page-breaking.scss \
 	modules/html-to-pef/src/main/resources/css/generate-toc.md \
-	modules/html-to-pef/src/main/resources/css/volume-breaking.xsl \
 	modules/html-to-pef/src/main/resources/css/_generate-toc.scss \
 	modules/html-to-pef/src/main/resources/css/definition-lists.md \
-	modules/html-to-pef/src/main/resources/css/notes.xsl \
 	modules/html-to-pef/src/main/resources/META-INF/catalog.xml \
 	modules/html-to-pef/src/main/resources/xml/xproc/xml-to-pef.store.xpl \
 	modules/html-to-pef/src/main/resources/xml/xproc/html-to-pef.store.xpl \
@@ -27,8 +21,6 @@ modules/html-to-pef/.test modules/html-to-pef/.install modules/html-to-pef/.inst
 	modules/html-to-pef/src/main/resources/xml/xproc/library.xpl \
 	modules/html-to-pef/src/main/README.md
 modules/html-to-pef/.test modules/html-to-pef/.install-doc : \
-	modules/html-to-pef/src/test/xspec/leaf-sections.xspec \
-	modules/html-to-pef/src/test/xspec/leaf-sections_2.xspec \
 	modules/html-to-pef/src/test/resources/logback.xml \
 	modules/html-to-pef/src/test/resources/reset-test.html \
 	modules/html-to-pef/src/test/resources/images/alice09a.jpg \
@@ -57,7 +49,6 @@ modules/html-to-pef/.install-doc : \
 .make/mk/modules/html-to-pef/sources.mk : \
 	modules/html-to-pef/src \
 	modules/html-to-pef/src/test \
-	modules/html-to-pef/src/test/xspec \
 	modules/html-to-pef/src/test/resources \
 	modules/html-to-pef/src/test/resources/images \
 	modules/html-to-pef/src/test/java \

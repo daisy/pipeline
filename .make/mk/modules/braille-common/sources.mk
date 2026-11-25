@@ -6,6 +6,8 @@ modules/braille-common/.test modules/braille-common/.install modules/braille-com
 	modules/braille-common/src/main/resources/xml/select-by-base.xpl \
 	modules/braille-common/src/main/resources/xml/select-by-position.xpl \
 	modules/braille-common/src/main/resources/xml/data-types/transform-query.xml \
+	modules/braille-common/src/main/resources/xml/replaced-elements-to-braille.xsl \
+	modules/braille-common/src/main/resources/xml/replaced-elements-to-braille.xpl \
 	modules/braille-common/src/main/resources/xml/get-used-braille-codes.xsl \
 	modules/braille-common/src/main/resources/xml/abstract-block-translator.xsl \
 	modules/braille-common/src/main/resources/xml/expand-pseudo-elements.xsl \
@@ -40,6 +42,7 @@ modules/braille-common/.test modules/braille-common/.install modules/braille-com
 	modules/braille-common/src/main/java/org/daisy/pipeline/braille/common/Contextual.java \
 	modules/braille-common/src/main/java/org/daisy/pipeline/braille/common/WithSideEffect.java \
 	modules/braille-common/src/main/java/org/daisy/pipeline/braille/common/BrailleCode.java \
+	modules/braille-common/src/main/java/org/daisy/pipeline/braille/common/saxon/impl/ReplacedElementsBrailleTranslatorFunctionProvider.java \
 	modules/braille-common/src/main/java/org/daisy/pipeline/braille/common/saxon/impl/TextTransformDefinition.java \
 	modules/braille-common/src/main/java/org/daisy/pipeline/braille/common/saxon/impl/TransformDefinition.java \
 	modules/braille-common/src/main/java/org/daisy/pipeline/braille/common/saxon/impl/BrailleCodeFunctionProvider.java \
@@ -49,6 +52,7 @@ modules/braille-common/.test modules/braille-common/.install modules/braille-com
 	modules/braille-common/src/main/java/org/daisy/pipeline/braille/common/LazyValue.java \
 	modules/braille-common/src/main/java/org/daisy/pipeline/braille/common/ResourceResolver.java \
 	modules/braille-common/src/main/java/org/daisy/pipeline/braille/common/StandardNativePath.java \
+	modules/braille-common/src/main/java/org/daisy/pipeline/braille/common/ReplacedElementsBrailleTranslator.java \
 	modules/braille-common/src/main/java/org/daisy/pipeline/braille/common/Memoizing.java \
 	modules/braille-common/src/main/java/org/daisy/pipeline/braille/common/BrailleTranslatorProvider.java \
 	modules/braille-common/src/main/java/org/daisy/pipeline/braille/common/TextTransformParser.java \

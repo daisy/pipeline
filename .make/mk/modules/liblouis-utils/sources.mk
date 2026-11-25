@@ -211,7 +211,8 @@ modules/liblouis-utils/.test modules/liblouis-utils/.install-doc : \
 	modules/liblouis-utils/src/test/java/MockHyphenator.java \
 	modules/liblouis-utils/src/test/xprocspec/test_transform_mathml.xprocspec \
 	modules/liblouis-utils/src/test/xprocspec/test_transform.xprocspec \
-	modules/liblouis-utils/src/test/xprocspec/test_translate-mathml_woluwe.xprocspec
+	modules/liblouis-utils/src/test/xprocspec/test_translate-mathml_woluwe.xprocspec \
+	modules/liblouis-utils/src/test/xprocspec/test_replaced-elements-to-braille.xprocspec
 modules/liblouis-utils/.install-doc : \
 	modules/liblouis-utils/doc/index.md
 .make/mk/modules/liblouis-utils/sources.mk : \
