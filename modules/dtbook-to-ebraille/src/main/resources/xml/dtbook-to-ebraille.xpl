@@ -75,6 +75,11 @@
 	<p:option name="output-dir" required="true"/>
 	<p:option name="temp-dir" required="true"/>
 
+	<!-- for tests -->
+	<p:input port="ebraille-metadata" sequence="true">
+		<p:empty/>
+	</p:input>
+
 	<p:import href="http://www.daisy.org/pipeline/modules/common-utils/library.xpl">
 		<p:documentation>
 			px:add-ids
@@ -204,6 +209,9 @@
 					<p:input port="parameters">
 						<p:empty/>
 					</p:input>
+					<p:input port="source.in-memory">
+						<p:pipe step="load-dtbook" port="unfiltered.in-memory"/>
+					</p:input>
 				</px:css-cascade>
 				<p:delete match="//dtb:head/dtb:meta[@name='dc:Language']">
 					<!-- delete dc:language because px:transform does not change it, and so that
@@ -221,6 +229,7 @@
 						<p:pipe step="dtbook-with-css" port="result.parameters"/>
 					</p:input>
 					<p:with-param port="parameters" name="translate-attributes" select="'@alt|@abbr|@title'"/>
+					<p:with-param port="parameters" name="temp-dir" select="concat($temp-dir,'dtbook/')"/>
 				</px:transform>
 				<p:delete match="@style"/>
 			</p:for-each>
@@ -326,7 +335,7 @@
 			<p:pipe step="load-dtbook" port="result"/>
 		</p:with-option>
 		<p:with-option name="output-dir" select="$output-dir"/>
-		<p:with-option name="temp-dir" select="$temp-dir"/>
+		<p:with-option name="temp-dir" select="concat($temp-dir,'dtbook-to-epub3/')"/>
 	</px:dtbook-to-epub3>
 	<p:sink/>
 
@@ -543,8 +552,13 @@
 		<p:group name="metadata" px:progress="1/2" px:message="Generating eBraille metadata">
 			<p:output port="result"/>
 			<p:filter select="//opf:metadata"/>
-			<p:delete match="opf:link[@href='ebraille/zedai-mods.xml']"/>
+			<p:delete match="opf:link[@href='ebraille/zedai-mods.xml']" name="epub-metadata"/>
+			<p:sink/>
 			<p:xslt>
+				<p:input port="source">
+					<p:pipe step="epub-metadata" port="result"/>
+					<p:pipe step="main" port="ebraille-metadata"/>
+				</p:input>
 				<p:input port="stylesheet">
 					<p:document href="ebraille-metadata.xsl"/>
 				</p:input>
@@ -594,6 +608,7 @@
 				<p:pipe step="spine" port="result"/>
 			</p:input>
 			<p:input port="metadata">
+				<p:pipe step="main" port="ebraille-metadata"/>
 				<p:pipe step="metadata" port="result"/>
 			</p:input>
 			<p:with-option name="output-base-uri" select="base-uri(/)">
@@ -678,7 +693,7 @@
 					</p:with-option>
 					<p:with-option name="output-dir" select="$output-dir"/>
 					<!-- fine to use same temp-dir -->
-					<p:with-option name="temp-dir" select="$temp-dir"/>
+					<p:with-option name="temp-dir" select="concat($temp-dir,'dtbook-to-epub3/')"/>
 				</px:dtbook-to-epub3>
 				<p:documentation>Delete zedai-mods.xml from fileset</p:documentation>
 				<px:fileset-filter href="ebraille/zedai-mods.xml" name="filter-mods">
