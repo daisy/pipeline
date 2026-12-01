@@ -2,31 +2,53 @@ libs/braille-css/.test libs/braille-css/.install libs/braille-css/.install-doc $
 	libs/braille-css/src/main/java/org/daisy/braille/css/RuleTextTransform.java \
 	libs/braille-css/src/main/java/org/daisy/braille/css/InlineStyle.java \
 	libs/braille-css/src/main/java/org/daisy/braille/css/TermDotPattern.java \
+	libs/braille-css/src/main/java/org/daisy/braille/css/UnmodifiableTermIdent.java \
 	libs/braille-css/src/main/java/org/daisy/braille/css/SimpleInlineStyle.java \
+	libs/braille-css/src/main/java/org/daisy/braille/css/ContentList.java \
 	libs/braille-css/src/main/java/org/daisy/braille/css/RuleVolumeArea.java \
+	libs/braille-css/src/main/java/org/daisy/braille/css/CounterSetList.java \
+	libs/braille-css/src/main/java/org/daisy/braille/css/StringSetList.java \
 	libs/braille-css/src/main/java/org/daisy/braille/css/SupportedBrailleCSS.java \
 	libs/braille-css/src/main/java/org/daisy/braille/css/Preparator.java \
+	libs/braille-css/src/main/java/org/daisy/braille/css/RuleRelativeBlock.java \
+	libs/braille-css/src/main/java/org/daisy/braille/css/UnmodifiableTermInteger.java \
 	libs/braille-css/src/main/java/org/daisy/braille/css/BrailleCSSExtension.java \
 	libs/braille-css/src/main/java/org/daisy/braille/css/CombinedSelectorImpl.java \
+	libs/braille-css/src/main/java/org/daisy/braille/css/RuleRelativeVolume.java \
+	libs/braille-css/src/main/java/org/daisy/braille/css/CounterSet.java \
 	libs/braille-css/src/main/java/org/daisy/braille/css/BrailleCSSProperty.java \
 	libs/braille-css/src/main/java/org/daisy/braille/css/SelectorImpl.java \
 	libs/braille-css/src/main/java/org/daisy/braille/css/VendorAtRule.java \
 	libs/braille-css/src/main/java/org/daisy/braille/css/PropertyValue.java \
+	libs/braille-css/src/main/java/org/daisy/braille/css/RuleMainBlock.java \
+	libs/braille-css/src/main/java/org/daisy/braille/css/TextTransformList.java \
+	libs/braille-css/src/main/java/org/daisy/braille/css/UnmodifiableTermString.java \
+	libs/braille-css/src/main/java/org/daisy/braille/css/PageStyle.java \
 	libs/braille-css/src/main/java/org/daisy/braille/css/RuleMarginImpl.java \
 	libs/braille-css/src/main/java/org/daisy/braille/css/LanguageTag.java \
+	libs/braille-css/src/main/java/org/daisy/braille/css/UnmodifiableTermLength.java \
 	libs/braille-css/src/main/java/org/daisy/braille/css/LanguageRange.java \
+	libs/braille-css/src/main/java/org/daisy/braille/css/UnmodifiableTerm.java \
 	libs/braille-css/src/main/java/org/daisy/braille/css/Dimension.java \
+	libs/braille-css/src/main/java/org/daisy/braille/css/ForwardingRuleBlock.java \
 	libs/braille-css/src/main/java/org/daisy/braille/css/RuleHyphenationResource.java \
+	libs/braille-css/src/main/java/org/daisy/braille/css/RuleRelativeHyphenationResource.java \
+	libs/braille-css/src/main/java/org/daisy/braille/css/VolumeStyle.java \
 	libs/braille-css/src/main/java/org/daisy/braille/css/BrailleCSSRuleFactory.java \
 	libs/braille-css/src/main/java/org/daisy/braille/css/BrailleCSSParserFactory.java \
 	libs/braille-css/src/main/java/org/daisy/braille/css/RuleVolume.java \
+	libs/braille-css/src/main/java/org/daisy/braille/css/UnmodifiableTermURI.java \
+	libs/braille-css/src/main/java/org/daisy/braille/css/CounterFunction.java \
+	libs/braille-css/src/main/java/org/daisy/braille/css/RuleRelativePage.java \
+	libs/braille-css/src/main/java/org/daisy/braille/css/CounterStyle.java \
 	libs/braille-css/src/main/java/org/daisy/braille/css/RuleCounterStyle.java \
 	libs/braille-css/src/main/antlr3/org/daisy/braille/css/BrailleCSSTreeParser.g \
 	libs/braille-css/src/main/antlr3/org/daisy/braille/css/BrailleCSSParser.g \
 	libs/braille-css/src/main/antlr3/org/daisy/braille/css/BrailleCSSLexer.g
 libs/braille-css/.test libs/braille-css/.install-doc : \
 	libs/braille-css/src/test/java/VolumesTest.java \
-	libs/braille-css/src/test/java/InlineStyleTest.java \
+	libs/braille-css/src/test/java/org/daisy/braille/css/InlineStyleTest.java \
+	libs/braille-css/src/test/java/org/daisy/braille/css/CounterStyleTest.java \
 	libs/braille-css/src/test/java/PseudoClassTest.java \
 	libs/braille-css/src/test/java/PseudoElementsTest.java \
 	libs/braille-css/src/test/java/VendorExtensionsTest.java
@@ -34,6 +56,10 @@ libs/braille-css/.test libs/braille-css/.install-doc : \
 	libs/braille-css/src \
 	libs/braille-css/src/test \
 	libs/braille-css/src/test/java \
+	libs/braille-css/src/test/java/org \
+	libs/braille-css/src/test/java/org/daisy \
+	libs/braille-css/src/test/java/org/daisy/braille \
+	libs/braille-css/src/test/java/org/daisy/braille/css \
 	libs/braille-css/src/main \
 	libs/braille-css/src/main/java \
 	libs/braille-css/src/main/java/org \

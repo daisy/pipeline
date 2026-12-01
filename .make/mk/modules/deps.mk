@@ -161,6 +161,8 @@ $(TARGET_DIR)/state/modules/last-tested : \
 modules/.release : | .maven-init .group-eval
 
 modules/.release : \
+	$(MVN_LOCAL_REPOSITORY)/org/daisy/libs/jstyleparser/1.20-p28/jstyleparser-1.20-p28.jar \
+	$(MVN_LOCAL_REPOSITORY)/org/daisy/braille/braille-css/2.0.0/braille-css-2.0.0.jar \
 	$(MVN_LOCAL_REPOSITORY)/org/daisy/dotify/dotify.library/1.0.11/dotify.library-1.0.11.jar \
 	$(MVN_LOCAL_REPOSITORY)/org/daisy/pipeline/framework-bom/1.15.8/framework-bom-1.15.8.pom \
 	$(MVN_LOCAL_REPOSITORY)/org/daisy/maven/xproc-engine-daisy-pipeline/1.14.8/xproc-engine-daisy-pipeline-1.14.8.jar \

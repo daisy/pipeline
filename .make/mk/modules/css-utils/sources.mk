@@ -16,7 +16,6 @@ modules/css-utils/.test modules/css-utils/.install modules/css-utils/.install-do
 	modules/css-utils/src/main/java/org/daisy/pipeline/css/impl/StylesheetParametersWebServiceExtension.java \
 	modules/css-utils/src/main/java/org/daisy/pipeline/css/impl/StylesheetParametersResource.java \
 	modules/css-utils/src/main/java/org/daisy/pipeline/css/impl/StylesheetParametersRequest.java \
-	modules/css-utils/src/main/java/org/daisy/pipeline/css/impl/UnmodifiableTerm.java \
 	modules/css-utils/src/main/java/org/daisy/pipeline/css/impl/MediumDatatypeService.java \
 	modules/css-utils/src/main/java/org/daisy/pipeline/css/impl/StylesheetParametersDatatypeService.java \
 	modules/css-utils/src/main/java/org/daisy/pipeline/css/impl/DefaultCssCascader.java \
@@ -30,12 +29,12 @@ modules/css-utils/.test modules/css-utils/.install modules/css-utils/.install-do
 	modules/css-utils/src/main/java/org/daisy/pipeline/css/calabash/impl/CssAnalyzeStep.java \
 	modules/css-utils/src/main/java/org/daisy/pipeline/css/calabash/impl/InMemoryURIResolver.java \
 	modules/css-utils/src/main/java/org/daisy/pipeline/css/calabash/impl/SassCompileStep.java \
-	modules/css-utils/src/main/java/org/daisy/pipeline/css/CssSerializer.java \
 	modules/css-utils/src/main/java/org/daisy/pipeline/css/CounterEvaluator.java \
 	modules/css-utils/src/main/java/org/daisy/pipeline/css/CssCascader.java \
 	modules/css-utils/src/main/java/org/daisy/pipeline/css/speech/SpeechDeclarationTransformer.java \
 	modules/css-utils/src/main/java/org/daisy/pipeline/css/speech/impl/SpeechCssCascader.java \
 	modules/css-utils/src/main/java/org/daisy/pipeline/css/speech/VoiceFamilyList.java \
+	modules/css-utils/src/main/java/org/daisy/pipeline/css/speech/saxon/impl/SpeechCssStyleFunctionProvider.java \
 	modules/css-utils/src/main/java/org/daisy/pipeline/css/StyleAccessor.java \
 	modules/css-utils/src/main/java/org/daisy/pipeline/css/saxon/impl/CssParseParamSetFunctionProvider.java \
 	modules/css-utils/src/main/java/org/daisy/pipeline/css/saxon/impl/CssMediaFunctionProvider.java \
@@ -51,7 +50,6 @@ modules/css-utils/.test modules/css-utils/.install modules/css-utils/.install-do
 	modules/css-utils/src/main/java/org/daisy/pipeline/css/sass/impl/Comment.java \
 	modules/css-utils/src/main/java/org/daisy/pipeline/css/sass/impl/SassMapDatatypeService.java \
 	modules/css-utils/src/main/java/org/daisy/pipeline/css/sass/SassCompiler.java \
-	modules/css-utils/src/main/java/org/daisy/pipeline/css/CounterStyle.java \
 	modules/css-utils/src/main/antlr3/org/daisy/pipeline/css/sass/impl/SassDocumentation.g \
 	modules/css-utils/src/main/antlr3/org/daisy/pipeline/css/sass/impl/SassPostProcess.g \
 	modules/css-utils/src/main/antlr3/org/daisy/pipeline/css/sass/impl/Doxygen.g \
@@ -85,7 +83,6 @@ modules/css-utils/.test modules/css-utils/.install-doc : \
 	modules/css-utils/src/test/java/org/daisy/pipeline/css/speech/impl/SpeechCssCascaderTest.java \
 	modules/css-utils/src/test/java/org/daisy/pipeline/css/speech/VoiceFamilyListTest.java \
 	modules/css-utils/src/test/java/org/daisy/pipeline/css/CssAnalyzerTest.java \
-	modules/css-utils/src/test/java/org/daisy/pipeline/css/CounterStyleTest.java \
 	modules/css-utils/src/test/java/SassTest.java \
 	modules/css-utils/src/test/xprocspec/test_css-analyze.xprocspec \
 	modules/css-utils/src/test/xprocspec/test_format-lists.xprocspec \
@@ -123,6 +120,8 @@ modules/css-utils/.test modules/css-utils/.install-doc : \
 	modules/css-utils/src/main/java/org/daisy/pipeline/css/calabash/impl \
 	modules/css-utils/src/main/java/org/daisy/pipeline/css/speech \
 	modules/css-utils/src/main/java/org/daisy/pipeline/css/speech/impl \
+	modules/css-utils/src/main/java/org/daisy/pipeline/css/speech/saxon \
+	modules/css-utils/src/main/java/org/daisy/pipeline/css/speech/saxon/impl \
 	modules/css-utils/src/main/java/org/daisy/pipeline/css/saxon \
 	modules/css-utils/src/main/java/org/daisy/pipeline/css/saxon/impl \
 	modules/css-utils/src/main/java/org/daisy/pipeline/css/sass \
