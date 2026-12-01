@@ -246,7 +246,7 @@
 			<p:output port="result" sequence="true"/>
 			<p:identity>
 				<p:input port="source">
-					<p:empty/>
+					<p:pipe step="main" port="source.in-memory"/>
 				</p:input>
 			</p:identity>
 		</p:otherwise>

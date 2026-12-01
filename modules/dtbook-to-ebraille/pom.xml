@@ -91,6 +91,11 @@
       <artifactId>libhyphen-utils</artifactId>
       <scope>test</scope>
     </dependency>
+    <dependency>
+      <groupId>org.daisy.pipeline.modules</groupId>
+      <artifactId>mathcat-adapter</artifactId>
+      <scope>test</scope>
+    </dependency>
   </dependencies>
 
   <properties>
