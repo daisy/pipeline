@@ -1,6 +1,7 @@
 package org.daisy.pipeline.dtbook2daisy3;
 
 import org.daisy.pipeline.junit.AbstractTest;
+import org.daisy.pipeline.junit.TestConfiguration;
 
 import java.io.File;
 import java.io.FileInputStream;
@@ -9,10 +10,12 @@ import java.io.InputStreamReader;
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.net.URL;
+import java.util.Collection;
 import java.util.Properties;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import javax.inject.Inject;
+
 import javax.xml.namespace.QName;
 import javax.xml.parsers.ParserConfigurationException;
 import javax.xml.parsers.SAXParser;
@@ -20,7 +23,10 @@ import javax.xml.parsers.SAXParserFactory;
 import javax.xml.transform.Source;
 import javax.xml.transform.stream.StreamSource;
 
+import com.google.common.base.Optional;
+
 import org.apache.commons.io.FilenameUtils;
+import org.apache.commons.io.FileUtils;
 import org.apache.commons.io.IOUtils;
 
 import org.custommonkey.xmlunit.Diff;
@@ -28,11 +34,13 @@ import org.custommonkey.xmlunit.Difference;
 import org.custommonkey.xmlunit.DifferenceConstants;
 import org.custommonkey.xmlunit.DifferenceListener;
 
-import org.daisy.common.xproc.XProcEngine;
-import org.daisy.common.xproc.XProcErrorException;
-import org.daisy.common.xproc.XProcInput;
-import org.daisy.common.xproc.XProcInput.Builder;
-import org.daisy.common.xproc.XProcPipeline;
+import org.daisy.common.file.URLs;
+import org.daisy.pipeline.job.Job;
+import org.daisy.pipeline.job.JobFactory;
+import org.daisy.pipeline.job.JobResult;
+import org.daisy.pipeline.script.BoundScript;
+import org.daisy.pipeline.script.ScriptRegistry;
+import org.daisy.pipeline.script.ScriptService;
 import org.daisy.zedval.ZedVal;
 import org.daisy.zedval.engine.FailureMessage;
 import org.daisy.zedval.engine.ZedContext;
@@ -46,6 +54,8 @@ import org.junit.Assert;
 import org.junit.Ignore;
 import org.junit.Test;
 
+import org.ops4j.pax.exam.util.PathUtils;
+
 import org.osgi.framework.Bundle;
 import org.osgi.framework.BundleContext;
 import org.osgi.framework.Constants;
@@ -53,24 +63,40 @@ import org.osgi.framework.Constants;
 import org.w3c.dom.NamedNodeMap;
 import org.w3c.dom.Node;
 
+import org.xml.sax.EntityResolver;
 import org.xml.sax.SAXException;
 import org.xml.sax.helpers.DefaultHandler;
 
-import com.google.common.base.Supplier;
-import com.google.common.base.Suppliers;
-
 public class FullConversionTest extends AbstractTest implements DifferenceListener {
+
+	static final File PIPELINE_BASE = new File(new File(PathUtils.getBaseDir()), "target/tmp");
+	static final File PIPELINE_DATA = new File(PIPELINE_BASE, "data");
 
 	@Override
 	public Properties systemProperties() {
 		Properties props = calabashConfiguration();
-		props.setProperty("res.on.disk", getClass().getResource("/").toString());
-		props.setProperty("target.dir", System.getProperty("target.dir"));
+		props.setProperty("org.daisy.pipeline.data", PIPELINE_DATA.getAbsolutePath());
 		return props;
 	}
 	
+	@TestConfiguration
+	public void setup() {
+		try {
+			FileUtils.deleteDirectory(PIPELINE_BASE);
+			new File(PIPELINE_DATA, "log").mkdirs();
+		} catch (IOException e) {
+			throw new RuntimeException(e);
+		}
+	}
+
 	@Inject
-	public XProcEngine xprocEngine;
+	public ScriptRegistry scriptRegistry;
+
+	@Inject
+	public JobFactory jobFactory;
+
+	@Inject
+	public EntityResolver entityResolver;
 
 	interface ErrorFilter {
 		boolean isError(FailureMessage m);
@@ -100,7 +126,7 @@ public class FullConversionTest extends AbstractTest implements DifferenceListen
 			boolean testContentUnchanged) throws IOException,
 			URISyntaxException, ZedContextException,
 			ZedFileInitializationException, SAXException,
-			ParserConfigurationException, XProcErrorException {
+			ParserConfigurationException {
 		runTestsOnFile(filename, audio, testContentUnchanged,
 				new NoErrorFiltered(), true);
 	}
@@ -109,7 +135,7 @@ public class FullConversionTest extends AbstractTest implements DifferenceListen
 			boolean testContentUnchanged, final ErrorFilter errorFilter)
 			throws IOException, URISyntaxException, ZedContextException,
 			ZedFileInitializationException, SAXException,
-			ParserConfigurationException, XProcErrorException {
+			ParserConfigurationException {
 		runTestsOnFile(filename, audio, testContentUnchanged, errorFilter, true);
 	}
 
@@ -131,12 +157,9 @@ public class FullConversionTest extends AbstractTest implements DifferenceListen
 			boolean testStructureUnchanged, final ErrorFilter errorFilter,
 			boolean testTextUnchanged) throws IOException, URISyntaxException,
 			ZedContextException, ZedFileInitializationException, SAXException,
-			ParserConfigurationException, XProcErrorException {
-
+			ParserConfigurationException {
 		final AtomicInteger numErrors = new AtomicInteger(0);
-
 		ZedReporter reporter = new ZedReporter() {
-
 			public void addMessage(ZedMessage m) throws ZedReporterException {
 				if (m instanceof FailureMessage) {
 					if (errorFilter.isError((FailureMessage) m)) {
@@ -145,77 +168,75 @@ public class FullConversionTest extends AbstractTest implements DifferenceListen
 				}
 				System.err.println("zedval error: " + m.getText());
 			}
-
 			public void close() throws ZedReporterException {
 			}
-
 			public void initialize() throws ZedReporterException {
-
 			}
-
 			public void setContext(ZedContext arg0) {
 			}
 		};
-
-		File outputDir = new File(System.getProperty("target.dir"),
-				filename.replaceAll("/", "_") + "_" + audio + "_"
-						+ testStructureUnchanged);
-		outputDir.mkdirs();
-
-		URL sourceURL = new URI(System.getProperty("res.on.disk")).resolve(
-				"." + filename).toURL();
+		URL sourceURL = URLs.asURL(URLs.resolve(URLs.asURI(getClass().getResource("/")), URI.create("." + filename)));
 		URL ttsConfigURL = getClass().getResource("/tts-config.xml");
-
 		Assert.assertNotNull("file " + filename
-				+ " must exist in resource directory", sourceURL);
-
-		Source source = new StreamSource(new InputStreamReader(sourceURL.openStream()));
-		source.setSystemId(sourceURL.toURI().toString());
-		Source ttsConfig = new StreamSource(new InputStreamReader(ttsConfigURL.openStream()));
-		ttsConfig.setSystemId(ttsConfigURL.toURI().toString());
-
-		Builder xprocInput = new XProcInput.Builder()
-			.withInput("source", Suppliers.ofInstance(source))
-			.withOption(new QName("result"), outputDir.toURI().toString());
-		if (audio) {
-			xprocInput = xprocInput
-				.withOption(new QName("audio"), "true")
-				.withOption(new QName("audio-file-type"), "audio/x-wav")
-				.withOption(new QName("include-tts-log"), "false")
-				.withInput("tts-config", Suppliers.ofInstance(ttsConfig));
+		                     + " must exist in resource directory", sourceURL);
+		ScriptService<?> script = scriptRegistry.getScript("dtbook-to-daisy3");
+		Assert.assertNotNull(script);
+		BoundScript.Builder jobBuilder = new BoundScript.Builder(script.load());
+		jobBuilder = jobBuilder.withInput("source", sourceURL);
+		if (audio)
+			jobBuilder = jobBuilder.withInput("tts-config", ttsConfigURL)
+			                       .withOption("audio", "true")
+			                       .withOption("audio-file-type", "audio/x-wav")
+			                       .withOption("include-tts-log", "false");
+		Optional<Job> job = jobFactory.newJob(jobBuilder.build()).build();
+		Assert.assertTrue(job.isPresent());
+		job.get().run();
+		Collection<JobResult> result = job.get().getResults().getResults("result");
+		Assert.assertNotNull(result);
+		boolean resultContainsAudio = false;
+		File opf = null;
+		File dtbook = null;
+		for (JobResult r : result) {
+			File f = r.getFile();
+			if (opf == null && "book.opf".equals(f.getName()))
+				opf = f;
+			else if (dtbook == null && FilenameUtils.getName(sourceURL.getPath()).equals(f.getName()))
+				dtbook = f;
+			else if (audio && !resultContainsAudio && f.getName().endsWith(".wav"))
+				resultContainsAudio = true;
 		}
 
-		XProcPipeline pipeline = xprocEngine
-				.load(new URI(
-						"http://www.daisy.org/pipeline/modules/dtbook-to-daisy3/dtbook-to-daisy3.xpl"));
-
-		pipeline.run(xprocInput.build(), null, System.getProperties());
-
-		if (audio) {
-			Assert.assertTrue("No audio was generated",
-			                  outputDir.list((dir, name) -> name.endsWith(".wav")).length > 0);
-		}
+		Assert.assertNotNull("No OPF was generated", opf);
+		if (audio)
+			Assert.assertTrue("No audio was generated", resultContainsAudio);
 
 		ZedVal zv = new ZedVal();
 		zv.setReporter(reporter);
-		zv.validate(new File(outputDir, "book.opf")); // TODO: look for any
-												      // *.opf in the
-													  // directory
+		zv.validate(opf);
 
-		Assert.assertEquals("there must not be any validation errors", 0,
-				numErrors.get());
+		Assert.assertEquals("there must not be any validation errors", 0, numErrors.get());
 
 		// ********** check that the content is unchanged **************
 		if (testTextUnchanged) {
-			File xmloutput = new File(outputDir, FilenameUtils.getName(sourceURL.getPath()));
+			Assert.assertNotNull("No DTBook output was generated", dtbook);
 
 			SAXParserFactory factory = SAXParserFactory.newInstance();
-			SAXParser saxParser = factory.newSAXParser();
 
+			// For some reason, the setEntityResolver() call below does not work. The EntityResolver
+			// is not used by the parser. The workaround is to disable DTD handling.
+			factory.setValidating(false);
+			// Unfortunately, the above disables validation, however it does not prevent the parser
+			// from attempting to load and syntax check the DTD itself. The following does work:
+			factory.setFeature("http://xml.org/sax/features/external-general-entities", false);
+			factory.setFeature("http://xml.org/sax/features/external-parameter-entities", false);
+			factory.setFeature("http://apache.org/xml/features/nonvalidating/load-external-dtd", false);
+
+			SAXParser saxParser = factory.newSAXParser();
+			//saxParser.getXMLReader().setEntityResolver(entityResolver);
 			TextCollector collector1 = new TextCollector();
 			TextCollector collector2 = new TextCollector();
 			saxParser.parse(sourceURL.openStream(), collector1);
-			saxParser.parse(new FileInputStream(xmloutput), collector2);
+			saxParser.parse(new FileInputStream(dtbook), collector2);
 
 			// split into chunks to ease the debugging
 			String actualText = collector2.getText();
@@ -235,8 +256,7 @@ public class FullConversionTest extends AbstractTest implements DifferenceListen
 
 			if (testStructureUnchanged) {
 				String inputContent = IOUtils.toString(sourceURL.openStream());
-				String outputContent = IOUtils.toString(new FileInputStream(
-						xmloutput));
+				String outputContent = IOUtils.toString(new FileInputStream(dtbook));
 				Diff diff = new Diff(inputContent, outputContent);
 				diff.overrideDifferenceListener(this);
 				Assert.assertTrue("structure must be left unchanged",
