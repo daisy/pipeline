@@ -5,7 +5,7 @@
                xmlns="http://www.w3.org/1998/Math/MathML"
                script="http://www.daisy.org/pipeline/modules/braille/common-utils/library.xpl">
 
-	<x:scenario label="root">
+	<x:scenario label="@text-transform and include-braille-code-in-language">
 		<x:call step="px:replaced-elements-to-braille">
 			<x:input port="source">
 				<x:document type="inline" xmlns="http://www.daisy.org/z3986/2005/dtbook/">

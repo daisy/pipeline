@@ -9,16 +9,18 @@ import java.io.StringWriter;
 import java.net.URI;
 import java.net.URL;
 import java.nio.file.Files;
+import java.util.Collections;
+import java.util.HashMap;
 import java.util.Iterator;
 import java.util.Map;
 import java.util.NoSuchElementException;
 import java.util.Locale;
 
-import javax.xml.XMLConstants;
 import javax.xml.namespace.QName;
 import static javax.xml.stream.XMLStreamConstants.START_DOCUMENT;
 import static javax.xml.stream.XMLStreamConstants.START_ELEMENT;
 import javax.xml.stream.XMLStreamException;
+import javax.xml.XMLConstants;
 
 import javax.xml.parsers.DocumentBuilderFactory;
 import javax.xml.parsers.ParserConfigurationException;
@@ -169,6 +171,7 @@ public class MathCAT extends SingleInSingleOutXMLTransformer implements TTSInput
 			source = source.ensureSingleItem();
 			Locale language = params != null ? TTSInputProcessor.getLanguage(params).orElse(null) : null;
 			// drop unneeded namespace declarations in order to work around a bug in MathCAT
+			// also drop foreign (notably tts:*) attributes
 			SaxonBuffer buf = new SaxonBuffer(new Configuration());
 			deleteNamespaces(source, buf.asOutput());
 			buf.done();
@@ -212,12 +215,47 @@ public class MathCAT extends SingleInSingleOutXMLTransformer implements TTSInput
 						writer.writeEndDocument();
 					}
 				} else {
+					Map<String,String> otherParams = new HashMap<>(); {
+						otherParams.put("speech-style", "ClearSpeak");
+						otherParams.put("verbosity", "Verbose");
+						otherParams.put("pause-factor", "100.0");
+						if (params != null) {
+							Map<String,String> m = TTSInputProcessor.getOtherParameters(params);
+							if (m != null) {
+								String prefix = "-mathcat-";
+								for (Map.Entry<String,String> param : m.entrySet()) {
+									String key = param.getKey();
+									String val = param.getValue();
+									if (key.startsWith(prefix))
+										key = key.substring(prefix.length());
+									if ("speech-style".equals(key)) {
+										if (val.equalsIgnoreCase("SimpleSpeak"))
+											otherParams.put(key, "SimpleSpeak");
+									} else if ("verbosity".equals(key)) {
+										if (val.equalsIgnoreCase("Terse"))
+											otherParams.put(key, "Terse");
+										else if (val.equalsIgnoreCase("Medium"))
+											otherParams.put(key, "Medium");
+									} else if ("pause-factor".equals(key)) {
+										if (val.endsWith("%"))
+											try {
+												float v = Float.parseFloat(val.substring(0, val.length() - 1));
+												if (v >= 0 && v <= 1000)
+													otherParams.put(key, "" + v);
+											} catch (NumberFormatException e) {
+											}
+									}
+								}
+							}
+						}
+					}
 					String ssml = mathCAT(m -> {
 							m.setRulesDir(rulesDir.getAbsolutePath());
 							m.setMathml(mathml);
 							m.setPreference("TTS", "SSML");
-							m.setPreference("SpeechStyle", "ClearSpeak");
-							m.setPreference("Verbosity", "Verbose");
+							m.setPreference("SpeechStyle", otherParams.get("speech-style"));
+							m.setPreference("Verbosity", otherParams.get("verbosity"));
+							m.setPreference("PauseFactor", otherParams.get("pause-factor"));
 							if (language != null)
 								m.setPreference("Language", language.toLanguageTag());
 							return m.getSpokenText();
@@ -251,10 +289,16 @@ public class MathCAT extends SingleInSingleOutXMLTransformer implements TTSInput
 					switch (event) {
 					case START_DOCUMENT:
 						writer.setBaseURI(reader.getBaseURI());
-						XMLStreamWriterHelper.writeDocument(writer, reader);
+						writer.writeStartDocument();
 						break;
 					case START_ELEMENT:
-						XMLStreamWriterHelper.writeElement(writer, reader);
+						XMLStreamWriterHelper.writeStartElement(writer, reader.getName());
+						for (int i = 0; i < reader.getAttributeCount(); i++)
+							if ("".equals(reader.getAttributeName(i).getNamespaceURI())
+							    || XMLConstants.XML_NS_URI.equals(reader.getAttributeName(i).getNamespaceURI()))
+								XMLStreamWriterHelper.writeAttribute(writer,
+								                                     reader.getAttributeName(i),
+								                                     reader.getAttributeValue(i));
 						break;
 					default:
 						XMLStreamWriterHelper.writeEvent(writer, reader);
