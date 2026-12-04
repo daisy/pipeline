@@ -19,6 +19,7 @@ import com.google.common.collect.Iterables;
 import cz.vutbr.web.css.CombinedSelector;
 import cz.vutbr.web.css.CSSProperty;
 import cz.vutbr.web.css.Declaration;
+import cz.vutbr.web.css.MediaSpec;
 import cz.vutbr.web.css.Rule;
 import cz.vutbr.web.css.RuleBlock;
 import cz.vutbr.web.css.RuleMargin;
@@ -30,10 +31,12 @@ import cz.vutbr.web.css.Selector.PseudoClass;
 import cz.vutbr.web.css.Selector.PseudoElement;
 import cz.vutbr.web.css.Selector.SelectorPart;
 import cz.vutbr.web.css.SourceLocator;
+import cz.vutbr.web.css.SupportedCSS;
 import cz.vutbr.web.css.Term;
 import cz.vutbr.web.css.TermURI;
 import cz.vutbr.web.csskit.DeclarationImpl;
 import cz.vutbr.web.csskit.TermURIImpl;
+import cz.vutbr.web.domassign.DeclarationTransformer;
 
 import org.daisy.braille.css.BrailleCSSParserFactory.Context;
 import org.daisy.braille.css.BrailleCSSProperty.Content;
@@ -685,6 +688,31 @@ public class InlineStyle implements Cloneable {
 		return new Factory(css, parserFactory) {};
 	}
 
+	/**
+	 * It is also allowed to specify {@code SupportedCSS} and {@code DeclarationTransformer}
+	 * separately. In this case they must be both non-null.
+	 *
+	 * The idea is to be able to reuse the {@code InlineStyle} class for other CSS flavours than
+	 * braille CSS. Note that the InlineStyle will still be based on a {@code
+	 * BrailleCSSParserFactory}.
+	 */
+	public static Factory factory(SupportedCSS css,
+	                              DeclarationTransformer transformer) {
+		if (css == transformer && css instanceof SupportedBrailleCSS)
+			return new Factory((SupportedBrailleCSS)css) {};
+		else
+			return new Factory(css, transformer) {};
+	}
+
+	public static Factory factory(SupportedCSS css,
+	                              DeclarationTransformer transformer,
+	                              BrailleCSSParserFactory parserFactory) {
+		if (css == transformer && css instanceof SupportedBrailleCSS)
+			return new Factory((SupportedBrailleCSS)css, parserFactory) {};
+		else
+			return new Factory(css, transformer, parserFactory) {};
+	}
+
 	public static abstract class Factory {
 
 		private static final BrailleCSSParserFactory defaultParserFactory;
@@ -714,6 +742,26 @@ public class InlineStyle implements Cloneable {
 			if (parserFactory == null)
 				throw new IllegalArgumentException("parserFactory must not be null");
 			this.parserFactory = parserFactory;
+		}
+
+		protected Factory(SupportedCSS css, DeclarationTransformer transformer) {
+			this(css, transformer, defaultParserFactory);
+		}
+
+		protected Factory(SupportedCSS css,
+		                  DeclarationTransformer transformer,
+		                  BrailleCSSParserFactory parserFactory) {
+			this(
+				new SupportedBrailleCSS(css) {
+					@Override
+					public boolean parseDeclaration(Declaration d,
+					                                Map<String,CSSProperty> properties,
+					                                Map<String,Term<?>> values,
+					                                MediaSpec medium) {
+						return transformer.parseDeclaration(d, properties, values, medium);
+					}
+				},
+				parserFactory);
 		}
 
 		/**
