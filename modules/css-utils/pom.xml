@@ -30,6 +30,7 @@
             org.daisy.pipeline.css.saxon.impl.CssMediaFunctionProvider,
             org.daisy.pipeline.css.saxon.impl.CssParseParamSetFunctionProvider,
             org.daisy.pipeline.css.speech.impl.SpeechCssCascader,
+            org.daisy.pipeline.css.speech.saxon.impl.SpeechCssStyleFunctionProvider,
             org.daisy.pipeline.css.StyleAccessor$Provider,
             org.daisy.pipeline.css.UserAgentStylesheetRegistry
             <!-- org.daisy.common.saxon.impl.PackageDetails_http___www_daisy_org_pipeline_modules_css_utils_library_xsl -->
