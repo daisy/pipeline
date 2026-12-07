@@ -79,7 +79,7 @@
     <!-- defined in ../../../../../common-options.xpl -->
   </p:option>
 
-  <p:option name="audio-file-type" select="'audio/mpeg'" px:hidden="true">
+  <p:option name="audio-file-type" select="'audio/mpeg'"> <!-- px:hidden="true" -->
     <!-- the desired file type of the generated audio files -->
   </p:option>
 
