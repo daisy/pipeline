@@ -300,13 +300,13 @@ public class SimpleInlineStyle extends SingleMapNodeData implements NodeData, Cl
 		return clone;
 	}
 
-	private static class Quadruple extends SingleMapNodeData.Quadruple {
+	public static class Quadruple extends SingleMapNodeData.Quadruple {
 
-		private Quadruple(String propertyName,
-		                  CSSProperty property,
-		                  Term<?> value,
-		                  Declaration sourceDeclaration,
-		                  SupportedBrailleCSS css) {
+		protected Quadruple(String propertyName,
+		                    CSSProperty property,
+		                    Term<?> value,
+		                    Declaration sourceDeclaration,
+		                    SupportedBrailleCSS css) {
 			super(css, propertyName);
 			curProp = property;
 			curValue = value;

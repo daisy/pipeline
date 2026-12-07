@@ -240,6 +240,17 @@ public class PropertyValue extends AbstractList<Term<?>> implements Cloneable, D
 		return clone;
 	}
 	
+	public PropertyValue mutableClone() {
+		PropertyValue clone; {
+			try {
+				clone = (PropertyValue)super.clone(); }
+			catch (CloneNotSupportedException e) {
+				throw new InternalError("coding error"); }}
+		clone.propertyValue = propertyValue.mutableClone();
+		clone.init();
+		return clone;
+	}
+	
 	@Override
 	public String toString() {
 		return toString(0);

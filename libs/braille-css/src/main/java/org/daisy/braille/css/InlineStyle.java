@@ -135,6 +135,7 @@ public class InlineStyle implements Cloneable {
 							for (Declaration dd : copy)
 								if (((PropertyValue)dd).getCSSProperty() == Content.content_list) {
 									((ContentList)((PropertyValue)dd).getValue()).evaluate(context);
+									((ContentList)((PropertyValue)dd).getValue()).lock();
 									break; }
 						} else
 							throw new IllegalStateException(); // coding error
@@ -148,6 +149,7 @@ public class InlineStyle implements Cloneable {
 							for (Declaration dd : copy)
 								if (((PropertyValue)dd).getCSSProperty() == StringSet.list_values) {
 									((StringSetList)((PropertyValue)dd).getValue()).evaluate(context);
+									((StringSetList)((PropertyValue)dd).getValue()).lock();
 									break; }
 						} else
 							throw new IllegalStateException(); // coding error
@@ -161,7 +163,7 @@ public class InlineStyle implements Cloneable {
 	}
 
 	// also used in BrailleCssParser
-	static Declaration evaluateDeclaration(Declaration declaration, Element context) {
+	public static Declaration evaluateDeclaration(Declaration declaration, Element context) {
 		if (!(declaration instanceof PropertyValue))
 			return declaration;
 		PropertyValue pv = (PropertyValue)declaration;
@@ -170,15 +172,17 @@ public class InlineStyle implements Cloneable {
 		if (p == Content.content_list) {
 			if (pv.getValue() instanceof ContentList) {
 				// clone because evaluate() mutates the value
-				copy = (PropertyValue)declaration.clone();
+				copy = ((PropertyValue)declaration).mutableClone();
 				((ContentList)copy.getValue()).evaluate(context);
+				((ContentList)copy.getValue()).lock();
 			} else
 				throw new IllegalStateException(); // coding error
 		} else if (p == StringSet.list_values) {
 			if (pv.getValue() instanceof StringSetList) {
 				// clone because evaluate() mutates the value
-				copy = (PropertyValue)declaration.clone();
+				copy = ((PropertyValue)declaration).mutableClone();
 				((StringSetList)copy.getValue()).evaluate(context);
+				((StringSetList)copy.getValue()).lock();
 			} else
 				throw new IllegalStateException(); // coding error
 		}
@@ -189,15 +193,18 @@ public class InlineStyle implements Cloneable {
 	}
 
 	/**
-	 * @return a deep copy of the {@code declarations} field
+	 * @return a mutable deep copy of the {@code declarations} field
 	 */
 	private Iterable<? extends Declaration> copyDeclarations() {
 		if (declarations instanceof SimpleInlineStyle)
-			return ((SimpleInlineStyle)declarations).clone();
+			return ((SimpleInlineStyle)declarations).mutableClone();
 		else {
 			List<Declaration> declarationsCopy = new ArrayList<>();
 			for (Declaration dd : declarations)
-				declarationsCopy.add((Declaration)dd.clone());
+				if (dd instanceof PropertyValue)
+					declarationsCopy.add(((PropertyValue)dd).mutableClone());
+				else
+					declarationsCopy.add((Declaration)dd.clone());
 			return ImmutableList.copyOf(declarationsCopy);
 		}
 	}
