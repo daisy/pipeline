@@ -112,7 +112,7 @@ public class PropertyResource extends AuthenticatedResource {
 				}
 			}
 		}
-		property.get().setValue(req.getValue());
+		property.get().setValue(getClient().getId(), req.getValue());
 		PropertyXmlWriter writer = new PropertyXmlWriter(
 			property.get(), getClient(), getRequest().getRootRef().toString(), Routes.PROPERTY_ROUTE, false);
 		DomRepresentation dom = new DomRepresentation(MediaType.APPLICATION_XML, writer.getXmlDocument());

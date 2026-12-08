@@ -102,13 +102,16 @@ public class BinaryFinder {
 	}
 
 	private static final String[] winExtensions = {
-	        ".exe", ".bat", ".cmd", ".bin", ""
+		".exe", ".bat", ".cmd", ".bin", ""
 	};
 	private static final String[] nixExtensions = {
-	        "", ".run", ".bin", ".sh"
+		"", ".run", ".bin", ".sh"
 	};
 	private static final String[] nixUltimateFallbackPath = {
-		"/usr/bin", "/bin", "/usr/sbin", "/sbin", "/usr/local/bin"
+		"/usr/bin", "/bin", "/usr/sbin", "/sbin", "/usr/local/bin",
+		// Homebrew is common package manager for macOS, but it's easy to forget to add it to the
+		// global path. (Adding it to ~/.bashrc only adds it to the path for that user.)
+		"/opt/homebrew/bin"
 	};
 	
 	static Iterable<String> pathFromString(String path, String pathSeparator) {

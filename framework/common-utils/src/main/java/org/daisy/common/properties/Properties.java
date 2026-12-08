@@ -63,8 +63,9 @@ public final class Properties {
 	public static Set<String> propertyNames() {
 		Set<String> keys = new HashSet<String>();
 		synchronized (settableProperties) {
-			for (String p : settableProperties.keySet())
-				keys.add(p);
+			// don't use keys of settableProperties map because we don't want to include aliases
+			for (SettableProperty p : settableProperties.values())
+				keys.add(p.key);
 		}
 		if (propertiesFromFile == null)
 			propertiesFromFile = readPropertiesFromFile();
@@ -144,6 +145,7 @@ public final class Properties {
 			throw new IllegalArgumentException();
 		// modified properties have highest priority
 		synchronized (settableProperties) {
+			// this also covers aliases
 			SettableProperty p = settableProperties.get(key);
 			if (p != null)
 				// defaultValue ignored (only the defaultValue that was defined first is remembered)
@@ -193,6 +195,11 @@ public final class Properties {
 	}
 
 	public static Property getProperty(String key, Type type, String description, boolean sensitive, String defaultValue) {
+		return getProperty(key, type, description, sensitive, defaultValue, new String[]{});
+	}
+
+	public static Property getProperty(String key, Type type, String description, boolean sensitive, String defaultValue,
+	                                   String... aliases) {
 		switch (type) {
 		case ADMIN:
 		case CLIENT:
@@ -201,8 +208,12 @@ public final class Properties {
 					// defaultValue ignored (only the defaultValue that was defined first is remembered)
 					return settableProperties.get(key);
 				}
-				SettableProperty prop = new SettableProperty(key, description, type, sensitive, defaultValue, getGlobalProperty(key));
+				SettableProperty prop = new SettableProperty(
+					key, aliases, description, type, sensitive, defaultValue, getGlobalProperty(key));
 				settableProperties.put(key, prop);
+				// add same property with other keys if there are aliases
+				for (String k : prop.aliases)
+					settableProperties.put(k, prop);
 				return prop;
 			}
 		case STATIC:
@@ -292,8 +303,11 @@ public final class Properties {
 		private String globalValue;
 		private final boolean clientLevel;
 		private final Map<String, String> clientValues = new HashMap<>();
+		private final String[] aliases;
 
-		private SettableProperty(String key, String description, Type type, boolean sensitive, String defaultValue, String value) {
+		private SettableProperty(String key, String[] aliases,
+		                         String description, Type type, boolean sensitive,
+		                         String defaultValue, String value) {
 			super(key, defaultValue);
 			this.description = description;
 			switch (type) {
@@ -310,6 +324,7 @@ public final class Properties {
 			this.sensitive = sensitive;
 			this.globalValue = value;
 			this.defaultValue = defaultValue;
+			this.aliases = aliases != null ? aliases : new String[]{};
 		}
 
 		/**

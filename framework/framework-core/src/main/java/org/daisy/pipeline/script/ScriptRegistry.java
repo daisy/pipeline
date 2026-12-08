@@ -68,7 +68,7 @@ public class ScriptRegistry {
 					synchronized (this) {
 						// even if the list of scripts is dynamic, there is a static part that is never recomputed
 						if (staticScripts == null)
-							staticScripts = ImmutableList.copyOf(SPIHelper.getScripts());
+							staticScripts = ImmutableList.copyOf(getStaticScripts());
 					}
 					for (ScriptService<?> script : staticScripts)
 						registerScript(script);
@@ -172,6 +172,10 @@ public class ScriptRegistry {
 				return script;
 			}
 		);
+	}
+
+	protected Iterable<ScriptService<?>> getStaticScripts() {
+		return SPIHelper.getScripts();
 	}
 
 	protected Iterable<ScriptServiceProvider> getScriptProviders() {

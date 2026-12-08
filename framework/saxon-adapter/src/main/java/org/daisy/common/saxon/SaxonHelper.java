@@ -9,6 +9,7 @@ import java.net.URI;
 import java.net.URISyntaxException;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collection;
 import java.util.Collections;
 import java.util.Date;
 import java.util.HashMap;
@@ -19,6 +20,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.Vector;
 
 import javax.xml.stream.XMLStreamReader;
@@ -236,7 +238,10 @@ public final class SaxonHelper {
 						return SequenceType.OPTIONAL_ITEM;
 				} else
 					return SequenceType.OPTIONAL_ITEM; // optional special wrapper item
-			} else if (rawType.equals(Iterator.class) || rawType.equals(Iterable.class)) {
+			} else if (rawType.equals(Iterator.class)
+			           || rawType.equals(Iterable.class)
+			           || rawType.equals(Collection.class)
+			           || rawType.equals(Set.class)) {
 				Type itemType = ((ParameterizedType)type).getActualTypeArguments()[0];
 				if (itemType.equals(Node.class))
 					return SequenceType.NODE_SEQUENCE;
