@@ -52,7 +52,7 @@ public class PropertiesXmlWriter {
 		Element propsElm = doc.getDocumentElement();
 		propsElm.setAttribute("href", baseUrl + route);
 		for (SettableProperty p : properties) {
-			PropertyXmlWriter writer = new PropertyXmlWriter(p, client, baseUrl, route + "/{id}", scrub);
+			PropertyXmlWriter writer = new PropertyXmlWriter(p, client, baseUrl, route + "/{name}", scrub);
 			writer.addAsElementChild(propsElm);
 		}
 		return doc;
