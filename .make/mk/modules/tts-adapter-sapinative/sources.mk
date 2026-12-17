@@ -1,8 +1,4 @@
-modules/tts-adapter-sapinative/.test : \
-	modules/tts-adapter-sapinative/src/test/java/ignore \
-	modules/tts-adapter-sapinative/src/test/java/org/daisy/pipeline/tts/sapi/impl/SAPIServiceTest.java \
-	modules/tts-adapter-sapinative/src/test/java/org/daisy/pipeline/tts/sapi/impl/SAPITest.java \
-	modules/tts-adapter-sapinative/src/test/java/org/daisy/pipeline/tts/sapi/impl/SapiSSMLTest.java \
+modules/tts-adapter-sapinative/.test modules/tts-adapter-sapinative/.install modules/tts-adapter-sapinative/.install-doc $(TARGET_DIR)/state/modules/tts-adapter-sapinative/modified-since-release_ : \
 	modules/tts-adapter-sapinative/src/main/resources/x64/sapinative.dll \
 	modules/tts-adapter-sapinative/src/main/resources/transform-ssml.xsl \
 	modules/tts-adapter-sapinative/src/main/resources/x86/sapinative.dll \
@@ -23,6 +19,11 @@ modules/tts-adapter-sapinative/.test : \
 	modules/tts-adapter-sapinative/src/main/jni/sapinative/queue_stream.h \
 	modules/tts-adapter-sapinative/src/main/jni/jni_helper.h \
 	modules/tts-adapter-sapinative/src/main/jni/Voice.hpp
+modules/tts-adapter-sapinative/.test modules/tts-adapter-sapinative/.install-doc : \
+	modules/tts-adapter-sapinative/src/test/java/ignore \
+	modules/tts-adapter-sapinative/src/test/java/org/daisy/pipeline/tts/sapi/impl/SAPIServiceTest.java \
+	modules/tts-adapter-sapinative/src/test/java/org/daisy/pipeline/tts/sapi/impl/SAPITest.java \
+	modules/tts-adapter-sapinative/src/test/java/org/daisy/pipeline/tts/sapi/impl/SapiSSMLTest.java
 .make/mk/modules/tts-adapter-sapinative/sources.mk : \
 	modules/tts-adapter-sapinative/src \
 	modules/tts-adapter-sapinative/src/test \

@@ -6,9 +6,7 @@ $(TARGET_DIR)/state/modules/odf-utils/last-tested : $(TARGET_DIR)/state/%/last-t
 # this rule overrides the implicit rule in main.mk
 # note that because the modified-since-release_ files created by main.mk, are deleted,
 # this rule gets executed at least once
-$(TARGET_DIR)/state/modules/odf-utils/modified-since-release_ : modules/odf-utils/pom.xml \
-	$(TARGET_DIR)/state/modules/parent/modified-since-release \
-	$(TARGET_DIR)/state/modules/common-utils/modified-since-release
+$(TARGET_DIR)/state/modules/odf-utils/modified-since-release_ : modules/odf-utils/pom.xml $(TARGET_DIR)/state/modules/parent/modified-since-release
 	mkdirs("$(dir $@)"); \
 	try (OutputStream s = new FileOutputStream("$@")) { \
 		ModificationType modified = isModifiedSinceLastRelease(new File("$<").getParentFile()); \
@@ -59,9 +57,7 @@ modules/odf-utils/.install-doc : | .maven-init .group-eval
 modules/odf-utils/.install-doc : %/.install-doc : %/pom.xml | %/.compile-dependencies %/.test-dependencies
 
 .SECONDARY : modules/odf-utils/.compile-dependencies modules/odf-utils/.test-dependencies
-modules/odf-utils/.compile-dependencies : \
-	$(MVN_LOCAL_REPOSITORY)/org/daisy/pipeline/modules/modules-parent/1.15.6-SNAPSHOT/modules-parent-1.15.6-SNAPSHOT.pom \
-	$(MVN_LOCAL_REPOSITORY)/org/daisy/pipeline/modules/common-utils/3.5.0-SNAPSHOT/common-utils-3.5.0-SNAPSHOT.jar
+modules/odf-utils/.compile-dependencies : $(MVN_LOCAL_REPOSITORY)/org/daisy/pipeline/modules/modules-parent/1.15.7-SNAPSHOT/modules-parent-1.15.7-SNAPSHOT.pom
 modules/odf-utils/.test-dependencies :
 
 $(MVN_LOCAL_REPOSITORY)/org/daisy/pipeline/modules/odf-utils/1.0.9/odf-utils-1.0.9.% \
@@ -72,9 +68,7 @@ $(MVN_LOCAL_REPOSITORY)/org/daisy/pipeline/modules/odf-utils/1.0.9/odf-utils-1.0
 modules/odf-utils/.release : modules/.release
 	+$(EVAL) mvn.releaseModulesInDir("modules").apply("odf-utils");
 
-modules/odf-utils/.release : \
-	$(MVN_LOCAL_REPOSITORY)/org/daisy/pipeline/modules/modules-parent/1.15.6/modules-parent-1.15.6.pom \
-	$(MVN_LOCAL_REPOSITORY)/org/daisy/pipeline/modules/common-utils/3.5.0/common-utils-3.5.0.jar
+modules/odf-utils/.release : $(MVN_LOCAL_REPOSITORY)/org/daisy/pipeline/modules/modules-parent/1.15.7/modules-parent-1.15.7.pom
 
 clean : modules/odf-utils/.clean
 .PHONY : modules/odf-utils/.clean

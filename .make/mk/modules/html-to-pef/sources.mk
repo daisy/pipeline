@@ -49,7 +49,6 @@ modules/html-to-pef/.install-doc : \
 .make/mk/modules/html-to-pef/sources.mk : \
 	modules/html-to-pef/src \
 	modules/html-to-pef/src/test \
-	modules/html-to-pef/src/test/xspec \
 	modules/html-to-pef/src/test/resources \
 	modules/html-to-pef/src/test/resources/images \
 	modules/html-to-pef/src/test/java \

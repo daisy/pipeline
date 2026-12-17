@@ -6,9 +6,7 @@ $(TARGET_DIR)/state/modules/fileset-utils/last-tested : $(TARGET_DIR)/state/%/la
 # this rule overrides the implicit rule in main.mk
 # note that because the modified-since-release_ files created by main.mk, are deleted,
 # this rule gets executed at least once
-$(TARGET_DIR)/state/modules/fileset-utils/modified-since-release_ : modules/fileset-utils/pom.xml \
-	$(TARGET_DIR)/state/modules/parent/modified-since-release \
-	$(TARGET_DIR)/state/modules/common-utils/modified-since-release
+$(TARGET_DIR)/state/modules/fileset-utils/modified-since-release_ : modules/fileset-utils/pom.xml $(TARGET_DIR)/state/modules/parent/modified-since-release
 	mkdirs("$(dir $@)"); \
 	try (OutputStream s = new FileOutputStream("$@")) { \
 		ModificationType modified = isModifiedSinceLastRelease(new File("$<").getParentFile()); \
@@ -59,9 +57,7 @@ modules/fileset-utils/.install-doc : | .maven-init .group-eval
 modules/fileset-utils/.install-doc : %/.install-doc : %/pom.xml | %/.compile-dependencies %/.test-dependencies
 
 .SECONDARY : modules/fileset-utils/.compile-dependencies modules/fileset-utils/.test-dependencies
-modules/fileset-utils/.compile-dependencies : \
-	$(MVN_LOCAL_REPOSITORY)/org/daisy/pipeline/modules/modules-parent/1.15.6-SNAPSHOT/modules-parent-1.15.6-SNAPSHOT.pom \
-	$(MVN_LOCAL_REPOSITORY)/org/daisy/pipeline/modules/common-utils/3.5.0-SNAPSHOT/common-utils-3.5.0-SNAPSHOT.jar
+modules/fileset-utils/.compile-dependencies : $(MVN_LOCAL_REPOSITORY)/org/daisy/pipeline/modules/modules-parent/1.15.7-SNAPSHOT/modules-parent-1.15.7-SNAPSHOT.pom
 modules/fileset-utils/.test-dependencies :
 
 $(MVN_LOCAL_REPOSITORY)/org/daisy/pipeline/modules/fileset-utils/8.0.2/fileset-utils-8.0.2.% \
@@ -72,9 +68,7 @@ $(MVN_LOCAL_REPOSITORY)/org/daisy/pipeline/modules/fileset-utils/8.0.2/fileset-u
 modules/fileset-utils/.release : modules/.release
 	+$(EVAL) mvn.releaseModulesInDir("modules").apply("fileset-utils");
 
-modules/fileset-utils/.release : \
-	$(MVN_LOCAL_REPOSITORY)/org/daisy/pipeline/modules/modules-parent/1.15.6/modules-parent-1.15.6.pom \
-	$(MVN_LOCAL_REPOSITORY)/org/daisy/pipeline/modules/common-utils/3.5.0/common-utils-3.5.0.jar
+modules/fileset-utils/.release : $(MVN_LOCAL_REPOSITORY)/org/daisy/pipeline/modules/modules-parent/1.15.7/modules-parent-1.15.7.pom
 
 clean : modules/fileset-utils/.clean
 .PHONY : modules/fileset-utils/.clean

@@ -1,12 +1,4 @@
-modules/mathml-utils/.test : \
-	modules/mathml-utils/src/test/resources/logback.xml \
-	modules/mathml-utils/src/test/resources/mathml3.xml \
-	modules/mathml-utils/src/test/resources/mathml2.xml \
-	modules/mathml-utils/src/test/java/XProcSpecTest.java \
-	modules/mathml-utils/src/test/xprocspec/validate-mathml3-with-relax-ng.xprocspec \
-	modules/mathml-utils/src/test/xprocspec/load-mathml2-dtd.xprocspec \
-	modules/mathml-utils/src/test/xprocspec/pres-math-to-ssml.xprocspec \
-	modules/mathml-utils/src/test/xprocspec/validate-mathml2-with-relax-ng.xprocspec \
+modules/mathml-utils/.test modules/mathml-utils/.install modules/mathml-utils/.install-doc $(TARGET_DIR)/state/modules/mathml-utils/modified-since-release_ : \
 	modules/mathml-utils/src/main/resources/META-INF/catalog.xml \
 	modules/mathml-utils/src/main/resources/xml/mathml3/statistics.rng \
 	modules/mathml-utils/src/main/resources/xml/mathml3/mathml3.rng \
@@ -65,6 +57,15 @@ modules/mathml-utils/.test : \
 	modules/mathml-utils/src/main/resources/xml/xproc/mathml-to-ssml.xpl \
 	modules/mathml-utils/src/main/java/org/daisy/pipeline/mathml/tts/impl/FallbackMathMLProcessor.java \
 	modules/mathml-utils/src/main/java/org/daisy/pipeline/mathml/tts/saxon/impl/MathMLToSSMLFunctionProvider.java
+modules/mathml-utils/.test modules/mathml-utils/.install-doc : \
+	modules/mathml-utils/src/test/resources/logback.xml \
+	modules/mathml-utils/src/test/resources/mathml3.xml \
+	modules/mathml-utils/src/test/resources/mathml2.xml \
+	modules/mathml-utils/src/test/java/XProcSpecTest.java \
+	modules/mathml-utils/src/test/xprocspec/validate-mathml3-with-relax-ng.xprocspec \
+	modules/mathml-utils/src/test/xprocspec/load-mathml2-dtd.xprocspec \
+	modules/mathml-utils/src/test/xprocspec/pres-math-to-ssml.xprocspec \
+	modules/mathml-utils/src/test/xprocspec/validate-mathml2-with-relax-ng.xprocspec
 .make/mk/modules/mathml-utils/sources.mk : \
 	modules/mathml-utils/src \
 	modules/mathml-utils/src/test \

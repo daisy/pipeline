@@ -57,7 +57,7 @@ modules/epubcheck-adapter/.install-doc : | .maven-init .group-eval
 modules/epubcheck-adapter/.install-doc : %/.install-doc : %/pom.xml | %/.compile-dependencies %/.test-dependencies
 
 .SECONDARY : modules/epubcheck-adapter/.compile-dependencies modules/epubcheck-adapter/.test-dependencies
-modules/epubcheck-adapter/.compile-dependencies : $(MVN_LOCAL_REPOSITORY)/org/daisy/pipeline/modules/modules-parent/1.15.6-SNAPSHOT/modules-parent-1.15.6-SNAPSHOT.pom
+modules/epubcheck-adapter/.compile-dependencies : $(MVN_LOCAL_REPOSITORY)/org/daisy/pipeline/modules/modules-parent/1.15.7-SNAPSHOT/modules-parent-1.15.7-SNAPSHOT.pom
 modules/epubcheck-adapter/.test-dependencies :
 
 $(MVN_LOCAL_REPOSITORY)/org/daisy/pipeline/modules/epubcheck-adapter/1.1.16/epubcheck-adapter-1.1.16.% \
@@ -68,7 +68,7 @@ $(MVN_LOCAL_REPOSITORY)/org/daisy/pipeline/modules/epubcheck-adapter/1.1.16/epub
 modules/epubcheck-adapter/.release : modules/.release
 	+$(EVAL) mvn.releaseModulesInDir("modules").apply("epubcheck-adapter");
 
-modules/epubcheck-adapter/.release : $(MVN_LOCAL_REPOSITORY)/org/daisy/pipeline/modules/modules-parent/1.15.6/modules-parent-1.15.6.pom
+modules/epubcheck-adapter/.release : $(MVN_LOCAL_REPOSITORY)/org/daisy/pipeline/modules/modules-parent/1.15.7/modules-parent-1.15.7.pom
 
 clean : modules/epubcheck-adapter/.clean
 .PHONY : modules/epubcheck-adapter/.clean

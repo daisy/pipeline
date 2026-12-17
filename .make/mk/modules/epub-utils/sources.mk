@@ -1,4 +1,96 @@
-modules/epub-utils/.test : \
+modules/epub-utils/.test modules/epub-utils/.install modules/epub-utils/.install-doc $(TARGET_DIR)/state/modules/epub-utils/modified-since-release_ : \
+	modules/epub-utils/src/main/resources/META-INF/catalog.xml \
+	modules/epub-utils/src/main/resources/xml/validate/epub-validate.xpl \
+	modules/epub-utils/src/main/resources/xml/validate/epub3-validator.script.xpl \
+	modules/epub-utils/src/main/resources/xml/validate/epubcheck-report-to-pipeline-report.xsl \
+	modules/epub-utils/src/main/resources/xml/validate/epubcheck-pipeline-report-to-html-report.xsl \
+	modules/epub-utils/src/main/resources/xml/upgrade/epub2-to-epub3.xpl \
+	modules/epub-utils/src/main/resources/xml/upgrade/epub2-to-epub3.script.xpl \
+	modules/epub-utils/src/main/resources/xml/epub-rename-files.xpl \
+	modules/epub-utils/src/main/resources/xml/mo/create-mediaoverlay.xsl \
+	modules/epub-utils/src/main/resources/xml/mo/clean-mediaoverlay.xsl \
+	modules/epub-utils/src/main/resources/xml/mo/tts/epub3-to-ssml.xpl \
+	modules/epub-utils/src/main/resources/xml/mo/tts/prepare-html.xsl \
+	modules/epub-utils/src/main/resources/xml/mo/tts/tts-for-epub3.xpl \
+	modules/epub-utils/src/main/resources/xml/mo/create-mediaoverlays.xpl \
+	modules/epub-utils/src/main/resources/xml/ocf/epub3-safe-uris.xpl \
+	modules/epub-utils/src/main/resources/xml/ocf/epub3-safe-uris.xsl \
+	modules/epub-utils/src/main/resources/xml/ocf/ocf-finalize.create-container-descriptor.xsl \
+	modules/epub-utils/src/main/resources/xml/ocf/container-update-links.xpl \
+	modules/epub-utils/src/main/resources/xml/ocf/ocf-zip.xpl \
+	modules/epub-utils/src/main/resources/xml/ocf/container-update-links.xsl \
+	modules/epub-utils/src/main/resources/xml/ocf/ocf-finalize.xpl \
+	modules/epub-utils/src/main/resources/xml/ocf/opf-manifest-to-fileset.xpl \
+	modules/epub-utils/src/main/resources/xml/ocf/store.xpl \
+	modules/epub-utils/src/main/resources/xml/ocf/opf-manifest-to-fileset.xsl \
+	modules/epub-utils/src/main/resources/xml/ocf/load.xpl \
+	modules/epub-utils/src/main/resources/xml/epub-update-links.xpl \
+	modules/epub-utils/src/main/resources/xml/enhance/ebraille-navigation-document.xsl \
+	modules/epub-utils/src/main/resources/xml/enhance/epub3-to-epub3.xpl \
+	modules/epub-utils/src/main/resources/xml/enhance/html-derive-meta-from-package-doc.xsl \
+	modules/epub-utils/src/main/resources/xml/enhance/braille-rendition.package-document.xsl \
+	modules/epub-utils/src/main/resources/xml/enhance/ebraille-metadata.xsl \
+	modules/epub-utils/src/main/resources/xml/enhance/ensure-pagenum-text.xsl \
+	modules/epub-utils/src/main/resources/xml/enhance/braille-rendition.attach-css.xsl \
+	modules/epub-utils/src/main/resources/xml/enhance/braille-rendition.fileset.xsl \
+	modules/epub-utils/src/main/resources/xml/enhance/resource-map.xsl \
+	modules/epub-utils/src/main/resources/xml/enhance/epub3-to-ebraille.script.xpl \
+	modules/epub-utils/src/main/resources/xml/enhance/epub3-to-epub3.script.xpl \
+	modules/epub-utils/src/main/resources/xml/pub/create-package-doc.estimate-mediaoverlay-duration.xsl \
+	modules/epub-utils/src/main/resources/xml/pub/ensure-core-media.xpl \
+	modules/epub-utils/src/main/resources/xml/pub/package-doc-update-links.xsl \
+	modules/epub-utils/src/main/resources/xml/pub/create-package-doc.fileset-to-manifest.xsl \
+	modules/epub-utils/src/main/resources/xml/pub/package-doc-update-links.xpl \
+	modules/epub-utils/src/main/resources/xml/pub/create-package-doc.xpl \
+	modules/epub-utils/src/main/resources/xml/pub/compare-package-doc.xpl \
+	modules/epub-utils/src/main/resources/xml/pub/create-package-doc.generate-identifier.xsl \
+	modules/epub-utils/src/main/resources/xml/pub/assign-media-overlays.xsl \
+	modules/epub-utils/src/main/resources/xml/pub/create-package-doc.idref-fileset-to-spine.xsl \
+	modules/epub-utils/src/main/resources/xml/pub/add-mediaoverlays.xpl \
+	modules/epub-utils/src/main/resources/xml/pub/add-prefix.xpl \
+	modules/epub-utils/src/main/resources/xml/pub/html-clean-resources.xsl \
+	modules/epub-utils/src/main/resources/xml/pub/add-prefix.xsl \
+	modules/epub-utils/src/main/resources/xml/pub/create-package-doc.sum-mediaoverlay-durations.xsl \
+	modules/epub-utils/src/main/resources/xml/pub/create-metadata.merge.xsl \
+	modules/epub-utils/src/main/resources/xml/pub/merge-metadata.xpl \
+	modules/epub-utils/src/main/resources/xml/pub/epub3-vocab.xsl \
+	modules/epub-utils/src/main/resources/xml/pub/merge-prefix.xpl \
+	modules/epub-utils/src/main/resources/xml/pub/opf-spine-to-fileset.xpl \
+	modules/epub-utils/src/main/resources/xml/pub/opf2-to-opf3-metadata.xsl \
+	modules/epub-utils/src/main/resources/xml/pub/upgrade-package-doc.xsl \
+	modules/epub-utils/src/main/resources/xml/pub/merge-prefix.xsl \
+	modules/epub-utils/src/main/resources/xml/pub/opf2-to-opf3-metadata.xpl \
+	modules/epub-utils/src/main/resources/xml/pub/opf-spine-to-fileset.xsl \
+	modules/epub-utils/src/main/resources/xml/pub/add-nav.xsl \
+	modules/epub-utils/src/main/resources/xml/pub/upgrade-package-doc.xpl \
+	modules/epub-utils/src/main/resources/xml/pub/add-metadata.xpl \
+	modules/epub-utils/src/main/resources/xml/pub/opf3-to-opf2-metadata.xpl \
+	modules/epub-utils/src/main/resources/xml/pub/detect-properties.xpl \
+	modules/epub-utils/src/main/resources/xml/pub/create-package-doc.generate-dcterms-modified.xsl \
+	modules/epub-utils/src/main/resources/xml/pub/opf3-to-opf2-metadata.xsl \
+	modules/epub-utils/src/main/resources/xml/pub/detect-properties.xsl \
+	modules/epub-utils/src/main/resources/xml/pub/create-package-doc.handler-fileset-to-bindings.xsl \
+	modules/epub-utils/src/main/resources/xml/pub/clean-package-doc.xsl \
+	modules/epub-utils/src/main/resources/xml/nav/epub3-nav-create-toc.xpl \
+	modules/epub-utils/src/main/resources/xml/nav/epub3-nav-from-ncx.xpl \
+	modules/epub-utils/src/main/resources/xml/nav/ncx-to-nav.xsl \
+	modules/epub-utils/src/main/resources/xml/nav/nav-to-ncx.xsl \
+	modules/epub-utils/src/main/resources/xml/nav/landmarks-to-guide.xsl \
+	modules/epub-utils/src/main/resources/xml/nav/label-pagebreaks-from-nav.xsl \
+	modules/epub-utils/src/main/resources/xml/nav/landmarks-to-guide.xpl \
+	modules/epub-utils/src/main/resources/xml/nav/label-pagebreaks-from-nav.xpl \
+	modules/epub-utils/src/main/resources/xml/nav/epub3-nav-aggregate.xpl \
+	modules/epub-utils/src/main/resources/xml/nav/epub3-nav-create-page-list.xpl \
+	modules/epub-utils/src/main/resources/xml/nav/html5-to-page-list.xsl \
+	modules/epub-utils/src/main/resources/xml/nav/i18n.xml \
+	modules/epub-utils/src/main/resources/xml/nav/epub3-nav-to-ncx.xpl \
+	modules/epub-utils/src/main/resources/xml/nav/epub3-nav-create-navigation-doc.xpl \
+	modules/epub-utils/src/main/resources/xml/nav/guide-to-landmarks.xpl \
+	modules/epub-utils/src/main/resources/xml/nav/list-pagebreaks-from-nav.xsl \
+	modules/epub-utils/src/main/resources/xml/nav/guide-to-landmarks.xsl \
+	modules/epub-utils/src/main/resources/xml/library.xpl \
+	modules/epub-utils/src/main/java/org/daisy/pipeline/epub/calabash/impl/HTMLInsertSyncPointsStep.java
+modules/epub-utils/.test modules/epub-utils/.install-doc : \
 	modules/epub-utils/src/test/xspec/pub/opf-manifest-to-fileset.xspec \
 	modules/epub-utils/src/test/xspec/pub/create-metadata.merge.xspec \
 	modules/epub-utils/src/test/xspec/pub/merge-prefix.xspec \
@@ -217,98 +309,13 @@ modules/epub-utils/.test : \
 	modules/epub-utils/src/test/xprocspec/nav/test_epub3-nav-from-ncx.xprocspec \
 	modules/epub-utils/src/test/xprocspec/nav/test_epub3-nav-create-page-list.xprocspec \
 	modules/epub-utils/src/test/xprocspec/nav/test_epub3-nav-create-toc.xprocspec \
-	modules/epub-utils/src/test/xprocspec/epub3-safe-uris.xprocspec \
-	modules/epub-utils/src/main/resources/META-INF/catalog.xml \
-	modules/epub-utils/src/main/resources/xml/validate/epub-validate.xpl \
-	modules/epub-utils/src/main/resources/xml/validate/epub3-validator.script.xpl \
-	modules/epub-utils/src/main/resources/xml/validate/epubcheck-report-to-pipeline-report.xsl \
-	modules/epub-utils/src/main/resources/xml/validate/epubcheck-pipeline-report-to-html-report.xsl \
-	modules/epub-utils/src/main/resources/xml/upgrade/epub2-to-epub3.xpl \
-	modules/epub-utils/src/main/resources/xml/upgrade/epub2-to-epub3.script.xpl \
-	modules/epub-utils/src/main/resources/xml/epub-rename-files.xpl \
-	modules/epub-utils/src/main/resources/xml/mo/create-mediaoverlay.xsl \
-	modules/epub-utils/src/main/resources/xml/mo/clean-mediaoverlay.xsl \
-	modules/epub-utils/src/main/resources/xml/mo/tts/epub3-to-ssml.xpl \
-	modules/epub-utils/src/main/resources/xml/mo/tts/prepare-html.xsl \
-	modules/epub-utils/src/main/resources/xml/mo/tts/tts-for-epub3.xpl \
-	modules/epub-utils/src/main/resources/xml/mo/create-mediaoverlays.xpl \
-	modules/epub-utils/src/main/resources/xml/ocf/epub3-safe-uris.xpl \
-	modules/epub-utils/src/main/resources/xml/ocf/epub3-safe-uris.xsl \
-	modules/epub-utils/src/main/resources/xml/ocf/ocf-finalize.create-container-descriptor.xsl \
-	modules/epub-utils/src/main/resources/xml/ocf/container-update-links.xpl \
-	modules/epub-utils/src/main/resources/xml/ocf/ocf-zip.xpl \
-	modules/epub-utils/src/main/resources/xml/ocf/container-update-links.xsl \
-	modules/epub-utils/src/main/resources/xml/ocf/ocf-finalize.xpl \
-	modules/epub-utils/src/main/resources/xml/ocf/opf-manifest-to-fileset.xpl \
-	modules/epub-utils/src/main/resources/xml/ocf/store.xpl \
-	modules/epub-utils/src/main/resources/xml/ocf/opf-manifest-to-fileset.xsl \
-	modules/epub-utils/src/main/resources/xml/ocf/load.xpl \
-	modules/epub-utils/src/main/resources/xml/epub-update-links.xpl \
-	modules/epub-utils/src/main/resources/xml/enhance/ebraille-navigation-document.xsl \
-	modules/epub-utils/src/main/resources/xml/enhance/epub3-to-epub3.xpl \
-	modules/epub-utils/src/main/resources/xml/enhance/html-derive-meta-from-package-doc.xsl \
-	modules/epub-utils/src/main/resources/xml/enhance/braille-rendition.package-document.xsl \
-	modules/epub-utils/src/main/resources/xml/enhance/ebraille-metadata.xsl \
-	modules/epub-utils/src/main/resources/xml/enhance/ensure-pagenum-text.xsl \
-	modules/epub-utils/src/main/resources/xml/enhance/braille-rendition.attach-css.xsl \
-	modules/epub-utils/src/main/resources/xml/enhance/braille-rendition.fileset.xsl \
-	modules/epub-utils/src/main/resources/xml/enhance/resource-map.xsl \
-	modules/epub-utils/src/main/resources/xml/enhance/epub3-to-ebraille.script.xpl \
-	modules/epub-utils/src/main/resources/xml/enhance/epub3-to-epub3.script.xpl \
-	modules/epub-utils/src/main/resources/xml/pub/create-package-doc.estimate-mediaoverlay-duration.xsl \
-	modules/epub-utils/src/main/resources/xml/pub/ensure-core-media.xpl \
-	modules/epub-utils/src/main/resources/xml/pub/package-doc-update-links.xsl \
-	modules/epub-utils/src/main/resources/xml/pub/create-package-doc.fileset-to-manifest.xsl \
-	modules/epub-utils/src/main/resources/xml/pub/package-doc-update-links.xpl \
-	modules/epub-utils/src/main/resources/xml/pub/create-package-doc.xpl \
-	modules/epub-utils/src/main/resources/xml/pub/compare-package-doc.xpl \
-	modules/epub-utils/src/main/resources/xml/pub/create-package-doc.generate-identifier.xsl \
-	modules/epub-utils/src/main/resources/xml/pub/assign-media-overlays.xsl \
-	modules/epub-utils/src/main/resources/xml/pub/create-package-doc.idref-fileset-to-spine.xsl \
-	modules/epub-utils/src/main/resources/xml/pub/add-mediaoverlays.xpl \
-	modules/epub-utils/src/main/resources/xml/pub/add-prefix.xpl \
-	modules/epub-utils/src/main/resources/xml/pub/html-clean-resources.xsl \
-	modules/epub-utils/src/main/resources/xml/pub/add-prefix.xsl \
-	modules/epub-utils/src/main/resources/xml/pub/create-package-doc.sum-mediaoverlay-durations.xsl \
-	modules/epub-utils/src/main/resources/xml/pub/create-metadata.merge.xsl \
-	modules/epub-utils/src/main/resources/xml/pub/merge-metadata.xpl \
-	modules/epub-utils/src/main/resources/xml/pub/epub3-vocab.xsl \
-	modules/epub-utils/src/main/resources/xml/pub/merge-prefix.xpl \
-	modules/epub-utils/src/main/resources/xml/pub/opf-spine-to-fileset.xpl \
-	modules/epub-utils/src/main/resources/xml/pub/opf2-to-opf3-metadata.xsl \
-	modules/epub-utils/src/main/resources/xml/pub/upgrade-package-doc.xsl \
-	modules/epub-utils/src/main/resources/xml/pub/merge-prefix.xsl \
-	modules/epub-utils/src/main/resources/xml/pub/opf2-to-opf3-metadata.xpl \
-	modules/epub-utils/src/main/resources/xml/pub/opf-spine-to-fileset.xsl \
-	modules/epub-utils/src/main/resources/xml/pub/add-nav.xsl \
-	modules/epub-utils/src/main/resources/xml/pub/upgrade-package-doc.xpl \
-	modules/epub-utils/src/main/resources/xml/pub/add-metadata.xpl \
-	modules/epub-utils/src/main/resources/xml/pub/opf3-to-opf2-metadata.xpl \
-	modules/epub-utils/src/main/resources/xml/pub/detect-properties.xpl \
-	modules/epub-utils/src/main/resources/xml/pub/create-package-doc.generate-dcterms-modified.xsl \
-	modules/epub-utils/src/main/resources/xml/pub/opf3-to-opf2-metadata.xsl \
-	modules/epub-utils/src/main/resources/xml/pub/detect-properties.xsl \
-	modules/epub-utils/src/main/resources/xml/pub/create-package-doc.handler-fileset-to-bindings.xsl \
-	modules/epub-utils/src/main/resources/xml/pub/clean-package-doc.xsl \
-	modules/epub-utils/src/main/resources/xml/nav/epub3-nav-create-toc.xpl \
-	modules/epub-utils/src/main/resources/xml/nav/epub3-nav-from-ncx.xpl \
-	modules/epub-utils/src/main/resources/xml/nav/ncx-to-nav.xsl \
-	modules/epub-utils/src/main/resources/xml/nav/nav-to-ncx.xsl \
-	modules/epub-utils/src/main/resources/xml/nav/landmarks-to-guide.xsl \
-	modules/epub-utils/src/main/resources/xml/nav/label-pagebreaks-from-nav.xsl \
-	modules/epub-utils/src/main/resources/xml/nav/landmarks-to-guide.xpl \
-	modules/epub-utils/src/main/resources/xml/nav/label-pagebreaks-from-nav.xpl \
-	modules/epub-utils/src/main/resources/xml/nav/epub3-nav-aggregate.xpl \
-	modules/epub-utils/src/main/resources/xml/nav/epub3-nav-create-page-list.xpl \
-	modules/epub-utils/src/main/resources/xml/nav/html5-to-page-list.xsl \
-	modules/epub-utils/src/main/resources/xml/nav/i18n.xml \
-	modules/epub-utils/src/main/resources/xml/nav/epub3-nav-to-ncx.xpl \
-	modules/epub-utils/src/main/resources/xml/nav/epub3-nav-create-navigation-doc.xpl \
-	modules/epub-utils/src/main/resources/xml/nav/guide-to-landmarks.xpl \
-	modules/epub-utils/src/main/resources/xml/nav/list-pagebreaks-from-nav.xsl \
-	modules/epub-utils/src/main/resources/xml/nav/guide-to-landmarks.xsl \
-	modules/epub-utils/src/main/resources/xml/library.xpl \
-	modules/epub-utils/src/main/java/org/daisy/pipeline/epub/calabash/impl/HTMLInsertSyncPointsStep.java
+	modules/epub-utils/src/test/xprocspec/epub3-safe-uris.xprocspec
+modules/epub-utils/.install-doc : \
+	modules/epub-utils/doc/epub3-enhancer.md \
+	modules/epub-utils/doc/epub-upgrader.md \
+	modules/epub-utils/doc/epub3-validator.md \
+	modules/epub-utils/doc/index.md \
+	modules/epub-utils/doc/epub3-to-ebraille.md
 .make/mk/modules/epub-utils/sources.mk : \
 	modules/epub-utils/src \
 	modules/epub-utils/src/test \
@@ -360,4 +367,5 @@ modules/epub-utils/.test : \
 	modules/epub-utils/src/main/java/org/daisy/pipeline \
 	modules/epub-utils/src/main/java/org/daisy/pipeline/epub \
 	modules/epub-utils/src/main/java/org/daisy/pipeline/epub/calabash \
-	modules/epub-utils/src/main/java/org/daisy/pipeline/epub/calabash/impl
+	modules/epub-utils/src/main/java/org/daisy/pipeline/epub/calabash/impl \
+	modules/epub-utils/doc

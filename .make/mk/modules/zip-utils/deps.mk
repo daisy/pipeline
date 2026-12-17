@@ -57,7 +57,7 @@ modules/zip-utils/.install-doc : | .maven-init .group-eval
 modules/zip-utils/.install-doc : %/.install-doc : %/pom.xml | %/.compile-dependencies %/.test-dependencies
 
 .SECONDARY : modules/zip-utils/.compile-dependencies modules/zip-utils/.test-dependencies
-modules/zip-utils/.compile-dependencies : $(MVN_LOCAL_REPOSITORY)/org/daisy/pipeline/modules/modules-parent/1.15.6-SNAPSHOT/modules-parent-1.15.6-SNAPSHOT.pom
+modules/zip-utils/.compile-dependencies : $(MVN_LOCAL_REPOSITORY)/org/daisy/pipeline/modules/modules-parent/1.15.7-SNAPSHOT/modules-parent-1.15.7-SNAPSHOT.pom
 modules/zip-utils/.test-dependencies :
 
 $(MVN_LOCAL_REPOSITORY)/org/daisy/pipeline/modules/zip-utils/2.1.12/zip-utils-2.1.12.% \
@@ -68,7 +68,7 @@ $(MVN_LOCAL_REPOSITORY)/org/daisy/pipeline/modules/zip-utils/2.1.12/zip-utils-2.
 modules/zip-utils/.release : modules/.release
 	+$(EVAL) mvn.releaseModulesInDir("modules").apply("zip-utils");
 
-modules/zip-utils/.release : $(MVN_LOCAL_REPOSITORY)/org/daisy/pipeline/modules/modules-parent/1.15.6/modules-parent-1.15.6.pom
+modules/zip-utils/.release : $(MVN_LOCAL_REPOSITORY)/org/daisy/pipeline/modules/modules-parent/1.15.7/modules-parent-1.15.7.pom
 
 clean : modules/zip-utils/.clean
 .PHONY : modules/zip-utils/.clean

@@ -1,4 +1,6 @@
-framework/persistence-derby/.test : \
+framework/persistence-derby/.test framework/persistence-derby/.install framework/persistence-derby/.install-doc $(TARGET_DIR)/state/framework/persistence-derby/modified-since-release_ : \
+	framework/persistence-derby/src/main/java/org/daisy/pipeline/persistence/impl/derby/DerbyEntityManagerFactory.java
+framework/persistence-derby/.test framework/persistence-derby/.install-doc : \
 	framework/persistence-derby/src/test/resources/logback.xml \
 	framework/persistence-derby/src/test/resources/script.xpl \
 	framework/persistence-derby/src/test/resources/META-INF/catalog.xml \
@@ -127,8 +129,7 @@ framework/persistence-derby/.test : \
 	framework/persistence-derby/src/test/java/MockXProcEngine.java \
 	framework/persistence-derby/src/test/java/NewDatabaseTest.java \
 	framework/persistence-derby/src/test/java/ExistingDatabaseTest.java \
-	framework/persistence-derby/src/test/java/TestBase.java \
-	framework/persistence-derby/src/main/java/org/daisy/pipeline/persistence/impl/derby/DerbyEntityManagerFactory.java
+	framework/persistence-derby/src/test/java/TestBase.java
 .make/mk/framework/persistence-derby/sources.mk : \
 	framework/persistence-derby/src \
 	framework/persistence-derby/src/test \
