@@ -1,8 +1,9 @@
+As of v1.15.6, braille production does not have its own change log
+anymore. Please refer to the [main change
+log](https://github.com/daisy/pipeline-assembly/blob/master/NEWS.md).
+
 v1.15.5
 ==========
-
-Changes
--------
 
 - Update to Liblouis [3.38.0](https://github.com/liblouis/liblouis/releases/tag/v3.38.0)
 - Optimize volume breaking in saddle stitch mode
@@ -18,8 +19,6 @@ Changes
 v1.15.4
 ==========
 
-Changes
--------
 - Update to Liblouis [3.36.0](https://github.com/liblouis/liblouis/releases/tag/v3.36.0)
 - Option to choose braille formatting standard
 - Perfectly align PDF output with braille
@@ -39,8 +38,6 @@ Changes
 v1.15.3
 ==========
 
-Changes
--------
 - Support length units in braille CSS
 - MathCAT integration for math to braille conversion
 - New "Saddle stitch (folio binding)" option for DTBook to braille
@@ -49,17 +46,12 @@ Changes
 v1.15.2
 ==========
 
-Changes
--------
-
 - New OBFL to braille script
 - Bugfixes
 
 v1.15.1
 =======
 
-Changes
--------
 - Option to store intermediary HTML with CSS styles inlined also available in EPUB 3 to PEF
 - Generalized `$toc-exclude-class` variable to `$toc-exclude`
 - Support for multiple `counter-set` in a `@begin`/`@end` volume area
@@ -71,16 +63,12 @@ Changes
 v1.15.0
 =======
 
-Changes
--------
 - Support for Finnish hyphenation (https://github.com/celiafi/pipeline-mod-celia/issues/48)
 - Bugfixes
 
 v1.14.30
 ========
 
-Changes
--------
 - Major code refactoring
 - `-obfl-` prefix for CSS rules, properties and values is now optional
 - Allow optional `-daisy-` prefix before certain rules, properties and values
@@ -92,8 +80,6 @@ Changes
 v1.14.28
 ========
 
-Changes
--------
 - Add fallback font for HTML and PDF previews
 
 v1.14.26
