@@ -123,7 +123,7 @@ public final class URLs {
 		File file = new File(new URI(protocol, null, path, null, null));
 		if (file.exists() && zipPath != null)
 			try {
-				return FileSystems.newFileSystem(file.toPath(), null).getPath(zipPath);
+				return FileSystems.newFileSystem(file.toPath(), (ClassLoader)null).getPath(zipPath);
 			} catch (ProviderNotFoundException e) {
 				throw new RuntimeException(e); // file is not a zip file
 			} catch (IOException e) {

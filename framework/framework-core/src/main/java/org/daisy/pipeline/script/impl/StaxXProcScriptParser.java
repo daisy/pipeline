@@ -55,21 +55,10 @@ import org.osgi.service.component.annotations.ReferencePolicy;
 public class StaxXProcScriptParser {
 
 	private static final Logger logger = LoggerFactory.getLogger(StaxXProcScriptParser.class);
-	private XMLInputFactory xmlInputFactory;
+	private final XMLInputFactory xmlInputFactory = XMLInputFactory.newInstance();
 	private XProcEngine xprocEngine;
 	private final List<DocumentBuilder> inputParsers = new ArrayList<>();
 	private DatatypeRegistry datatypeRegistry;
-
-	@Reference(
-		name = "xml-input-factory",
-		unbind = "-",
-		service = XMLInputFactory.class,
-		cardinality = ReferenceCardinality.MANDATORY,
-		policy = ReferencePolicy.STATIC
-	)
-	protected void setFactory(XMLInputFactory factory) {
-		xmlInputFactory = factory;
-	}
 
 	@Reference(
 		name = "xproc-engine",
@@ -131,14 +120,10 @@ public class StaxXProcScriptParser {
 		 * Parses the XProc file extracting the metadata attached to options, ports and the step.
 		 */
 		public XProcScript parse(XProcScriptService descriptor, Map<String,String> properties) {
-			if (xmlInputFactory == null) {
-				throw new IllegalStateException();
-			}
 			InputStream is = null;
 			XMLEventReader reader = null;
 			logger.debug("Parsing with descriptor:" + descriptor);
-			StaxXProcPipelineInfoParser infoParser = new StaxXProcPipelineInfoParser();
-			infoParser.setFactory(xmlInputFactory);
+			StaxXProcPipelineInfoParser infoParser = new StaxXProcPipelineInfoParser(xmlInputFactory);
 			try {
 				XProcPipelineInfo info = infoParser.parse(descriptor.getURL());
 				scriptBuilder = new XProcScript.Builder(descriptor, info.getURI(), xprocEngine, inputParsers, datatypeRegistry, properties);

@@ -240,7 +240,7 @@ public class GenerateModuleClassFunctionProvider extends ReflexiveExtensionFunct
 			result.append("    private XmlCatalogParser catalogParser;\n");
 			if (!xsltPackageDependencyChecks.isEmpty()) {
 				imports.add("javax.xml.stream.XMLInputFactory");
-				result.append("    private XMLInputFactory xmlParser;\n");
+				result.append("    private final XMLInputFactory xmlParser = XMLInputFactory.newInstance();\n");
 			}
 			if (xsltPackageChecks) {
 				imports.add("java.util.List");
@@ -290,20 +290,6 @@ public class GenerateModuleClassFunctionProvider extends ReflexiveExtensionFunct
 			result.append("        catalogParser = parser;\n");
 			result.append("    }\n");
 			result.append("\n");
-			if (!xsltPackageDependencyChecks.isEmpty()) {
-				imports.add("javax.xml.stream.XMLInputFactory");
-				result.append("    @Reference(\n");
-				result.append("        name = \"XMLInputFactory\",\n");
-				result.append("        unbind = \"-\",\n");
-				result.append("        service = XMLInputFactory.class,\n");
-				result.append("        cardinality = ReferenceCardinality.MANDATORY,\n");
-				result.append("        policy = ReferencePolicy.STATIC\n");
-				result.append("    )\n");
-				result.append("    protected void setXMLInputFactory(XMLInputFactory parser) {\n");
-				result.append("        xmlParser = parser;\n");
-				result.append("    }\n");
-				result.append("\n");
-			}
 			if (componentChecks) {
 				imports.add("java.net.URI");
 				imports.add("org.daisy.pipeline.modules.ModuleRegistry");

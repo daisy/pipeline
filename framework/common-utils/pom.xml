@@ -254,6 +254,34 @@
         </plugins>
       </build>
     </profile>
+    <!--
+		FIXME: get rid of PowerMock (replace with Mockito 3.5+ mockConstruction) so that this
+		profile is no longer needed
+	-->
+    <profile>
+      <id>powermock-add-opens</id>
+      <activation>
+        <jdk>[9,)</jdk>
+      </activation>
+      <build>
+        <plugins>
+          <plugin>
+            <groupId>org.apache.maven.plugins</groupId>
+            <artifactId>maven-surefire-plugin</artifactId>
+            <configuration>
+              <argLine>
+                --add-opens java.base/java.lang=ALL-UNNAMED
+                --add-opens java.base/java.lang.reflect=ALL-UNNAMED
+                --add-opens java.base/java.io=ALL-UNNAMED
+                --add-opens java.base/java.util=ALL-UNNAMED
+                --add-opens java.base/java.util.concurrent=ALL-UNNAMED
+                --add-opens java.xml/jdk.xml.internal=ALL-UNNAMED
+              </argLine>
+            </configuration>
+          </plugin>
+        </plugins>
+      </build>
+    </profile>
   </profiles>
 
 </project>

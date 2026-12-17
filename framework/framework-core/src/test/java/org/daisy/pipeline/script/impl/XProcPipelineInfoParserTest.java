@@ -35,8 +35,7 @@ public class XProcPipelineInfoParserTest {
 	 */
 	@Before
 	public void setUp() throws URISyntaxException {
-		StaxXProcPipelineInfoParser parser = new StaxXProcPipelineInfoParser();
-		parser.setFactory(XMLInputFactory.newInstance());
+		StaxXProcPipelineInfoParser parser = new StaxXProcPipelineInfoParser(XMLInputFactory.newInstance());
 		xproc = parser.parse(this.getClass().getClassLoader()
 				.getResource("script.xpl"));
 	}

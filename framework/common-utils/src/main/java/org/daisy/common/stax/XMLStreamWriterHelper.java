@@ -174,7 +174,7 @@ public final class XMLStreamWriterHelper {
 	}
 	
 	public static void writeDocument(XMLStreamWriter writer, XMLEventReader reader) throws XMLStreamException {
-		writeDocument(writer, (Iterator<XMLEvent>)reader);
+		writeDocument(writer, (Iterator<XMLEvent>)(Iterator)reader);
 	}
 
 	public static void writeDocument(XMLStreamWriter writer, Iterator<XMLEvent> reader) throws XMLStreamException {
@@ -238,7 +238,7 @@ public final class XMLStreamWriterHelper {
 	}
 	
 	public static void writeElement(XMLStreamWriter writer, StartElement element, XMLEventReader reader) throws XMLStreamException {
-		writeElement(writer, element, (Iterator<XMLEvent>)reader);
+		writeElement(writer, element, (Iterator<XMLEvent>)(Iterator)reader);
 	}
 
 	public static void writeElement(XMLStreamWriter writer, StartElement element, Iterator<XMLEvent> reader) throws XMLStreamException {
@@ -472,7 +472,7 @@ public final class XMLStreamWriterHelper {
 	}
 	
 	public static XMLEvent skipElement(XMLEventReader reader) throws XMLStreamException {
-		return skipElement((Iterator<XMLEvent>)reader);
+		return skipElement((Iterator<XMLEvent>)(Iterator)reader);
 	}
 
 	public static XMLEvent skipElement(Iterator<XMLEvent> reader) throws XMLStreamException {

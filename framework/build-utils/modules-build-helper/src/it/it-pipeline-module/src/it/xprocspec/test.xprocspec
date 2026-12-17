@@ -124,21 +124,6 @@
 				</choice>
 			</x:document>
 		</x:expect>
-		<x:context label="The datatype DS file">
-			<x:document type="file" href="${project.build.directory}/it-pipeline-module-${project.version}.jar!/OSGI-INF/px-script-option-1.xml"/>
-		</x:context>
-		<x:expect label="The datatype DS file" type="compare">
-			<x:document type="inline">
-				<scr:component activate="activate" name="px:script-option-1">
-					<property name="data-type.id" type="String" value="px:script-option-1"/>
-					<property name="data-type.url" type="String" value="/data-types/script-option-1.xml"/>
-					<service>
-						<provide interface="org.daisy.pipeline.datatypes.DatatypeService"/>
-					</service>
-					<implementation class="org.daisy.pipeline.datatypes.impl.Datatype_px_script_option_1"/>
-				</scr:component>
-			</x:document>
-		</x:expect>
 		<x:context label="The processed script file">
 			<x:document type="file" href="${project.build.directory}/it-pipeline-module-${project.version}.jar!/xml/__processed__script.xpl"/>
 		</x:context>
@@ -212,68 +197,6 @@
 		          test="//*[@name='foo:option-1']/namespace-uri-for-prefix('foo',.)" equals="'foo'"/>
 		<x:expect label="Namespace binding of 'bar' prefix" type="xpath"
 		          test="//*[@name='bar:option-1']/namespace-uri-for-prefix('bar',.)" equals="'bar'"/>
-		<x:context label="The OSGI-INF/my-script.xml file">
-			<x:document type="file" href="${project.build.directory}/it-pipeline-module-${project.version}.jar!/OSGI-INF/my-script.xml"/>
-		</x:context>
-		<x:expect label="The OSGI-INF/my-script.xml file" type="compare">
-			<x:document type="inline">
-				<scr:component activate="activate" name="my-script">
-					<property name="script.version" type="String" value="${project.version}"/>
-					<property name="script.id" type="String" value="my-script"/>
-					<property name="script.description" type="String" value="Does stuff."/>
-					<property name="script.url" type="String" value="/xml/__processed__script.xpl"/>
-					<service>
-						<provide interface="org.daisy.pipeline.script.XProcScriptService"/>
-					</service>
-					<implementation class="org.daisy.pipeline.script.impl.XProcScript_my_script"/>
-				</scr:component>
-			</x:document>
-		</x:expect>
-		<x:context label="The OSGI-INF/foo-choice.xml file">
-			<x:document type="file" href="${project.build.directory}/it-pipeline-module-${project.version}.jar!/OSGI-INF/foo-choice.xml"/>
-		</x:context>
-		<x:expect label="The OSGI-INF/foo-choice.xml file" type="compare">
-			<x:document type="inline">
-				<scr:component name="foo:choice" activate="activate">
-					<property name="data-type.id" type="String" value="foo:choice"/>
-					<property name="data-type.url" type="String" value="/data-types/type.xml"/>
-					<service>
-						<provide interface="org.daisy.pipeline.datatypes.DatatypeService"/>
-					</service>
-					<implementation class="org.daisy.pipeline.datatypes.impl.Datatype_foo_choice"/>
-				</scr:component>
-			</x:document>
-		</x:expect>
-		<x:context label="The OSGI-INF/calabash-config-it-pipeline-module.xml file">
-			<x:document type="file" href="${project.build.directory}/it-pipeline-module-${project.version}.jar!/OSGI-INF/calabash-config-it-pipeline-module.xml"/>
-		</x:context>
-		<x:expect label="The OSGI-INF/calabash-config-it-pipeline-module.xml file" type="compare">
-			<x:document type="inline">
-				<scr:component activate="activate" name="calabash-config-it-pipeline-module">
-					<property name="path" type="String" value="/calabash-config.xml"/>
-					<service>
-						<provide interface="org.daisy.common.xproc.calabash.ConfigurationFileProvider"/>
-					</service>
-					<implementation class="org.daisy.common.xproc.calabash.impl.ConfigurationFileProvider_it_pipeline_module"/>
-				</scr:component>
-			</x:document>
-		</x:expect>
-		<x:context label="The OSGI-INF/org.daisy.pipeline.braille.liblouis.impl.LiblouisTablePath_http___www_daisy_org_pipeline_modules_foo_utils_liblouis_.xml file">
-			<x:document type="file" href="${project.build.directory}/it-pipeline-module-${project.version}.jar!/OSGI-INF/org.daisy.pipeline.braille.liblouis.impl.LiblouisTablePath_http___www_daisy_org_pipeline_modules_foo_utils_liblouis_.xml"/>
-		</x:context>
-		<x:expect label="The OSGI-INF/org.daisy.pipeline.braille.liblouis.impl.LiblouisTablePath_http___www_daisy_org_pipeline_modules_foo_utils_liblouis_.xml file" type="compare">
-			<x:document type="inline">
-				<scr:component activate="activate" name="org.daisy.pipeline.braille.liblouis.impl.LiblouisTablePath_http___www_daisy_org_pipeline_modules_foo_utils_liblouis_">
-					<property name="identifier" type="String" value="http://www.daisy.org/pipeline/modules/foo-utils/liblouis/"/>
-					<property name="path" type="String" value="/liblouis/"/>
-					<property name="includes" type="String" value="*"/>
-					<service>
-						<provide interface="org.daisy.pipeline.braille.liblouis.LiblouisTablePath"/>
-					</service>
-					<implementation class="org.daisy.pipeline.braille.liblouis.impl.LiblouisTablePath_http___www_daisy_org_pipeline_modules_foo_utils_liblouis_"/>
-				</scr:component>
-			</x:document>
-		</x:expect>
 		<x:context label="The 'doc' JAR content">
 			<x:document type="zip" href="${project.build.directory}/it-pipeline-module-${project.version}-doc.jar" ordered="true"/>
 		</x:context>

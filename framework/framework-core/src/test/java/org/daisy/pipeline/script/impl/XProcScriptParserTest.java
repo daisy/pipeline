@@ -8,8 +8,6 @@ import static org.junit.Assert.assertTrue;
 import java.net.URL;
 import java.net.URISyntaxException;
 
-import javax.xml.stream.XMLInputFactory;
-
 import org.daisy.pipeline.script.ScriptOption;
 import org.daisy.pipeline.script.ScriptPort;
 import org.daisy.pipeline.datatypes.DatatypeRegistry;
@@ -65,7 +63,6 @@ public class XProcScriptParserTest {
 	 
 		 URL url=this.getClass().getClassLoader().getResource("script.xpl");
 		 StaxXProcScriptParser parser = new StaxXProcScriptParser();
-		 parser.setFactory(XMLInputFactory.newInstance());
 		 DatatypeRegistry datatypes = new DatatypeRegistry();
 		 datatypes.register(new DatatypeService("dtbook:mydatatype") {
 			public Document asDocument() throws Exception {

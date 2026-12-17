@@ -143,7 +143,7 @@
       <dependency>
         <groupId>org.daisy.pipeline</groupId>
         <artifactId>clientlib-java-jaxb</artifactId>
-        <version>3.1.0</version>
+        <version>3.1.1-SNAPSHOT</version>
       </dependency>
       <dependency>
         <groupId>org.daisy.maven</groupId>
@@ -174,8 +174,8 @@
   </dependencyManagement>
 
   <properties>
-    <java.source.version>1.8</java.source.version> <!-- if we change this to 9 we also have to change target to 9 -->
-    <java.target.version>1.8</java.target.version>
+    <maven.compiler.source>1.8</maven.compiler.source> <!-- if we change this to 9 we also have to change target to 9 -->
+    <maven.compiler.target>1.8</maven.compiler.target>
     <!-- must match version from framework-bom -->
     <saxon.versionRange>[9.8.0,9.8.1)</saxon.versionRange>
   </properties>
@@ -201,8 +201,8 @@
         <groupId>org.apache.maven.plugins</groupId>
         <artifactId>maven-compiler-plugin</artifactId>
         <configuration>
-          <source>${java.source.version}</source>
-          <target>${java.target.version}</target>
+          <source>${maven.compiler.source}</source> <!-- override what's in daisy-parent -->
+          <target>${maven.compiler.target}</target> <!-- override what's in daisy-parent -->
         </configuration>
       </plugin>
       <plugin>
@@ -244,6 +244,11 @@
     <pluginManagement>
       <plugins>
         <plugin>
+          <groupId>org.apache.felix</groupId>
+          <artifactId>maven-bundle-plugin</artifactId>
+          <version>5.1.1</version>
+        </plugin>
+        <plugin>
           <groupId>org.daisy.pipeline.build</groupId>
           <artifactId>modules-build-helper</artifactId>
           <version>3.0.2</version>
@@ -251,7 +256,7 @@
         <plugin>
           <groupId>org.daisy.pipeline.build</groupId>
           <artifactId>ds-to-spi-maven-plugin</artifactId>
-          <version>1.1.5</version>
+          <version>1.1.6-SNAPSHOT</version>
         </plugin>
         <!--This plugin's configuration is used to store Eclipse m2e settings only. It has no influence on the Maven build itself.-->
         <plugin>
@@ -283,6 +288,15 @@
   </build>
 
   <profiles>
+    <profile>
+      <id>jdk9+</id>
+      <activation>
+        <jdk>[9,)</jdk>
+      </activation>
+      <properties>
+        <maven.compiler.release>8</maven.compiler.release>
+      </properties>
+    </profile>
     <profile>
       <id>modules-with-java-test-exclusions</id>
       <activation>

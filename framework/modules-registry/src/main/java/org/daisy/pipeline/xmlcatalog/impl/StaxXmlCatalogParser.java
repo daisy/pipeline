@@ -25,9 +25,6 @@ import org.slf4j.LoggerFactory;
 
 import org.osgi.service.component.annotations.Activate;
 import org.osgi.service.component.annotations.Component;
-import org.osgi.service.component.annotations.Reference;
-import org.osgi.service.component.annotations.ReferenceCardinality;
-import org.osgi.service.component.annotations.ReferencePolicy;
 
 /**
  * Stax based XmlCatalog parser implementation
@@ -43,8 +40,7 @@ public class StaxXmlCatalogParser implements XmlCatalogParser {
 	/** The Constant logger. */
 	private static final Logger logger = LoggerFactory
 			.getLogger(StaxXmlCatalogParser.class);
-	/** The xmlinputfactory. */
-	private XMLInputFactory mFactory;
+	private final XMLInputFactory mFactory;
 	private final XMLResolver mResolver = new XMLResolver() {
 
 		@Override
@@ -72,21 +68,8 @@ public class StaxXmlCatalogParser implements XmlCatalogParser {
 		return new StatefulParser().parse(uri);
 	}
 
-	/**
-	 * Sets the {@link XMLInputFactory}
-	 *
-	 * @param factory
-	 *            the new factory
-	 */
-	@Reference(
-		name = "stax-input-factory",
-		unbind = "-",
-		service = XMLInputFactory.class,
-		cardinality = ReferenceCardinality.MANDATORY,
-		policy = ReferencePolicy.STATIC
-	)
-	public void setFactory(XMLInputFactory factory) {
-		mFactory = factory;
+	public StaxXmlCatalogParser() {
+		mFactory = XMLInputFactory.newInstance();
 		mFactory.setXMLResolver(mResolver);
 	}
 
@@ -117,9 +100,6 @@ public class StaxXmlCatalogParser implements XmlCatalogParser {
 		 * @return the xml catalog
 		 */
 		public XmlCatalog parse(URI uri) {
-			if (mFactory == null) {
-				throw new IllegalStateException();
-			}
 			if (uri == null) {
 				throw new IllegalArgumentException("Uri is null");
 			}

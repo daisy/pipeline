@@ -7,8 +7,6 @@ import java.net.URL;
 import java.nio.file.NoSuchFileException;
 import java.util.Iterator;
 
-import javax.xml.stream.XMLInputFactory;
-
 import org.daisy.pipeline.modules.Module;
 import org.daisy.pipeline.modules.ResourceLoader;
 import org.daisy.pipeline.xmlcatalog.impl.StaxXmlCatalogParser;
@@ -24,7 +22,6 @@ public class ModuleTest {
 	@Test
 	public void testBuildModule() throws NoSuchFileException {
 		StaxXmlCatalogParser catalogParser = new StaxXmlCatalogParser();
-		catalogParser.setFactory(XMLInputFactory.newInstance());
 		catalogParser.activate();
 		final File moduleDir = new File(
 			new File(this.getClass().getProtectionDomain().getCodeSource().getLocation().getFile()),

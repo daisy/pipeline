@@ -25,16 +25,11 @@ import org.daisy.pipeline.script.impl.XProcScriptConstants.Values;
  * Parser the xproc pipeline info, not only for scripts but for regular steps.
  */
 public class StaxXProcPipelineInfoParser {
-	/** The xmlinputfactory. */
-	private XMLInputFactory mFactory;
 
-	/**
-	 * Sets the factory.
-	 *
-	 * @param factory the new factory
-	 */
-	public void setFactory(XMLInputFactory factory) {
-		mFactory = factory;
+	private final XMLInputFactory mFactory;
+
+	StaxXProcPipelineInfoParser(XMLInputFactory xmlInputFactory) {
+		mFactory = xmlInputFactory;
 	}
 
 	/**
@@ -44,9 +39,6 @@ public class StaxXProcPipelineInfoParser {
 	 * @return the x proc pipeline info
 	 */
 	public XProcPipelineInfo parse(URL url) {
-		if (mFactory == null) {
-			throw new IllegalStateException();
-		}
 		XProcPipelineInfo.Builder infoBuilder = new XProcPipelineInfo.Builder();
 		try {
 			infoBuilder.withURI(url.toURI());

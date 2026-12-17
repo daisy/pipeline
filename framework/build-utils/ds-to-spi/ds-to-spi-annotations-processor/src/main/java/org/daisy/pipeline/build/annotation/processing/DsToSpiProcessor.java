@@ -46,8 +46,7 @@ import aQute.bnd.header.OSGiHeader;
 import aQute.bnd.osgi.Instruction;
 import aQute.bnd.osgi.Instructions;
 
-import com.sun.tools.javac.code.Symbol.TypeVariableSymbol;
-import com.sun.tools.javac.code.Type.ClassType;
+import javax.lang.model.type.DeclaredType;
 
 import org.apache.velocity.Template;
 import org.apache.velocity.VelocityContext;
@@ -175,8 +174,9 @@ public class DsToSpiProcessor extends AbstractProcessor {
 							boolean onlyInterfaces = true;
 							if (serviceList != null) {
 								for (AnnotationValue v : (List<? extends AnnotationValue>)serviceList.getValue()) {
-									ClassType classType = (ClassType)v.getValue();
-									if (!classType.isInterface()) {
+									DeclaredType classType = (DeclaredType)v.getValue();
+									TypeElement serviceElement = (TypeElement)processingEnv.getTypeUtils().asElement(classType);
+									if (serviceElement.getKind() != ElementKind.INTERFACE) {
 										onlyInterfaces = false;
 										if (loadWithAnnotation != null) {
 											printError(
@@ -188,17 +188,17 @@ public class DsToSpiProcessor extends AbstractProcessor {
 									}
 								}
 								if (onlyInterfaces) {
-									Map<String,ClassType> interfaces = new HashMap<>(); // all implemented interfaces and superinterfaces
-									Map<String,ClassType> serviceInterfaces = new HashMap<>(); // all implemented interfaces (with superinterfaces) listed in service list 
+									Map<String,DeclaredType> interfaces = new HashMap<>(); // all implemented interfaces and superinterfaces
+									Map<String,DeclaredType> serviceInterfaces = new HashMap<>(); // all implemented interfaces (with superinterfaces) listed in service list
 									BoundTypeParameters boundTypeParameters = new BoundTypeParameters();
 									getInterfacesRecursively(
 										classElement,
-										x -> { interfaces.put(x.tsym.flatName().toString(), x); },
+										x -> { interfaces.put(binaryName(x), x); },
 										boundTypeParameters);
 									for (AnnotationValue v : (List<? extends AnnotationValue>)serviceList.getValue()) {
-										ClassType classType = (ClassType)v.getValue();
+										DeclaredType classType = (DeclaredType)v.getValue();
 										ComponentModel.ServiceModel service = new ComponentModel.ServiceModel();
-										service.flatName = classType.tsym.flatName().toString();
+										service.flatName = binaryName(classType);
 										// get actual interface with parameters list
 										classType = interfaces.get(service.flatName);
 										if (classType == null)
@@ -210,7 +210,7 @@ public class DsToSpiProcessor extends AbstractProcessor {
 										serviceInterfaces.put(service.flatName, classType);
 										getInterfacesRecursively(
 											(TypeElement)processingEnv.getTypeUtils().asElement(classType),
-											x -> { serviceInterfaces.put(x.tsym.flatName().toString(), x); },
+											x -> { serviceInterfaces.put(binaryName(x), x); },
 											null);
 									}
 
@@ -218,7 +218,7 @@ public class DsToSpiProcessor extends AbstractProcessor {
 									// => why wasn't this an issue before?
 
 									// get method signatures
-									for (ClassType c : serviceInterfaces.values()) {
+									for (DeclaredType c : serviceInterfaces.values()) {
 										TypeElement i = (TypeElement)processingEnv.getTypeUtils().asElement(c);
 										BoundTypeParameters boundInterfaceParameters = new BoundTypeParameters(); {
 											for (TypeParameterElement p : i.getTypeParameters())
@@ -243,9 +243,9 @@ public class DsToSpiProcessor extends AbstractProcessor {
 									}
 								} else {
 									for (AnnotationValue v : (List<? extends AnnotationValue>)serviceList.getValue()) {
-										ClassType classType = (ClassType)v.getValue();
+										DeclaredType classType = (DeclaredType)v.getValue();
 										ComponentModel.ServiceModel service = new ComponentModel.ServiceModel();
-										service.flatName = classType.tsym.flatName().toString();
+										service.flatName = binaryName(classType);
 										component.services.add(service);
 										services.add(service.flatName);
 									}
@@ -528,13 +528,13 @@ public class DsToSpiProcessor extends AbstractProcessor {
 		return (PackageElement)enclosingElement;
 	}
 	
-	private void getInterfacesRecursively(TypeElement element, Consumer<ClassType> collect, BoundTypeParameters bindTypeParameters) {
+	private void getInterfacesRecursively(TypeElement element, Consumer<DeclaredType> collect, BoundTypeParameters bindTypeParameters) {
 		TypeMirror s = element.getSuperclass();
-		if (s instanceof ClassType) {
+		if (s instanceof DeclaredType) {
 			TypeElement e = (TypeElement)processingEnv.getTypeUtils().asElement(s);
 			if (bindTypeParameters != null) {
 				Iterator<? extends TypeParameterElement> typeParameters = e.getTypeParameters().iterator();
-				for (TypeMirror arg : ((ClassType)s).getTypeArguments()) {
+				for (TypeMirror arg : ((DeclaredType)s).getTypeArguments()) {
 					if (!typeParameters.hasNext())
 						throw new IllegalStateException();
 					bindTypeParameters.put(typeParameters.next(), arg);
@@ -552,11 +552,11 @@ public class DsToSpiProcessor extends AbstractProcessor {
 			getInterfacesRecursively(e, collect, bindTypeParameters);
 		}
 		for (TypeMirror i : element.getInterfaces()) {
-			collect.accept(((ClassType)i));
+			collect.accept(((DeclaredType)i));
 			TypeElement e = (TypeElement)processingEnv.getTypeUtils().asElement(i);
 			if (bindTypeParameters != null) {
 				Iterator<? extends TypeParameterElement> typeParameters = e.getTypeParameters().iterator();
-				for (TypeMirror arg : ((ClassType)i).getTypeArguments()) {
+				for (TypeMirror arg : ((DeclaredType)i).getTypeArguments()) {
 					if (!typeParameters.hasNext())
 						throw new IllegalStateException();
 					bindTypeParameters.put(typeParameters.next(), arg);
@@ -575,6 +575,11 @@ public class DsToSpiProcessor extends AbstractProcessor {
 		}
 	}
 	
+	private String binaryName(DeclaredType type) {
+		return processingEnv.getElementUtils().getBinaryName(
+			(TypeElement)processingEnv.getTypeUtils().asElement(type)).toString();
+	}
+
 	private static AnnotationValue getAnnotationValue(Element element, String annotationName, String valueName) {
 		for (AnnotationMirror am : element.getAnnotationMirrors())
 			if (annotationName.equals(am.getAnnotationType().toString()))
@@ -639,7 +644,7 @@ public class DsToSpiProcessor extends AbstractProcessor {
 		}
 		
 		private String parameterKey(TypeVariable parameter) {
-			return ((TypeVariableSymbol)parameter.asElement()).getGenericElement() + ":" + parameter;
+			return ((TypeParameterElement)parameter.asElement()).getGenericElement() + ":" + parameter;
 		}
 		
 		/**
@@ -720,13 +725,13 @@ public class DsToSpiProcessor extends AbstractProcessor {
 						this.type = null;
 						this.boundTypeParameters = null;
 					}
-				} else if (typeArgument instanceof ClassType) {
-					this.type = (TypeElement)processingEnv.getTypeUtils().asElement((ClassType)typeArgument);
+				} else if (typeArgument instanceof DeclaredType) {
+					this.type = (TypeElement)processingEnv.getTypeUtils().asElement((DeclaredType)typeArgument);
 					this.isUpperBound = false;
 					this.isLowerBound = false;
 					Iterator<? extends TypeParameterElement> typeParameters = this.type.getTypeParameters().iterator();
 					this.boundTypeParameters = typeParameters.hasNext() ? new ArrayList<>() : null;
-					for (TypeMirror arg : ((ClassType)typeArgument).getTypeArguments()) {
+					for (TypeMirror arg : ((DeclaredType)typeArgument).getTypeArguments()) {
 						if (!typeParameters.hasNext())
 							throw new IllegalStateException();
 						TypeParameterElement p = typeParameters.next();

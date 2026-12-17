@@ -3,8 +3,6 @@ package org.daisy.pipeline.xmlcatalog.impl;
 import java.net.URI;
 import java.util.Map;
 
-import javax.xml.stream.XMLInputFactory;
-
 import junit.framework.Assert;
 
 import org.daisy.pipeline.xmlcatalog.XmlCatalog;
@@ -36,7 +34,6 @@ public class XmlCatalogParserTest {
 	public void setUp() throws Exception {
 		catalogUri=this.getClass().getClassLoader().getResource("catalog.xml").toURI();
 		parser = new StaxXmlCatalogParser();
-		parser.setFactory(XMLInputFactory.newInstance());
 		catalog = parser.parse(catalogUri);
 	}
 
