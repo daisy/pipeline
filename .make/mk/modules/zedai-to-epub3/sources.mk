@@ -1,4 +1,11 @@
-modules/zedai-to-epub3/.test : \
+modules/zedai-to-epub3/.test modules/zedai-to-epub3/.install modules/zedai-to-epub3/.install-doc $(TARGET_DIR)/state/modules/zedai-to-epub3/modified-since-release_ : \
+	modules/zedai-to-epub3/src/main/resources/META-INF/catalog.xml \
+	modules/zedai-to-epub3/src/main/resources/xml/xproc/zedai-to-epub3.convert.xpl \
+	modules/zedai-to-epub3/src/main/resources/xml/xproc/zedai-to-epub3.xpl \
+	modules/zedai-to-epub3/src/main/resources/xml/xproc/zedai-to-opf-metadata.xpl \
+	modules/zedai-to-epub3/src/main/resources/xml/xproc/library.xpl \
+	modules/zedai-to-epub3/src/main/resources/xml/xslt/zedai-to-opf-metadata.xsl
+modules/zedai-to-epub3/.test modules/zedai-to-epub3/.install-doc : \
 	modules/zedai-to-epub3/src/test/resources/logback.xml \
 	modules/zedai-to-epub3/src/test/resources/resources/alice.xml \
 	modules/zedai-to-epub3/src/test/resources/resources/images/alice25a.png \
@@ -46,13 +53,9 @@ modules/zedai-to-epub3/.test : \
 	modules/zedai-to-epub3/src/test/java/XProcSpecTest.java \
 	modules/zedai-to-epub3/src/test/xprocspec/test_zedai-to-opf-metadata.xprocspec \
 	modules/zedai-to-epub3/src/test/xprocspec/test_zedai-to-epub3.script.xprocspec \
-	modules/zedai-to-epub3/src/test/xprocspec/test_zedai-to-epub3.xprocspec \
-	modules/zedai-to-epub3/src/main/resources/META-INF/catalog.xml \
-	modules/zedai-to-epub3/src/main/resources/xml/xproc/zedai-to-epub3.convert.xpl \
-	modules/zedai-to-epub3/src/main/resources/xml/xproc/zedai-to-epub3.xpl \
-	modules/zedai-to-epub3/src/main/resources/xml/xproc/zedai-to-opf-metadata.xpl \
-	modules/zedai-to-epub3/src/main/resources/xml/xproc/library.xpl \
-	modules/zedai-to-epub3/src/main/resources/xml/xslt/zedai-to-opf-metadata.xsl
+	modules/zedai-to-epub3/src/test/xprocspec/test_zedai-to-epub3.xprocspec
+modules/zedai-to-epub3/.install-doc : \
+	modules/zedai-to-epub3/doc/index.md
 .make/mk/modules/zedai-to-epub3/sources.mk : \
 	modules/zedai-to-epub3/src \
 	modules/zedai-to-epub3/src/test \
@@ -66,4 +69,5 @@ modules/zedai-to-epub3/.test : \
 	modules/zedai-to-epub3/src/main/resources/META-INF \
 	modules/zedai-to-epub3/src/main/resources/xml \
 	modules/zedai-to-epub3/src/main/resources/xml/xproc \
-	modules/zedai-to-epub3/src/main/resources/xml/xslt
+	modules/zedai-to-epub3/src/main/resources/xml/xslt \
+	modules/zedai-to-epub3/doc

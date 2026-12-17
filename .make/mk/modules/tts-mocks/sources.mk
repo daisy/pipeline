@@ -1,4 +1,4 @@
-modules/tts-mocks/.test : \
+modules/tts-mocks/.test modules/tts-mocks/.install modules/tts-mocks/.install-doc $(TARGET_DIR)/state/modules/tts-mocks/modified-since-release_ : \
 	modules/tts-mocks/src/main/resources/mock-tts/daisy-pipeline.wav \
 	modules/tts-mocks/src/main/resources/mock-tts/vicki.wav \
 	modules/tts-mocks/src/main/resources/mock-tts/alex.wav \

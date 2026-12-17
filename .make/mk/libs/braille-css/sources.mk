@@ -46,12 +46,12 @@ libs/braille-css/.test libs/braille-css/.install libs/braille-css/.install-doc $
 	libs/braille-css/src/main/antlr3/org/daisy/braille/css/BrailleCSSParser.g \
 	libs/braille-css/src/main/antlr3/org/daisy/braille/css/BrailleCSSLexer.g
 libs/braille-css/.test libs/braille-css/.install-doc : \
-	libs/braille-css/src/test/java/VolumesTest.java \
+	libs/braille-css/src/test/java/org/daisy/braille/css/VolumesTest.java \
 	libs/braille-css/src/test/java/org/daisy/braille/css/InlineStyleTest.java \
-	libs/braille-css/src/test/java/org/daisy/braille/css/CounterStyleTest.java \
-	libs/braille-css/src/test/java/PseudoClassTest.java \
-	libs/braille-css/src/test/java/PseudoElementsTest.java \
-	libs/braille-css/src/test/java/VendorExtensionsTest.java
+	libs/braille-css/src/test/java/org/daisy/braille/css/PseudoClassTest.java \
+	libs/braille-css/src/test/java/org/daisy/braille/css/PseudoElementsTest.java \
+	libs/braille-css/src/test/java/org/daisy/braille/css/VendorExtensionsTest.java \
+	libs/braille-css/src/test/java/org/daisy/braille/css/CounterStyleTest.java
 .make/mk/libs/braille-css/sources.mk : \
 	libs/braille-css/src \
 	libs/braille-css/src/test \
