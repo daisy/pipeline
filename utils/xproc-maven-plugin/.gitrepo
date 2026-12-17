@@ -6,6 +6,6 @@
 [subrepo]
 	remote = git@github.com:daisy/xproc-maven-plugin
 	branch = master
-	commit = 68700767e7c7769590c386720e88837aeadd0106
-	parent = 773ebf5875fe1204ac3e0df4f7c89a1f68ced270
+	commit = 32f834aaf659261173a5cfc349d2f6ea3c7d29a0
+	parent = 41682ae822778e96a1526e20902fc0f0c42141d2
 	cmdver = 0.3.1
