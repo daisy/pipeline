@@ -6,6 +6,6 @@
 [subrepo]
 	remote = git@github.com:daisy/pipeline-assembly.git
 	branch = master
-	commit = ea61e71178962f7f6bd4934c3e6b91e7d5c99f3b
-	parent = fb95ca94a63e610117fc33632cd4ab088ff9d012
+	commit = 88361910550360c6f66fe47c457feff7047ca812
+	parent = 2a8a33a464aa8a473b9c33da245a5966a797b717
 	cmdver = 0.3.1
