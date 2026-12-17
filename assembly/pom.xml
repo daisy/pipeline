@@ -71,7 +71,7 @@
       <dependency>
         <groupId>org.daisy.pipeline.modules</groupId>
         <artifactId>modules-bom</artifactId>
-        <version>1.15.7-SNAPSHOT</version>
+        <version>1.15.8-SNAPSHOT</version>
         <type>pom</type>
         <scope>import</scope>
       </dependency>
@@ -1159,16 +1159,6 @@
       </exclusions>
     </dependency>
     <dependency>
-      <groupId>org.daisy.libs</groupId>
-      <artifactId>jstyleparser</artifactId>
-      <exclusions>
-        <exclusion>
-          <groupId>*</groupId>
-          <artifactId>*</artifactId>
-        </exclusion>
-      </exclusions>
-    </dependency>
-    <dependency>
       <groupId>org.apache.commons</groupId>
       <artifactId>commons-lang3</artifactId>
       <exclusions>
@@ -1731,6 +1721,46 @@
     <dependency>
       <groupId>org.libreoffice</groupId>
       <artifactId>unoloader</artifactId>
+      <exclusions>
+        <exclusion>
+          <groupId>*</groupId>
+          <artifactId>*</artifactId>
+        </exclusion>
+      </exclusions>
+    </dependency>
+    <dependency>
+      <groupId>org.openjdk.nashorn</groupId>
+      <artifactId>nashorn-core</artifactId>
+      <exclusions>
+        <exclusion>
+          <groupId>*</groupId>
+          <artifactId>*</artifactId>
+        </exclusion>
+      </exclusions>
+    </dependency>
+    <dependency>
+      <groupId>org.ow2.asm</groupId>
+      <artifactId>asm-commons</artifactId>
+      <exclusions>
+        <exclusion>
+          <groupId>*</groupId>
+          <artifactId>*</artifactId>
+        </exclusion>
+      </exclusions>
+    </dependency>
+    <dependency>
+      <groupId>org.ow2.asm</groupId>
+      <artifactId>asm-tree</artifactId>
+      <exclusions>
+        <exclusion>
+          <groupId>*</groupId>
+          <artifactId>*</artifactId>
+        </exclusion>
+      </exclusions>
+    </dependency>
+    <dependency>
+      <groupId>org.ow2.asm</groupId>
+      <artifactId>asm-util</artifactId>
       <exclusions>
         <exclusion>
           <groupId>*</groupId>
@@ -2650,14 +2680,9 @@
                   <artifactId>jna</artifactId>
                 </artifactItem>
                 <artifactItem>
-                  <!-- required by jstyleparser -->
-                  <!-- TODO build our own bundle ? -->
+                  <!-- required by braille-css -->
                   <groupId>org.apache.servicemix.bundles</groupId>
                   <artifactId>org.apache.servicemix.bundles.antlr-runtime</artifactId>
-                </artifactItem>
-                <artifactItem>
-                  <groupId>org.daisy.libs</groupId>
-                  <artifactId>jstyleparser</artifactId>
                 </artifactItem>
                 <!--
                     for braille modules
@@ -2904,6 +2929,25 @@
                 <artifactItem>
                   <groupId>org.libreoffice</groupId>
                   <artifactId>unoloader</artifactId>
+                </artifactItem>
+                <!--
+                    for asciimath-utils
+                -->
+                <artifactItem>
+                  <groupId>org.openjdk.nashorn</groupId>
+                  <artifactId>nashorn-core</artifactId>
+                </artifactItem>
+                <artifactItem>
+                  <groupId>org.ow2.asm</groupId>
+                  <artifactId>asm-commons</artifactId>
+                </artifactItem>
+                <artifactItem>
+                  <groupId>org.ow2.asm</groupId>
+                  <artifactId>asm-tree</artifactId>
+                </artifactItem>
+                <artifactItem>
+                  <groupId>org.ow2.asm</groupId>
+                  <artifactId>asm-util</artifactId>
                 </artifactItem>
               </artifactItems>
             </configuration>
