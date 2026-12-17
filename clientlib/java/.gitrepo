@@ -6,6 +6,6 @@
 [subrepo]
 	remote = git@github.com:daisy/pipeline-clientlib-java.git
 	branch = master
-	commit = 7acc9123c6487ef33971d9e7a2c6462739b1b07b
-	parent = 96ee61859b8e3a57679a9f55c5a60105226ddd20
+	commit = 44f0f719e03cc84642bb9561cead8f1138d6e766
+	parent = 1e1bdaa84e23a530f81c9c06dc123a9f5dbe7a7d
 	cmdver = 0.3.1

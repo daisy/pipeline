@@ -45,9 +45,20 @@
         <url>https://github.com/daisy/pipeline-clientlib-java/issues</url>
     </issueManagement>
     <properties>
-        <java.source.version>1.8</java.source.version> <!-- if we change this to 9 we also have to change target to 9 -->
-        <java.target.version>1.8</java.target.version>
+        <maven.compiler.source>1.8</maven.compiler.source> <!-- if we change this to 9 we also have to change target to 9 -->
+        <maven.compiler.target>1.8</maven.compiler.target>
     </properties>
+    <profiles>
+        <profile>
+            <id>jdk9+</id>
+            <activation>
+                <jdk>[9,)</jdk>
+            </activation>
+            <properties>
+                <maven.compiler.release>8</maven.compiler.release>
+            </properties>
+        </profile>
+    </profiles>
     <build>
         <plugins>
             <plugin>
@@ -113,8 +124,8 @@
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-source-plugin</artifactId>
                 <configuration>
-                    <source>${java.source.version}</source>
-                    <target>${java.target.version}</target>
+                    <source>${maven.compiler.source}</source>
+                    <target>${maven.compiler.target}</target>
                 </configuration>
                 <executions>
                     <execution>
@@ -129,8 +140,8 @@
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-compiler-plugin</artifactId>
                 <configuration>
-                    <source>${java.source.version}</source>
-                    <target>${java.target.version}</target>
+                    <source>${maven.compiler.source}</source> <!-- override what's in daisy-parent -->
+                    <target>${maven.compiler.target}</target> <!-- override what's in daisy-parent -->
                 </configuration>
             </plugin>
             <plugin>
@@ -164,8 +175,8 @@
                             <goal>jar</goal>
                         </goals>
                         <configuration>
-                            <source>${java.source.version}</source>
-                            <target>${java.target.version}</target>
+                            <source>${maven.compiler.source}</source>
+                            <target>${maven.compiler.target}</target>
                             <offlineLinks>
                                 <offlineLink>
                                     <url>http://daisy.github.io/pipeline/api/</url>
