@@ -280,7 +280,7 @@ func TestJobs(t *testing.T) {
 		t.Errorf("Error not nil %v", err)
 	}
 	if len(res.Jobs) != 4 {
-		t.Errorf("Wrong jobs size", res.Jobs)
+		t.Errorf("Wrong jobs size %v", res.Jobs)
 	}
 	for idx, job := range res.Jobs {
 		jobId := fmt.Sprintf(idTemp, idx+1)
@@ -298,7 +298,7 @@ func TestBatch(t *testing.T) {
 		t.Errorf("Error not nil %v", err)
 	}
 	if len(res.Jobs) != 4 {
-		t.Errorf("Wrong jobs size", res.Jobs)
+		t.Errorf("Wrong jobs size %v", res.Jobs)
 	}
 	for idx, job := range res.Jobs {
 		jobId := fmt.Sprintf(idTemp, idx+1)
