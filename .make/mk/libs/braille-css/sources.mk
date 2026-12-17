@@ -1,4 +1,6 @@
 libs/braille-css/.test libs/braille-css/.install libs/braille-css/.install-doc $(TARGET_DIR)/state/libs/braille-css/modified-since-release_ : \
+	libs/braille-css/src/main/assembly/dist.xml \
+	libs/braille-css/src/main/resources/placeholder \
 	libs/braille-css/src/main/java/org/daisy/braille/css/RuleTextTransform.java \
 	libs/braille-css/src/main/java/org/daisy/braille/css/InlineStyle.java \
 	libs/braille-css/src/main/java/org/daisy/braille/css/TermDotPattern.java \
@@ -42,33 +44,272 @@ libs/braille-css/.test libs/braille-css/.install libs/braille-css/.install-doc $
 	libs/braille-css/src/main/java/org/daisy/braille/css/RuleRelativePage.java \
 	libs/braille-css/src/main/java/org/daisy/braille/css/CounterStyle.java \
 	libs/braille-css/src/main/java/org/daisy/braille/css/RuleCounterStyle.java \
+	libs/braille-css/src/main/java/org/fit/net/DataURLConnection.java \
+	libs/braille-css/src/main/java/org/fit/net/Base64Coder.java \
+	libs/braille-css/src/main/java/org/fit/net/DataURLHandler.java \
+	libs/braille-css/src/main/java/cz/vutbr/web/domassign/Traversal.java \
+	libs/braille-css/src/main/java/cz/vutbr/web/domassign/Repeater.java \
+	libs/braille-css/src/main/java/cz/vutbr/web/domassign/Analyzer.java \
+	libs/braille-css/src/main/java/cz/vutbr/web/domassign/SupportedCSS3.java \
+	libs/braille-css/src/main/java/cz/vutbr/web/domassign/DeclarationTransformer.java \
+	libs/braille-css/src/main/java/cz/vutbr/web/domassign/Variator.java \
+	libs/braille-css/src/main/java/cz/vutbr/web/domassign/AssignedDeclaration.java \
+	libs/braille-css/src/main/java/cz/vutbr/web/domassign/SingleMapNodeData.java \
+	libs/braille-css/src/main/java/cz/vutbr/web/domassign/StyleMap.java \
+	libs/braille-css/src/main/java/cz/vutbr/web/domassign/QuadrupleMapNodeData.java \
+	libs/braille-css/src/main/java/cz/vutbr/web/domassign/DeclarationMap.java \
+	libs/braille-css/src/main/java/cz/vutbr/web/domassign/SupportedCSS21.java \
+	libs/braille-css/src/main/java/cz/vutbr/web/domassign/GenericTreeWalker.java \
+	libs/braille-css/src/main/java/cz/vutbr/web/domassign/DirectAnalyzer.java \
+	libs/braille-css/src/main/java/cz/vutbr/web/domassign/MultiMap.java \
+	libs/braille-css/src/main/java/cz/vutbr/web/css/TermInteger.java \
+	libs/braille-css/src/main/java/cz/vutbr/web/css/CSSException.java \
+	libs/braille-css/src/main/java/cz/vutbr/web/css/TermNumeric.java \
+	libs/braille-css/src/main/java/cz/vutbr/web/css/MatchCondition.java \
+	libs/braille-css/src/main/java/cz/vutbr/web/css/TermLengthOrPercent.java \
+	libs/braille-css/src/main/java/cz/vutbr/web/css/TermResolution.java \
+	libs/braille-css/src/main/java/cz/vutbr/web/css/FeatureCondition.java \
+	libs/braille-css/src/main/java/cz/vutbr/web/css/RuleFactory.java \
+	libs/braille-css/src/main/java/cz/vutbr/web/css/MediaQueryList.java \
+	libs/braille-css/src/main/java/cz/vutbr/web/css/NetworkProcessor.java \
+	libs/braille-css/src/main/java/cz/vutbr/web/css/RuleFontFace.java \
+	libs/braille-css/src/main/java/cz/vutbr/web/css/MediaSpec.java \
+	libs/braille-css/src/main/java/cz/vutbr/web/css/MediaSpecType.java \
+	libs/braille-css/src/main/java/cz/vutbr/web/css/CombinedSelector.java \
+	libs/braille-css/src/main/java/cz/vutbr/web/css/RuleViewport.java \
+	libs/braille-css/src/main/java/cz/vutbr/web/css/RuleMedia.java \
+	libs/braille-css/src/main/java/cz/vutbr/web/css/TermPercent.java \
+	libs/braille-css/src/main/java/cz/vutbr/web/css/TermColor.java \
+	libs/braille-css/src/main/java/cz/vutbr/web/css/MediaSpecAll.java \
+	libs/braille-css/src/main/java/cz/vutbr/web/css/TermNumber.java \
+	libs/braille-css/src/main/java/cz/vutbr/web/css/TermFactory.java \
+	libs/braille-css/src/main/java/cz/vutbr/web/css/TermString.java \
+	libs/braille-css/src/main/java/cz/vutbr/web/css/RuleSupports.java \
+	libs/braille-css/src/main/java/cz/vutbr/web/css/RuleImport.java \
+	libs/braille-css/src/main/java/cz/vutbr/web/css/TermTime.java \
+	libs/braille-css/src/main/java/cz/vutbr/web/css/MediaQuery.java \
+	libs/braille-css/src/main/java/cz/vutbr/web/css/CSSFactory.java \
+	libs/braille-css/src/main/java/cz/vutbr/web/css/Declaration.java \
+	libs/braille-css/src/main/java/cz/vutbr/web/css/RuleList.java \
+	libs/braille-css/src/main/java/cz/vutbr/web/css/TermLength.java \
+	libs/braille-css/src/main/java/cz/vutbr/web/css/StyleSheet.java \
+	libs/braille-css/src/main/java/cz/vutbr/web/css/RuleMargin.java \
+	libs/braille-css/src/main/java/cz/vutbr/web/css/SupportedCSS.java \
+	libs/braille-css/src/main/java/cz/vutbr/web/css/MediaExpression.java \
+	libs/braille-css/src/main/java/cz/vutbr/web/css/TermList.java \
+	libs/braille-css/src/main/java/cz/vutbr/web/css/Selector.java \
+	libs/braille-css/src/main/java/cz/vutbr/web/css/NodeData.java \
+	libs/braille-css/src/main/java/cz/vutbr/web/css/SourceLocator.java \
+	libs/braille-css/src/main/java/cz/vutbr/web/css/FeatureSpec.java \
+	libs/braille-css/src/main/java/cz/vutbr/web/css/TermAngle.java \
+	libs/braille-css/src/main/java/cz/vutbr/web/css/MediaSpecNone.java \
+	libs/braille-css/src/main/java/cz/vutbr/web/css/RulePage.java \
+	libs/braille-css/src/main/java/cz/vutbr/web/css/TermPair.java \
+	libs/braille-css/src/main/java/cz/vutbr/web/css/TermExpression.java \
+	libs/braille-css/src/main/java/cz/vutbr/web/css/TermFrequency.java \
+	libs/braille-css/src/main/java/cz/vutbr/web/css/Term.java \
+	libs/braille-css/src/main/java/cz/vutbr/web/css/PrettyOutput.java \
+	libs/braille-css/src/main/java/cz/vutbr/web/css/TermFunction.java \
+	libs/braille-css/src/main/java/cz/vutbr/web/css/TermIdent.java \
+	libs/braille-css/src/main/java/cz/vutbr/web/css/RuleBlock.java \
+	libs/braille-css/src/main/java/cz/vutbr/web/css/CSSProperty.java \
+	libs/braille-css/src/main/java/cz/vutbr/web/css/FeatureQuery.java \
+	libs/braille-css/src/main/java/cz/vutbr/web/css/Rule.java \
+	libs/braille-css/src/main/java/cz/vutbr/web/css/RuleSet.java \
+	libs/braille-css/src/main/java/cz/vutbr/web/css/TermURI.java \
+	libs/braille-css/src/main/java/cz/vutbr/web/csskit/TermTimeImpl.java \
+	libs/braille-css/src/main/java/cz/vutbr/web/csskit/TermNumberImpl.java \
+	libs/braille-css/src/main/java/cz/vutbr/web/csskit/FeatureQueryImpl.java \
+	libs/braille-css/src/main/java/cz/vutbr/web/csskit/StyleSheetImpl.java \
+	libs/braille-css/src/main/java/cz/vutbr/web/csskit/TermListImpl.java \
+	libs/braille-css/src/main/java/cz/vutbr/web/csskit/RulePageImpl.java \
+	libs/braille-css/src/main/java/cz/vutbr/web/csskit/RuleFactoryImpl.java \
+	libs/braille-css/src/main/java/cz/vutbr/web/csskit/antlr/CSSToken.java \
+	libs/braille-css/src/main/java/cz/vutbr/web/csskit/antlr/Preparator.java \
+	libs/braille-css/src/main/java/cz/vutbr/web/csskit/antlr/CSSLexerState.java \
+	libs/braille-css/src/main/java/cz/vutbr/web/csskit/antlr/CSSTokenRecovery.java \
+	libs/braille-css/src/main/java/cz/vutbr/web/csskit/antlr/CSSExpressionReader.java \
+	libs/braille-css/src/main/java/cz/vutbr/web/csskit/antlr/TreeUtil.java \
+	libs/braille-css/src/main/java/cz/vutbr/web/csskit/antlr/CSSTokenFactory.java \
+	libs/braille-css/src/main/java/cz/vutbr/web/csskit/antlr/CSSTreeNodeRecovery.java \
+	libs/braille-css/src/main/java/cz/vutbr/web/csskit/antlr/DefaultCSSSourceReader.java \
+	libs/braille-css/src/main/java/cz/vutbr/web/csskit/antlr/SimplePreparator.java \
+	libs/braille-css/src/main/java/cz/vutbr/web/csskit/antlr/CSSSource.java \
+	libs/braille-css/src/main/java/cz/vutbr/web/csskit/antlr/SourceMap.java \
+	libs/braille-css/src/main/java/cz/vutbr/web/csskit/antlr/CSSParserFactory.java \
+	libs/braille-css/src/main/java/cz/vutbr/web/csskit/antlr/CSSSourceReader.java \
+	libs/braille-css/src/main/java/cz/vutbr/web/csskit/antlr/CSSInputStream.java \
+	libs/braille-css/src/main/java/cz/vutbr/web/csskit/ColorCard.java \
+	libs/braille-css/src/main/java/cz/vutbr/web/csskit/RuleMediaImpl.java \
+	libs/braille-css/src/main/java/cz/vutbr/web/csskit/TermImpl.java \
+	libs/braille-css/src/main/java/cz/vutbr/web/csskit/TermURIImpl.java \
+	libs/braille-css/src/main/java/cz/vutbr/web/csskit/CombinedSelectorImpl.java \
+	libs/braille-css/src/main/java/cz/vutbr/web/csskit/ElementUtil.java \
+	libs/braille-css/src/main/java/cz/vutbr/web/csskit/RuleFontFaceImpl.java \
+	libs/braille-css/src/main/java/cz/vutbr/web/csskit/RuleViewportImpl.java \
+	libs/braille-css/src/main/java/cz/vutbr/web/csskit/SelectorImpl.java \
+	libs/braille-css/src/main/java/cz/vutbr/web/csskit/AbstractRuleBlock.java \
+	libs/braille-css/src/main/java/cz/vutbr/web/csskit/TermStringImpl.java \
+	libs/braille-css/src/main/java/cz/vutbr/web/csskit/TermAngleImpl.java \
+	libs/braille-css/src/main/java/cz/vutbr/web/csskit/MediaQueryListImpl.java \
+	libs/braille-css/src/main/java/cz/vutbr/web/csskit/RuleMarginImpl.java \
+	libs/braille-css/src/main/java/cz/vutbr/web/csskit/TermResolutionImpl.java \
+	libs/braille-css/src/main/java/cz/vutbr/web/csskit/TermLengthImpl.java \
+	libs/braille-css/src/main/java/cz/vutbr/web/csskit/MediaExpressionImpl.java \
+	libs/braille-css/src/main/java/cz/vutbr/web/csskit/MatchConditionOnElements.java \
+	libs/braille-css/src/main/java/cz/vutbr/web/csskit/TermPairImpl.java \
+	libs/braille-css/src/main/java/cz/vutbr/web/csskit/OutputUtil.java \
+	libs/braille-css/src/main/java/cz/vutbr/web/csskit/DeclarationImpl.java \
+	libs/braille-css/src/main/java/cz/vutbr/web/csskit/TermFactoryImpl.java \
+	libs/braille-css/src/main/java/cz/vutbr/web/csskit/TermFunctionImpl.java \
+	libs/braille-css/src/main/java/cz/vutbr/web/csskit/MatchConditionImpl.java \
+	libs/braille-css/src/main/java/cz/vutbr/web/csskit/TermColorImpl.java \
+	libs/braille-css/src/main/java/cz/vutbr/web/csskit/TermIdentImpl.java \
+	libs/braille-css/src/main/java/cz/vutbr/web/csskit/RuleXslt.java \
+	libs/braille-css/src/main/java/cz/vutbr/web/csskit/TermPercentImpl.java \
+	libs/braille-css/src/main/java/cz/vutbr/web/csskit/TermFrequencyImpl.java \
+	libs/braille-css/src/main/java/cz/vutbr/web/csskit/MediaQueryImpl.java \
+	libs/braille-css/src/main/java/cz/vutbr/web/csskit/RuleArrayList.java \
+	libs/braille-css/src/main/java/cz/vutbr/web/csskit/RuleSetImpl.java \
+	libs/braille-css/src/main/java/cz/vutbr/web/csskit/TermIntegerImpl.java \
+	libs/braille-css/src/main/java/cz/vutbr/web/csskit/RuleSupportsImpl.java \
+	libs/braille-css/src/main/java/cz/vutbr/web/csskit/DefaultNetworkProcessor.java \
+	libs/braille-css/src/main/java/cz/vutbr/web/csskit/AbstractRule.java \
+	libs/braille-css/src/main/java/cz/vutbr/web/csskit/TermNumericImpl.java \
+	libs/braille-css/src/main/java/cz/vutbr/web/csskit/RuleImportImpl.java \
+	libs/braille-css/src/main/java/cz/vutbr/web/csskit/TermExpressionImpl.java \
+	libs/braille-css/src/main/antlr3/CSSLexer.g \
 	libs/braille-css/src/main/antlr3/org/daisy/braille/css/BrailleCSSTreeParser.g \
 	libs/braille-css/src/main/antlr3/org/daisy/braille/css/BrailleCSSParser.g \
-	libs/braille-css/src/main/antlr3/org/daisy/braille/css/BrailleCSSLexer.g
+	libs/braille-css/src/main/antlr3/org/daisy/braille/css/BrailleCSSLexer.g \
+	libs/braille-css/src/main/antlr3/cz/vutbr/web/csskit/antlr/CSSLexer.g \
+	libs/braille-css/src/main/antlr3/cz/vutbr/web/csskit/antlr/CSSParser.g \
+	libs/braille-css/src/main/antlr3/cz/vutbr/web/csskit/antlr/CSSTreeParser.g \
+	libs/braille-css/src/main/antlr3/.gitignore \
+	libs/braille-css/src/main/antlr3/CSSParser.g \
+	libs/braille-css/src/main/antlr3/CSSTreeParser.g
 libs/braille-css/.test libs/braille-css/.install-doc : \
+	libs/braille-css/src/test/resources/advanced/domassign.html \
+	libs/braille-css/src/test/resources/advanced/style.html \
+	libs/braille-css/src/test/resources/advanced/inherit.html \
+	libs/braille-css/src/test/resources/advanced/style.css \
+	libs/braille-css/src/test/resources/advanced/background.html \
+	libs/braille-css/src/test/resources/w3c/style.css \
+	libs/braille-css/src/test/resources/w3c/w3c_input_files/w3c_main.png \
+	libs/braille-css/src/test/resources/w3c/w3c_input_files/right000.png \
+	libs/braille-css/src/test/resources/w3c/w3c_input_files/58400000.png \
+	libs/braille-css/src/test/resources/w3c/w3c_input_files/Logo_25w.gif \
+	libs/braille-css/src/test/resources/w3c/w3c_input_files/workshop.jpg \
+	libs/braille-css/src/test/resources/w3c/w3c_input_files/MWI-Pict.png \
+	libs/braille-css/src/test/resources/w3c/w3c_input_files/valid-xh.png \
+	libs/braille-css/src/test/resources/w3c/w3c_input_files/wcag1AA0.png \
+	libs/braille-css/src/test/resources/w3c/w3c_input_files/valid-cs.png \
+	libs/braille-css/src/test/resources/w3c/w3c_input.html \
+	libs/braille-css/src/test/resources/abclinuxu/styles.css \
+	libs/braille-css/src/test/resources/abclinuxu/temp.css \
+	libs/braille-css/src/test/resources/abclinuxu/layout.css \
+	libs/braille-css/src/test/resources/abclinuxu/opensuse-11.1-beta-1.html \
+	libs/braille-css/src/test/resources/invalid/recovery2.css \
+	libs/braille-css/src/test/resources/invalid/style.html \
+	libs/braille-css/src/test/resources/invalid/style.css \
+	libs/braille-css/src/test/resources/invalid/recovery2.html \
+	libs/braille-css/src/test/resources/simple/impmedia.css \
+	libs/braille-css/src/test/resources/simple/selectors3.css \
+	libs/braille-css/src/test/resources/simple/selectors2.css \
+	libs/braille-css/src/test/resources/simple/selectors.css \
+	libs/braille-css/src/test/resources/simple/line-height.html \
+	libs/braille-css/src/test/resources/simple/imp.css \
+	libs/braille-css/src/test/resources/simple/data.html \
+	libs/braille-css/src/test/resources/simple/selectors3.html \
+	libs/braille-css/src/test/resources/simple/pseudo.html \
+	libs/braille-css/src/test/resources/simple/h1.html \
+	libs/braille-css/src/test/resources/simple/selectors.html \
+	libs/braille-css/src/test/resources/simple/selectors2.html \
+	libs/braille-css/src/test/resources/simple/data.css \
+	libs/braille-css/src/test/resources/media/media1.html \
+	libs/braille-css/src/test/java/test/NodeDataVariantTest.java \
+	libs/braille-css/src/test/java/test/ElementMap.java \
+	libs/braille-css/src/test/java/test/ImportTest1.java \
+	libs/braille-css/src/test/java/test/DOMAssignMediaTest.java \
+	libs/braille-css/src/test/java/test/DeclarationsUtil.java \
+	libs/braille-css/src/test/java/test/GrammarRecovery1Test.java \
+	libs/braille-css/src/test/java/test/MediaTest.java \
+	libs/braille-css/src/test/java/test/FunctionsTest.java \
+	libs/braille-css/src/test/java/test/AntlrDebug.java \
+	libs/braille-css/src/test/java/test/SelectorTest.java \
+	libs/braille-css/src/test/java/test/CollectionSpeedTest.java \
+	libs/braille-css/src/test/java/test/ErrorTest.java \
+	libs/braille-css/src/test/java/test/SimpleTest.java \
+	libs/braille-css/src/test/java/test/DOMAssignDirectTest.java \
+	libs/braille-css/src/test/java/test/SelectorsUtil.java \
+	libs/braille-css/src/test/java/test/ParserDemo.java \
+	libs/braille-css/src/test/java/test/AnalyzerTest.java \
+	libs/braille-css/src/test/java/test/DecoderTest.java \
+	libs/braille-css/src/test/java/test/AdvancedCSSTest.java \
+	libs/braille-css/src/test/java/test/GrammarRecovery2Test.java \
+	libs/braille-css/src/test/java/test/PseudoClassTest.java \
+	libs/braille-css/src/test/java/test/DOMSource.java \
+	libs/braille-css/src/test/java/test/UAConformancyTest.java \
+	libs/braille-css/src/test/java/test/ProfilerEntryPoint.java \
+	libs/braille-css/src/test/java/test/DOMAssignTest.java \
 	libs/braille-css/src/test/java/org/daisy/braille/css/VolumesTest.java \
 	libs/braille-css/src/test/java/org/daisy/braille/css/InlineStyleTest.java \
 	libs/braille-css/src/test/java/org/daisy/braille/css/PseudoClassTest.java \
 	libs/braille-css/src/test/java/org/daisy/braille/css/PseudoElementsTest.java \
 	libs/braille-css/src/test/java/org/daisy/braille/css/VendorExtensionsTest.java \
 	libs/braille-css/src/test/java/org/daisy/braille/css/CounterStyleTest.java
+libs/braille-css/.install-doc : \
+	libs/braille-css/doc/manual/doc_php.xsl \
+	libs/braille-css/doc/manual/gen \
+	libs/braille-css/doc/manual/doc.xsl \
+	libs/braille-css/doc/manual/manual.php \
+	libs/braille-css/doc/manual/manual.xml \
+	libs/braille-css/doc/manual/manual.html \
+	libs/braille-css/doc/manual/manual.css
 .make/mk/libs/braille-css/sources.mk : \
 	libs/braille-css/src \
 	libs/braille-css/src/test \
+	libs/braille-css/src/test/resources \
+	libs/braille-css/src/test/resources/advanced \
+	libs/braille-css/src/test/resources/w3c \
+	libs/braille-css/src/test/resources/w3c/w3c_input_files \
+	libs/braille-css/src/test/resources/abclinuxu \
+	libs/braille-css/src/test/resources/invalid \
+	libs/braille-css/src/test/resources/simple \
+	libs/braille-css/src/test/resources/media \
 	libs/braille-css/src/test/java \
+	libs/braille-css/src/test/java/test \
 	libs/braille-css/src/test/java/org \
 	libs/braille-css/src/test/java/org/daisy \
 	libs/braille-css/src/test/java/org/daisy/braille \
 	libs/braille-css/src/test/java/org/daisy/braille/css \
 	libs/braille-css/src/main \
+	libs/braille-css/src/main/assembly \
+	libs/braille-css/src/main/resources \
 	libs/braille-css/src/main/java \
 	libs/braille-css/src/main/java/org \
 	libs/braille-css/src/main/java/org/daisy \
 	libs/braille-css/src/main/java/org/daisy/braille \
 	libs/braille-css/src/main/java/org/daisy/braille/css \
 	libs/braille-css/src/main/java/org/daisy/braille/css/impl \
+	libs/braille-css/src/main/java/org/fit \
+	libs/braille-css/src/main/java/org/fit/net \
+	libs/braille-css/src/main/java/cz \
+	libs/braille-css/src/main/java/cz/vutbr \
+	libs/braille-css/src/main/java/cz/vutbr/web \
+	libs/braille-css/src/main/java/cz/vutbr/web/domassign \
+	libs/braille-css/src/main/java/cz/vutbr/web/css \
+	libs/braille-css/src/main/java/cz/vutbr/web/csskit \
+	libs/braille-css/src/main/java/cz/vutbr/web/csskit/antlr \
 	libs/braille-css/src/main/antlr3 \
 	libs/braille-css/src/main/antlr3/org \
 	libs/braille-css/src/main/antlr3/org/daisy \
 	libs/braille-css/src/main/antlr3/org/daisy/braille \
-	libs/braille-css/src/main/antlr3/org/daisy/braille/css
+	libs/braille-css/src/main/antlr3/org/daisy/braille/css \
+	libs/braille-css/src/main/antlr3/cz \
+	libs/braille-css/src/main/antlr3/cz/vutbr \
+	libs/braille-css/src/main/antlr3/cz/vutbr/web \
+	libs/braille-css/src/main/antlr3/cz/vutbr/web/csskit \
+	libs/braille-css/src/main/antlr3/cz/vutbr/web/csskit/antlr \
+	libs/braille-css/doc \
+	libs/braille-css/doc/manual

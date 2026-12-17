@@ -120,7 +120,6 @@ $(TARGET_DIR)/state/last-tested : \
 	$(TARGET_DIR)/state/utils/xspec-maven-plugin/last-tested \
 	$(TARGET_DIR)/state/utils/xprocspec/last-tested \
 	$(TARGET_DIR)/state/utils/xproc-maven-plugin/last-tested \
-	$(TARGET_DIR)/state/libs/jstyleparser/last-tested \
 	$(TARGET_DIR)/state/libs/braille-css/last-tested \
 	$(TARGET_DIR)/state/libs/osgi-libs/last-tested \
 	$(TARGET_DIR)/state/framework/last-tested \
