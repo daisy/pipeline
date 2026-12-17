@@ -12,7 +12,7 @@
 
   <groupId>org.daisy.pipeline.modules</groupId>
   <artifactId>modules-aggregator</artifactId>
-  <version>1.15.6</version>
+  <version>1.15.7-SNAPSHOT</version>
   <packaging>pom</packaging>
 
   <name>DAISY Pipeline 2 :: Aggregator POM for all the modules</name>
@@ -21,61 +21,61 @@
   <modules>
     <module>bom</module>
     <module>parent</module>
-    <!--<module>ace-adapter</module>-->
-    <!--<module>asciimath-utils</module>-->
-    <!--<module>audio-common</module>-->
+    <module>ace-adapter</module>
+    <module>asciimath-utils</module>
+    <module>audio-common</module>
     <module>audio-encoder-lame</module>
     <module>braille-common</module>
     <module>braille-css-utils</module>
     <module>common-utils</module>
     <module>css-utils</module>
-    <!--<module>daisy202-to-daisy3</module>-->
-    <!--<module>daisy202-to-epub3</module>-->
-    <!--<module>daisy202-to-mp3</module>-->
+    <module>daisy202-to-daisy3</module>
+    <module>daisy202-to-epub3</module>
+    <module>daisy202-to-mp3</module>
     <module>daisy202-utils</module>
-    <!--<module>daisy3-to-daisy202</module>-->
-    <!--<module>daisy3-to-epub3</module>-->
-    <!--<module>daisy3-to-mp3</module>-->
+    <module>daisy3-to-daisy202</module>
+    <module>daisy3-to-epub3</module>
+    <module>daisy3-to-mp3</module>
     <module>daisy3-utils</module>
     <module>dotify-utils</module>
     <module>dtbook-to-daisy3</module>
     <module>dtbook-to-ebraille</module>
     <module>dtbook-to-epub3</module>
-    <!--<module>dtbook-to-html</module>-->
+    <module>dtbook-to-html</module>
     <module>dtbook-to-latex</module>
-    <!--<module>dtbook-to-odt</module>-->
+    <module>dtbook-to-odt</module>
     <module>dtbook-to-pef</module>
-    <!--<module>dtbook-to-rtf</module>-->
-    <!--<module>dtbook-to-zedai</module>-->
+    <module>dtbook-to-rtf</module>
+    <module>dtbook-to-zedai</module>
     <module>dtbook-utils</module>
-    <!--<module>epub-to-daisy</module>-->
+    <module>epub-to-daisy</module>
     <module>epub-utils</module>
     <module>epub3-to-daisy202</module>
-    <!--<module>epub3-to-daisy3</module>-->
-    <!--<module>epub3-to-html</module>-->
+    <module>epub3-to-daisy3</module>
+    <module>epub3-to-html</module>
     <module>epub3-to-pef</module>
-    <!--<module>epubcheck-adapter</module>-->
-    <!--<module>file-utils</module>-->
-    <!--<module>fileset-utils</module>-->
-    <!--<module>html-to-dtbook</module>-->
+    <module>epubcheck-adapter</module>
+    <module>file-utils</module>
+    <module>fileset-utils</module>
+    <module>html-to-dtbook</module>
     <module>html-to-epub3</module>
     <module>html-to-pef</module>
     <module>html-utils</module>
-    <!--<module>image-utils</module>-->
-    <!--<module>libhyphen-utils</module>-->
+    <module>image-utils</module>
+    <module>libhyphen-utils</module>
     <module>liblouis-utils</module>
     <module>mathcat-adapter</module>
     <module>mathml-utils</module>
-    <!--<module>mediatype-utils</module>-->
-    <!--<module>metadata-utils</module>-->
+    <module>mediatype-utils</module>
+    <module>metadata-utils</module>
     <module>nlp-common</module>
-    <!--<module>obfl-utils</module>-->
+    <module>obfl-utils</module>
     <module>ocr-utils</module>
-    <!--<module>odf-utils</module>-->
+    <module>odf-utils</module>
     <module>pandoc-adapter</module>
     <module>pipeline1-adapter</module>
     <module>pef-utils</module>
-    <!--<module>smil-utils</module>-->
+    <module>smil-utils</module>
     <module>tts-adapter-acapela</module>
     <module>tts-adapter-aws</module>
     <module>tts-adapter-azure</module>
@@ -87,13 +87,13 @@
     <module>tts-adapter-sapinative</module>
     <module>tts-common</module>
     <module>tts-mocks</module>
-    <!--<module>validation-utils</module>-->
+    <module>validation-utils</module>
     <module>word-to-dtbook</module>
     <module>zedai-to-epub3</module>
-    <!--<module>zedai-to-html</module>-->
+    <module>zedai-to-html</module>
     <module>zedai-to-pef</module>
     <module>zedai-utils</module>
-    <!--<module>zip-utils</module>-->
+    <module>zip-utils</module>
   </modules>
   
   <!-- don't publish aggregator -->
@@ -128,8 +128,4 @@
       </plugin>
     </plugins>
   </build>
-
-  <scm>
-    <tag>v1.15.6</tag>
-  </scm>
 </project>
