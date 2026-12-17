@@ -10,7 +10,6 @@ import (
 	"regexp"
 	"strings"
 	"time"
-
 	"github.com/daisy/pipeline-clientlib-go"
 	"github.com/mitchellh/go-ps"
 	"github.com/shirou/gopsutil/process"
@@ -46,6 +45,7 @@ type PipelineApi interface {
 	Queue() ([]pipeline.QueueJob, error)
 	MoveUp(id string) ([]pipeline.QueueJob, error)
 	MoveDown(id string) ([]pipeline.QueueJob, error)
+	NewJobNotifier(jobId string, notificationsUrl string) pipeline.JobNotifier
 }
 
 //Maintains some information about the pipeline client
@@ -362,7 +362,7 @@ func (p PipelineLink) Execute(jobReq JobRequest) (job pipeline.Job, messages cha
 	}
 	messages = make(chan Message)
 	if !jobReq.Background {
-		go getAsyncMessages(p, job.Id, messages)
+		go getAsyncMessages(p, job.Notifications, job.Id, messages)
 	} else {
 		close(messages)
 	}
@@ -380,10 +380,12 @@ func (p PipelineLink) StylesheetParameters(paramReq StylesheetParametersRequest)
 }
 
 //Feeds the channel with the messages describing the job's execution
-func getAsyncMessages(p PipelineLink, jobId string, messages chan Message) {
+func getAsyncMessages(p PipelineLink, notificationsWsUrl string, jobId string, messages chan Message) {
+	notifier := p.pipeline.NewJobNotifier(jobId, notificationsWsUrl)
+	defer notifier.Close()
 	msgSeq := -1
 	for {
-		job, err := p.pipeline.Job(jobId, msgSeq)
+		job, err := notifier.Next(msgSeq)
 		if err != nil {
 			messages <- Message{Error: err}
 			close(messages)
@@ -393,7 +395,7 @@ func getAsyncMessages(p PipelineLink, jobId string, messages chan Message) {
 		if len(job.Messages.Message) > 0 {
 			n = flattenMessages(job.Messages.Message, messages, job.Status, job.Messages.Progress, msgSeq + 1, 0)
 		}
-		if (n > msgSeq) {
+		if n > msgSeq {
 			msgSeq = n
 		} else {
 			messages <- Message{Progress: job.Messages.Progress}
@@ -403,9 +405,10 @@ func getAsyncMessages(p PipelineLink, jobId string, messages chan Message) {
 			close(messages)
 			return
 		}
-		time.Sleep(MSG_WAIT)
+		if !notifier.UsesWebSocket() {
+			time.Sleep(MSG_WAIT)
+		}
 	}
-
 }
 
 //Flatten message coming from the Pipeline job and feed them into the channel

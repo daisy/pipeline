@@ -1,12 +1,17 @@
 package cli
 
 import (
+	"encoding/xml"
 	"fmt"
+	"net/http"
+	"net/http/httptest"
 	"net/url"
 	"sort"
+	"strings"
 	"testing"
 
 	"github.com/daisy/pipeline-clientlib-go"
+	"github.com/gorilla/websocket"
 )
 
 var (
@@ -378,33 +383,124 @@ func TestJobRequestToPipeline(t *testing.T) {
 	}
 }
 
-func TestAsyncMessagesErr(t *testing.T) {
-	link := PipelineLink{pipeline: newPipelineTest(true)}
-	chMsg := make(chan Message)
-	go getAsyncMessages(link, "jobId", chMsg)
-	message := <-chMsg
-	if message.Error == nil {
-		t.Error("Expected error nil")
-	}
-
+func wsServer(t *testing.T, jobs ...pipeline.Job) *httptest.Server {
+	t.Helper()
+	upgrader := websocket.Upgrader{}
+	return httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		conn, err := upgrader.Upgrade(w, r, nil)
+		if err != nil {
+			return
+		}
+		defer conn.Close()
+		for _, job := range jobs {
+			data, err := xml.Marshal(job)
+			if err != nil {
+				t.Errorf("Failed to marshal job: %v", err)
+				return
+			}
+			conn.WriteMessage(websocket.TextMessage, data)
+		}
+	}))
 }
 
-func TestAsyncMessages(t *testing.T) {
-	link := PipelineLink{pipeline: newPipelineTest(false)}
+func wsUrl(server *httptest.Server) string {
+	return "ws" + strings.TrimPrefix(server.URL, "http")
+}
+
+func TestAsyncMessagesWebSocket(t *testing.T) {
+	server := wsServer(t, JOB_1, JOB_2)
+	defer server.Close()
+	link := PipelineLink{pipeline: pipeline.NewPipeline("http://unused/")}
 	chMsg := make(chan Message)
 	var msgs []string
-	go getAsyncMessages(link, "jobId", chMsg)
+	go getAsyncMessages(link, wsUrl(server), "job1", chMsg)
 	for msg := range chMsg {
 		msgs = append(msgs, msg.Message)
 	}
 	if len(msgs) != 4 {
 		t.Errorf("Wrong message list size %v", len(msgs))
 	}
+	for i := 1; i <= 3; i++ {
+		if msgs[i-1] != fmt.Sprintf("Message %v", i) {
+			t.Errorf("Wrong message %v", msgs[i-1])
+		}
+	}
+}
 
+func TestAsyncMessagesWebSocketErr(t *testing.T) {
+	// Server sends one job then closes, causing a read error
+	server := wsServer(t, JOB_1)
+	defer server.Close()
+	link := PipelineLink{pipeline: pipeline.NewPipeline("http://unused/")}
+	chMsg := make(chan Message)
+	go getAsyncMessages(link, wsUrl(server), "job1", chMsg)
+	var lastMsg Message
+	for msg := range chMsg {
+		lastMsg = msg
+	}
+	if lastMsg.Error == nil {
+		t.Error("Expected error from closed websocket")
+	}
+}
+
+func TestAsyncMessagesPolling(t *testing.T) {
+	link := PipelineLink{pipeline: newPipelineTest(false)}
+	chMsg := make(chan Message)
+	var msgs []string
+	go getAsyncMessages(link, "", "jobId", chMsg)
+	for msg := range chMsg {
+		msgs = append(msgs, msg.Message)
+	}
+	if len(msgs) != 4 {
+		t.Errorf("Wrong message list size %v", len(msgs))
+	}
 	for i := 1; i != 3; i++ {
 		if msgs[i-1] != fmt.Sprintf("Message %v", i) {
 			t.Errorf("Wrong message %v", msgs[i-1])
 		}
+	}
+}
+
+func TestAsyncMessagesPollingErr(t *testing.T) {
+	link := PipelineLink{pipeline: newPipelineTest(true)}
+	chMsg := make(chan Message)
+	go getAsyncMessages(link, "", "jobId", chMsg)
+	message := <-chMsg
+	if message.Error == nil {
+		t.Error("Expected error nil")
+	}
+}
+
+func TestAsyncMessagesWebSocketFallbackToPolling(t *testing.T) {
+	// REST server that serves job status via polling
+	count := 0
+	restServer := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		var job pipeline.Job
+		if count == 0 {
+			job = JOB_1
+		} else {
+			job = JOB_2
+		}
+		count++
+		data, _ := xml.Marshal(job)
+		w.WriteHeader(200)
+		w.Write(data)
+	}))
+	defer restServer.Close()
+	// Websocket URL that will fail to connect
+	wsServerToClose := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {}))
+	failingWsUrl := wsUrl(wsServerToClose)
+	wsServerToClose.Close()
+	p := pipeline.NewPipeline(restServer.URL + "/")
+	link := PipelineLink{pipeline: p}
+	chMsg := make(chan Message)
+	var msgs []string
+	go getAsyncMessages(link, failingWsUrl, "jobId", chMsg)
+	for msg := range chMsg {
+		msgs = append(msgs, msg.Message)
+	}
+	if len(msgs) != 4 {
+		t.Errorf("Wrong message list size %v (expected 4, should fall back to polling)", len(msgs))
 	}
 }
 

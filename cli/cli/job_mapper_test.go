@@ -56,7 +56,6 @@ func TestOr(t *testing.T) {
 }
 
 func TestMap(t *testing.T) {
-	ids := map[string]bool{}
 	msgs := map[string]bool{}
 	jobs := []pipeline.Job{
 		pipeline.Job{
@@ -73,22 +72,16 @@ func TestMap(t *testing.T) {
 		},
 	}
 	fn := func(j pipeline.Job, c chan string) {
-		ids[j.Id] = true
 		c <- j.Id
 	}
 
 	res := parallelMap(jobs, fn, isError)
 	for _, s := range res {
 		msgs[s] = true
-
 	}
 	for _, id := range []string{"1", "3"} {
-		if _, ok := ids[id]; !ok {
-			t.Errorf("Expected id %s not found", id)
-		}
 		if _, ok := msgs[id]; !ok {
-			t.Errorf("Expected msg  %s not found", id)
+			t.Errorf("Expected msg %s not found", id)
 		}
 	}
-
 }

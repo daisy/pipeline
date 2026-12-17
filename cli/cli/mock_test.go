@@ -139,6 +139,26 @@ func (p *PipelineTest) SetCredentials(key, secret string) {
 	p.secret = secret
 }
 
+type mockJobNotifier struct {
+	p     *PipelineTest
+	jobId string
+}
+
+func (n *mockJobNotifier) Next(msgSeq int) (pipeline.Job, error) {
+	return n.p.Job(n.jobId, msgSeq)
+}
+
+func (n *mockJobNotifier) UsesWebSocket() bool {
+	return false
+}
+
+func (n *mockJobNotifier) Close() {
+}
+
+func (p *PipelineTest) NewJobNotifier(jobId string, notificationsUrl string) pipeline.JobNotifier {
+	return &mockJobNotifier{p: p, jobId: jobId}
+}
+
 func (p *PipelineTest) Alive() (alive pipeline.Alive, err error) {
 	if p.fail {
 		return alive, errors.New("Error")
