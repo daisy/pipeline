@@ -16,7 +16,55 @@
   <packaging>bundle</packaging>
 
   <name>braille-css</name>
-  
+  <description>Implementation of Braille CSS (http://braillespecs.github.io/braille-css) in Java/ANTLR, based on jStyleParser. jStyleParser (http://cssbox.sourceforge.net/jstyleparser) has its own application interface that is designed to allow an efficient CSS processing in Java and mapping the values to the Java data types. It parses CSS 2.1 style sheets into structures that can be efficiently assigned to DOM elements. It is intended be the primary CSS parser for the CSSBox library. While handling errors, it is user agent conforming according to the CSS specification.</description>
+
+  <licenses>
+    <license>
+      <name>GNU Lesser General Public License 3.0</name>
+      <url>http://www.gnu.org/licenses/lgpl-3.0.txt</url>
+      <distribution>repo</distribution>
+    </license>
+  </licenses>
+
+  <developers>
+    <developer>
+      <name>Bert Frees</name>
+      <roles>
+        <role>Main developer of braille part and contributor of jStyleParser</role>
+      </roles>
+    </developer>
+    <developer>
+      <name>Radek Burget</name>
+      <roles>
+        <role>Main developer &amp; project leader</role>
+      </roles>
+    </developer>
+    <developer>
+      <name>Karel Piwko</name>
+      <roles>
+        <role>Former developer</role>
+      </roles>
+    </developer>
+    <developer>
+      <name>Jan Švercl</name>
+      <roles>
+        <role>Former developer</role>
+      </roles>
+    </developer>
+    <developer>
+      <name>Ron Kuhnert</name>
+      <roles>
+        <role>Contributor</role>
+      </roles>
+    </developer>
+    <developer>
+      <name>Philip Borlin</name>
+      <roles>
+        <role>Contributor</role>
+      </roles>
+    </developer>
+  </developers>
+
   <scm>
     <connection>scm:git:git@github.com:snaekobbi/braille-css.git</connection>
     <url>scm:git:git@github.com:snaekobbi/braille-css.git</url>
@@ -24,29 +72,33 @@
     <tag>HEAD</tag>
   </scm>
   
-  <dependencyManagement>
-    <dependencies>
-      <dependency>
-        <groupId>org.daisy.libs</groupId>
-        <artifactId>jstyleparser</artifactId>
-        <version>1.20-p28</version>
-      </dependency>
-      <dependency>
-        <groupId>com.google.guava</groupId>
-        <artifactId>guava</artifactId>
-        <version>24.0-android</version>
-      </dependency>
-    </dependencies>
-  </dependencyManagement>
+  <properties>
+    <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+    <maven.compiler.source>1.8</maven.compiler.source>
+    <maven.compiler.target>1.8</maven.compiler.target>
+  </properties>
+
+  <profiles>
+    <profile>
+      <id>jdk9+</id>
+      <activation>
+        <jdk>[9,)</jdk>
+      </activation>
+      <properties>
+        <maven.compiler.release>8</maven.compiler.release>
+      </properties>
+    </profile>
+  </profiles>
+
+  <prerequisites>
+    <maven>3.2.3</maven>
+  </prerequisites>
   
   <dependencies>
     <dependency>
-      <groupId>org.daisy.libs</groupId>
-      <artifactId>jstyleparser</artifactId>
-    </dependency>
-    <dependency>
       <groupId>com.google.guava</groupId>
       <artifactId>guava</artifactId>
+        <version>24.0-android</version>
     </dependency>
     <!--
         test dependencies
@@ -69,6 +121,53 @@
       <version>1.0.11</version>
       <scope>test</scope>
     </dependency>
+    <!--
+        for jStyleParser
+    -->
+    <dependency>
+      <groupId>org.apache.servicemix.bundles</groupId>
+      <artifactId>org.apache.servicemix.bundles.antlr-runtime</artifactId>
+      <version>3.5.2_1</version>
+    </dependency>
+    <dependency>
+      <groupId>org.slf4j</groupId>
+      <artifactId>slf4j-api</artifactId>
+      <version>1.7.7</version>
+    </dependency>
+    <dependency>
+      <groupId>org.unbescape</groupId>
+      <artifactId>unbescape</artifactId>
+      <version>1.1.0.RELEASE</version>
+    </dependency>
+    <dependency>
+      <groupId>commons-io</groupId>
+      <artifactId>commons-io</artifactId>
+      <version>2.6</version>
+    </dependency>
+    <dependency>
+      <groupId>net.sourceforge.nekohtml</groupId>
+      <artifactId>nekohtml</artifactId>
+      <version>1.9.21</version>
+      <scope>test</scope>
+    </dependency>
+    <dependency>
+      <groupId>xerces</groupId>
+      <artifactId>xercesImpl</artifactId>
+      <version>2.11.0</version>
+      <scope>test</scope>
+    </dependency>
+    <dependency>
+      <groupId>junit</groupId>
+      <artifactId>junit</artifactId>
+      <version>4.12</version>
+      <scope>test</scope>
+    </dependency>
+    <dependency>
+      <groupId>org.slf4j</groupId>
+      <artifactId>slf4j-simple</artifactId>
+      <version>1.7.7</version>
+      <scope>test</scope>
+    </dependency>
   </dependencies>
   
   <build>
@@ -78,8 +177,8 @@
           <groupId>org.apache.maven.plugins</groupId>
           <artifactId>maven-compiler-plugin</artifactId>
           <configuration>
-            <source>1.8</source>
-            <target>1.8</target>
+            <source>${maven.compiler.source}</source> <!-- override what's in daisy-parent -->
+            <target>${maven.compiler.target}</target> <!-- override what's in daisy-parent -->
           </configuration>
         </plugin>
         <plugin>
@@ -89,27 +188,58 @@
             <tagNameFormat>@{project.version}</tagNameFormat>
           </configuration>
         </plugin>
+
+      <!--
+      <plugin>
+        <groupId>org.codehaus.mojo</groupId>
+        <artifactId>versions-maven-plugin</artifactId>
+        <version>2.1</version>
+      </plugin>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-resources-plugin</artifactId>
+        <version>2.7</version>
+      </plugin>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-surefire-plugin</artifactId>
+        <version>2.18</version>
+        <dependencies>
+          <dependency>
+            <groupId>org.apache.maven.surefire</groupId>
+            <artifactId>surefire-junit47</artifactId>
+            <version>2.18</version>
+          </dependency>
+        </dependencies>
+      </plugin>
+      -->
+
       </plugins>
     </pluginManagement>
     <plugins>
       <plugin>
-        <artifactId>maven-dependency-plugin</artifactId>
+        <artifactId>maven-antrun-plugin</artifactId>
+        <version>1.8</version>
         <executions>
           <execution>
-            <phase>generate-sources</phase>
+            <id>prepare-css-grammars-for-import</id>
+            <phase>initialize</phase>
             <goals>
-              <goal>unpack</goal>
+              <goal>run</goal>
             </goals>
             <configuration>
-              <artifactItems>
-                <artifactItem>
-                  <groupId>org.daisy.libs</groupId>
-                  <artifactId>jstyleparser</artifactId>
-                  <classifier>sources</classifier>
-                </artifactItem>
-              </artifactItems>
-              <includes>*.g</includes>
-              <outputDirectory>target/generated-sources/antlr3</outputDirectory>
+              <target>
+                <copy todir="${project.build.directory}/generated-sources/antlr3">
+                  <fileset dir="src/main/antlr3/cz/vutbr/web/csskit/antlr">
+                    <include name="*.g"/>
+                  </fileset>
+                  <filterchain>
+                    <linecontains negate="true">
+                      <contains value="@header"/>
+                    </linecontains>
+                  </filterchain>
+                </copy>
+              </target>
             </configuration>
           </execution>
         </executions>
@@ -120,12 +250,24 @@
         <version>3.5.2</version>
         <executions>
           <execution>
+            <id>generate-java-1</id>
             <phase>generate-sources</phase>
             <goals>
               <goal>antlr</goal>
             </goals>
             <configuration>
-              <libDirectory>target/generated-sources/antlr3</libDirectory>
+              <sourceDirectory>${basedir}/src/main/antlr3/cz/vutbr/web/csskit/antlr</sourceDirectory>
+            </configuration>
+          </execution>
+          <execution>
+            <id>generate-java-2</id>
+            <phase>generate-sources</phase>
+            <goals>
+              <goal>antlr</goal>
+            </goals>
+            <configuration>
+              <sourceDirectory>${basedir}/src/main/antlr3/org/daisy/braille/css</sourceDirectory>
+              <libDirectory>${project.build.directory}/generated-sources/antlr3</libDirectory>
             </configuration>
           </execution>
         </executions>
@@ -144,3 +286,5 @@
   </build>
   
 </project>
+
+

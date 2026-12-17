@@ -6,6 +6,6 @@
 [subrepo]
 	remote = git@github.com:daisy/braille-css.git
 	branch = master
-	commit = 421b5cb8ea6765e9cca62808d0b94d979889c17b
-	parent = f9c6f1a437c040e2147f580a8e0fc406e0261a46
+	commit = daef740683c498d751dd896fe014425e8f291548
+	parent = 714d150893f778fe6150b942154ab8ca750507cc
 	cmdver = 0.3.1
