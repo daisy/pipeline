@@ -95,6 +95,12 @@ func (p *Pipeline) SetCredentials(clientKey, clientSecret string) {
 	p.authenticator = authenticator(clientKey, clientSecret)
 }
 
+func (p Pipeline) AuthenticateUrl(url string) string {
+	req := restclient.RequestResponse{Url: url}
+	p.authenticator(&req)
+	return req.Url
+}
+
 func (p *Pipeline) SetUrl(url string) {
 	p.BaseUrl = url
 }

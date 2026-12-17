@@ -6,6 +6,6 @@
 [subrepo]
 	remote = git@github.com:daisy/pipeline-clientlib-go.git
 	branch = master
-	commit = afd664c2c897eefa6cbba7cf4a339c425653aa70
-	parent = b488442bea097669c1a8e50ce5fbe1ec994b9981
+	commit = 309d4203d3faf70daa9d132e29eed71b18412100
+	parent = ca01fce01b967b99f5f5962bf853a0ab48d05bbc
 	cmdver = 0.3.1
