@@ -7,5 +7,5 @@
 	remote = git@github.com:daisy/pipeline-assembly.git
 	branch = master
 	commit = ea61e71178962f7f6bd4934c3e6b91e7d5c99f3b
-	parent = 44b24c9e420f0f8d654cdc27512a9a618d2f7427
+	parent = fb95ca94a63e610117fc33632cd4ab088ff9d012
 	cmdver = 0.3.1
