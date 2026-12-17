@@ -20,7 +20,13 @@ public class ASCIIMathML {
 	private static final Invocable engine;
 	static {
 		try {
-			ScriptEngine javascriptEngine = new ScriptEngineManager().getEngineByName("javascript");
+
+			// The no-arg constructor uses the thread context classloader to discover
+			// ScriptEngineFactory implementations via ServiceLoader. Passing the class's own
+			// classloader explicitly ensures the classloader that loaded ASCIIMathML, and which
+			// also sees nashorn-core, is used for engine discovery.
+			ScriptEngine javascriptEngine = new ScriptEngineManager(ASCIIMathML.class.getClassLoader())
+			                                .getEngineByName("javascript");
 			logger.debug("Using JavaScript engine: " + javascriptEngine);
 			javascriptEngine.put("document",
 			                     DocumentBuilderFactory.newInstance().newDocumentBuilder().newDocument());

@@ -6,7 +6,7 @@
   <parent>
     <groupId>org.daisy.pipeline.modules</groupId>
     <artifactId>modules-parent</artifactId>
-    <version>1.15.7-SNAPSHOT</version>
+    <version>1.15.8-SNAPSHOT</version>
     <relativePath>../parent/</relativePath>
   </parent>
 
@@ -33,10 +33,6 @@
     <dependency>
       <groupId>org.daisy.braille</groupId>
       <artifactId>braille-css</artifactId>
-    </dependency>
-    <dependency>
-      <groupId>org.daisy.libs</groupId>
-      <artifactId>jstyleparser</artifactId>
     </dependency>
     <dependency>
       <groupId>commons-io</groupId>

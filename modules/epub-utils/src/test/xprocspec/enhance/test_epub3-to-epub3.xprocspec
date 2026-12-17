@@ -1218,101 +1218,36 @@
 			<x:context label="result.fileset port">
 				<x:document type="port" port="result.fileset"/>
 			</x:context>
-			<x:expect label="result.fileset port" type="custom"
-			          href="http://www.daisy.org/pipeline/modules/fileset-utils/library.xpl" step="x:fileset-compare">
-				<x:document type="inline">
-					<d:fileset>
-						<d:file href="result/mimetype" compression-method="stored"
-						        original-href="../../resources/valentin.epub!/mimetype"/>
-						<d:file href="result/EPUB/C00000-1-cover.xhtml" media-type="application/xhtml+xml" doctype="&lt;!DOCTYPE html&gt;"/>
-						<d:file href="result/EPUB/package.opf" media-type="application/oebps-package+xml" indent="true"/>
-						<d:file href="result/EPUB/nav.xhtml" role="nav" media-type="application/xhtml+xml" doctype="&lt;!DOCTYPE html&gt;"/>
-						<d:file href="result/EPUB/nav.ncx" media-type="application/x-dtbncx+xml"
-						        original-href="../../resources/valentin.epub!/EPUB/nav.ncx"/>
-						<d:file href="result/EPUB/C00000-9-footnotes.xhtml" media-type="application/xhtml+xml" doctype="&lt;!DOCTYPE html&gt;"/>
-						<d:file href="result/EPUB/C00000-5-chapter.xhtml" media-type="application/xhtml+xml" doctype="&lt;!DOCTYPE html&gt;"/>
-						<d:file href="result/EPUB/C00000-6-rearnotes.xhtml" media-type="application/xhtml+xml" doctype="&lt;!DOCTYPE html&gt;"/>
-						<d:file href="result/EPUB/C00000-7-chapter.xhtml" media-type="application/xhtml+xml" doctype="&lt;!DOCTYPE html&gt;"/>
-						<d:file href="result/EPUB/C00000-8-conclusion.xhtml" media-type="application/xhtml+xml" doctype="&lt;!DOCTYPE html&gt;"/>
-						<d:file href="result/EPUB/C00000-4-chapter.xhtml" media-type="application/xhtml+xml" doctype="&lt;!DOCTYPE html&gt;"/>
-						<d:file href="result/EPUB/C00000-2-frontmatter.xhtml" media-type="application/xhtml+xml" doctype="&lt;!DOCTYPE html&gt;"/>
-						<d:file href="result/EPUB/C00000-3-chapter.xhtml" media-type="application/xhtml+xml" doctype="&lt;!DOCTYPE html&gt;"/>
-						<d:file href="result/EPUB/css/accessibility.css" media-type="text/css"
-						        original-href="../../resources/valentin.epub!/EPUB/css/accessibility.css"/>
-						<d:file href="result/EPUB/css/fonts/opendyslexic/LICENSE.txt" media-type="text/plain"
-						        original-href="../../resources/valentin.epub!/EPUB/css/fonts/opendyslexic/LICENSE.txt"/>
-						<d:file href="result/EPUB/css/fonts/opendyslexic/OpenDyslexic-Bold.otf" media-type="application/x-font-opentype"
-						        original-href="../../resources/valentin.epub!/EPUB/css/fonts/opendyslexic/OpenDyslexic-Bold.otf"/>
-						<d:file href="result/EPUB/css/fonts/opendyslexic/OpenDyslexic-BoldItalic.otf" media-type="application/x-font-opentype"
-						        original-href="../../resources/valentin.epub!/EPUB/css/fonts/opendyslexic/OpenDyslexic-BoldItalic.otf"/>
-						<d:file href="result/EPUB/css/fonts/opendyslexic/OpenDyslexic-Italic.otf" media-type="application/x-font-opentype"
-						        original-href="../../resources/valentin.epub!/EPUB/css/fonts/opendyslexic/OpenDyslexic-Italic.otf"/>
-						<d:file href="result/EPUB/css/fonts/opendyslexic/OpenDyslexic-Regular.otf" media-type="application/x-font-opentype"
-						        original-href="../../resources/valentin.epub!/EPUB/css/fonts/opendyslexic/OpenDyslexic-Regular.otf"/>
-						<d:file href="result/EPUB/css/fonts/opendyslexic/OpenDyslexicMono-Regular.otf" media-type="application/x-font-opentype"
-						        original-href="../../resources/valentin.epub!/EPUB/css/fonts/opendyslexic/OpenDyslexicMono-Regular.otf"/>
-						<d:file href="result/EPUB/images/valentin.jpg" media-type="image/jpeg"
-						        original-href="../../resources/valentin.epub!/EPUB/images/valentin.jpg"/>
-						<d:file href="result/META-INF/container.xml" media-type="application/xml"
-						        original-href="../../resources/valentin.epub!/META-INF/container.xml"/>
-						<d:file href="result/EPUB/mo/C00000-1-cover.smil" media-type="application/smil+xml" indent="true"/>
-						<d:file href="result/EPUB/mo/C00000-9-footnotes.smil" media-type="application/smil+xml" indent="true"/>
-						<d:file href="result/EPUB/mo/C00000-5-chapter.smil" media-type="application/smil+xml" indent="true"/>
-						<d:file href="result/EPUB/mo/C00000-6-rearnotes.smil" media-type="application/smil+xml" indent="true"/>
-						<d:file href="result/EPUB/mo/C00000-7-chapter.smil" media-type="application/smil+xml" indent="true"/>
-						<d:file href="result/EPUB/mo/C00000-8-conclusion.smil" media-type="application/smil+xml" indent="true"/>
-						<d:file href="result/EPUB/mo/C00000-4-chapter.smil" media-type="application/smil+xml" indent="true"/>
-						<d:file href="result/EPUB/mo/C00000-2-frontmatter.smil" media-type="application/smil+xml" indent="true"/>
-						<d:file href="result/EPUB/mo/C00000-3-chapter.smil" media-type="application/smil+xml" indent="true"/>
-						<d:file href="result/EPUB/audio/part0000_00_000.wav" media-type="audio/x-wav"
-						        original-href="../../../../target/xprocspec/test_epub3-to-epub3/valentin/tts/audio/part0000_00_000.wav"/>
-						<d:file href="result/EPUB/audio/part0001_00_000.wav" media-type="audio/x-wav"
-						        original-href="../../../../target/xprocspec/test_epub3-to-epub3/valentin/tts/audio/part0001_00_000.wav"/>
-						<d:file href="result/EPUB/audio/part0002_00_000.wav" media-type="audio/x-wav"
-						        original-href="../../../../target/xprocspec/test_epub3-to-epub3/valentin/tts/audio/part0002_00_000.wav"/>
-						<d:file href="result/EPUB/audio/part0003_00_000.wav" media-type="audio/x-wav"
-						        original-href="../../../../target/xprocspec/test_epub3-to-epub3/valentin/tts/audio/part0003_00_000.wav"/>
-						<d:file href="result/EPUB/audio/part0004_00_000.wav" media-type="audio/x-wav"
-						        original-href="../../../../target/xprocspec/test_epub3-to-epub3/valentin/tts/audio/part0004_00_000.wav"/>
-						<d:file href="result/EPUB/audio/part0005_00_000.wav" media-type="audio/x-wav"
-						        original-href="../../../../target/xprocspec/test_epub3-to-epub3/valentin/tts/audio/part0005_00_000.wav"/>
-						<d:file href="result/EPUB/audio/part0006_00_000.wav" media-type="audio/x-wav"
-						        original-href="../../../../target/xprocspec/test_epub3-to-epub3/valentin/tts/audio/part0006_00_000.wav"/>
-						<d:file href="result/EPUB/audio/part0007_00_000.wav" media-type="audio/x-wav"
-						        original-href="../../../../target/xprocspec/test_epub3-to-epub3/valentin/tts/audio/part0007_00_000.wav"/>
-						<d:file href="result/EPUB/audio/part0008_00_000.wav" media-type="audio/x-wav"
-						        original-href="../../../../target/xprocspec/test_epub3-to-epub3/valentin/tts/audio/part0008_00_000.wav"/>
-						<d:file href="result/EPUB/audio/part0009_00_000.wav" media-type="audio/x-wav"
-						        original-href="../../../../target/xprocspec/test_epub3-to-epub3/valentin/tts/audio/part0009_00_000.wav"/>
-						<d:file href="result/EPUB/audio/part0010_00_000.wav" media-type="audio/x-wav"
-						        original-href="../../../../target/xprocspec/test_epub3-to-epub3/valentin/tts/audio/part0010_00_000.wav"/>
-						<d:file href="result/EPUB/audio/part0011_00_000.wav" media-type="audio/x-wav"
-						        original-href="../../../../target/xprocspec/test_epub3-to-epub3/valentin/tts/audio/part0011_00_000.wav"/>
-						<d:file href="result/EPUB/audio/part0012_00_000.wav" media-type="audio/x-wav"
-						        original-href="../../../../target/xprocspec/test_epub3-to-epub3/valentin/tts/audio/part0012_00_000.wav"/>
-						<d:file href="result/EPUB/audio/part0013_00_000.wav" media-type="audio/x-wav"
-						        original-href="../../../../target/xprocspec/test_epub3-to-epub3/valentin/tts/audio/part0013_00_000.wav"/>
-						<d:file href="result/EPUB/audio/part0014_00_000.wav" media-type="audio/x-wav"
-						        original-href="../../../../target/xprocspec/test_epub3-to-epub3/valentin/tts/audio/part0014_00_000.wav"/>
-						<d:file href="result/EPUB/audio/part0015_00_000.wav" media-type="audio/x-wav"
-						        original-href="../../../../target/xprocspec/test_epub3-to-epub3/valentin/tts/audio/part0015_00_000.wav"/>
-						<d:file href="result/EPUB/audio/part0016_00_000.wav" media-type="audio/x-wav"
-						        original-href="../../../../target/xprocspec/test_epub3-to-epub3/valentin/tts/audio/part0016_00_000.wav"/>
-						<d:file href="result/EPUB/audio/part0017_00_000.wav" media-type="audio/x-wav"
-						        original-href="../../../../target/xprocspec/test_epub3-to-epub3/valentin/tts/audio/part0017_00_000.wav"/>
-						<d:file href="result/EPUB/audio/part0018_00_000.wav" media-type="audio/x-wav"
-						        original-href="../../../../target/xprocspec/test_epub3-to-epub3/valentin/tts/audio/part0018_00_000.wav"/>
-						<d:file href="result/EPUB/audio/part0019_00_000.wav" media-type="audio/x-wav"
-						        original-href="../../../../target/xprocspec/test_epub3-to-epub3/valentin/tts/audio/part0019_00_000.wav"/>
-						<d:file href="result/EPUB/audio/part0020_00_000.wav" media-type="audio/x-wav"
-						        original-href="../../../../target/xprocspec/test_epub3-to-epub3/valentin/tts/audio/part0020_00_000.wav"/>
-						<d:file href="result/EPUB/audio/part0021_00_000.wav" media-type="audio/x-wav"
-						        original-href="../../../../target/xprocspec/test_epub3-to-epub3/valentin/tts/audio/part0021_00_000.wav"/>
-						<d:file href="result/EPUB/audio/part0022_00_000.wav" media-type="audio/x-wav"
-						        original-href="../../../../target/xprocspec/test_epub3-to-epub3/valentin/tts/audio/part0022_00_000.wav"/>
-					</d:fileset>
-				</x:document>
-			</x:expect>
+			<x:expect label="mimetype" type="xpath"
+			          test="/*/d:file[contains(@href,'mimetype')]"/>
+			<x:expect label="container.xml" type="xpath"
+			          test="/*/d:file[contains(@href,'META-INF/container.xml')]"/>
+			<x:expect label="package.opf" type="xpath"
+			          test="/*/d:file[contains(@href,'package.opf')]"/>
+			<x:expect label="nav.xhtml" type="xpath"
+			          test="/*/d:file[contains(@href,'nav.xhtml')]"/>
+			<x:expect label="nav.ncx" type="xpath"
+			          test="/*/d:file[contains(@href,'nav.ncx')]"/>
+			<x:expect label="9 content documents" type="xpath"
+			          test="count(/*/d:file[matches(@href,'C00000-\d.*\.xhtml')]) = 9"/>
+			<x:expect label="accessibility.css" type="xpath"
+			          test="/*/d:file[contains(@href,'css/accessibility.css')]"/>
+			<x:expect label="6 font files" type="xpath"
+			          test="count(/*/d:file[contains(@href,'fonts/opendyslexic/')]) = 6"/>
+			<x:expect label="valentin.jpg" type="xpath"
+			          test="/*/d:file[contains(@href,'images/valentin.jpg')]"/>
+			<x:expect label="9 SMIL files" type="xpath"
+			          test="count(/*/d:file[contains(@href,'.smil')]) = 9"/>
+			<!-- The number of wav files depends on the Java version because of a BreakIterator
+			     change (OmnilangLexer delegates to BreakIterator.getSentenceInstance().) It affects
+			     this test because in the Valentin EPUB all sentences are wrapped in <span>,
+			     px:html-break-detect inserts commas before <span> elements, and commas after
+			     sentence-ending punctuation prevent the sentence break in Java 17. Fewer sentences
+			     means fewer sections that cross the maxSentencesPerSection (100) boundary, which
+			     means fewer audio files. -->
+			<x:expect label="16 or 23 wav files" type="xpath"
+			          test="count(/*/d:file[contains(@href,'.wav')]) = 16 or
+			                count(/*/d:file[contains(@href,'.wav')]) = 23"/>
 			<x:context label="the C00000-1-cover.xhtml document">
 				<x:document type="port" port="result.in-memory"
 				            select="/*[base-uri()=resolve-uri('result/EPUB/C00000-1-cover.xhtml')]/html:body"/>

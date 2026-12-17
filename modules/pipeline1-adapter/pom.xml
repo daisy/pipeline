@@ -6,7 +6,7 @@
   <parent>
     <groupId>org.daisy.pipeline.modules</groupId>
     <artifactId>modules-parent</artifactId>
-    <version>1.15.7-SNAPSHOT</version>
+    <version>1.15.8-SNAPSHOT</version>
     <relativePath>../parent/</relativePath>
   </parent>
 
@@ -132,25 +132,25 @@
               <tasks>
                 <unzip src="src/main/resources/lib/org/daisy/pipeline/${pipeline1.version}/pipeline-${pipeline1.version}.zip" dest="${project.build.directory}/generated-resources/pipeline1">
                   <patternset>
-                    <exclude name="pipeline-${pipeline1.version}/pipeline.sh" />
-                    <exclude name="pipeline-${pipeline1.version}/pipeline.bat" />
-                    <exclude name="pipeline-${pipeline1.version}/pipeline.user.properties" />
-                    <exclude name="pipeline-${pipeline1.version}/licenses/**" />
-                    <exclude name="pipeline-${pipeline1.version}/rmi/**" />
-                    <exclude name="pipeline-${pipeline1.version}/transformers/**" />
-                    <exclude name="pipeline-${pipeline1.version}/lib/slf4j-api-1.5.6.jar" />
-                    <exclude name="pipeline-${pipeline1.version}/lib/slf4j-log4j12-1.5.6.jar" />
+                    <exclude name="pipeline-${pipeline1.version}/pipeline.sh"/>
+                    <exclude name="pipeline-${pipeline1.version}/pipeline.bat"/>
+                    <exclude name="pipeline-${pipeline1.version}/pipeline.user.properties"/>
+                    <exclude name="pipeline-${pipeline1.version}/licenses/**"/>
+                    <exclude name="pipeline-${pipeline1.version}/rmi/**"/>
+                    <exclude name="pipeline-${pipeline1.version}/transformers/**"/>
+                    <exclude name="pipeline-${pipeline1.version}/lib/slf4j-api-1.5.6.jar"/>
+                    <exclude name="pipeline-${pipeline1.version}/lib/slf4j-log4j12-1.5.6.jar"/>
                   </patternset>
-                  <cutdirsmapper dirs="1" />
+                  <cutdirsmapper dirs="1"/>
                 </unzip>
                 <unzip src="src/main/resources/lib/org/daisy/pipeline/${pipeline1.version}/pipeline-${pipeline1.version}.zip" dest="${project.build.directory}/tmp/unzip-pipeline-${pipeline1.version}/">
                   <patternset>
-                    <include name="pipeline-${pipeline1.version}/transformers/**" />
+                    <include name="pipeline-${pipeline1.version}/transformers/**"/>
                   </patternset>
-                  <cutdirsmapper dirs="1" />
+                  <cutdirsmapper dirs="1"/>
                 </unzip>
-                <jar destfile="${project.build.directory}/generated-resources/pipeline1/transformers.jar" basedir="${project.build.directory}/tmp/unzip-pipeline-${pipeline1.version}/transformers" />
-                <delete dir="${project.build.directory}/tmp/unzip-pipeline-${pipeline1.version}" />
+                <jar destfile="${project.build.directory}/generated-resources/pipeline1/transformers.jar" basedir="${project.build.directory}/tmp/unzip-pipeline-${pipeline1.version}/transformers"/>
+                <delete dir="${project.build.directory}/tmp/unzip-pipeline-${pipeline1.version}"/>
               </tasks>
             </configuration>
             <goals>

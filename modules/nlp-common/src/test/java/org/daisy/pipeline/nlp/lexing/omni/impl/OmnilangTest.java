@@ -21,6 +21,8 @@ public class OmnilangTest {
 	LexerToken mLexerToken;
 	LexService mLexer;
 
+	private static final boolean JAVA_8 = System.getProperty("java.version").startsWith("1.");
+
 	static Locale SPANISH;
 	static Locale CHINESE;
 	static Locale ARABIC;
@@ -134,5 +136,62 @@ public class OmnilangTest {
 		String text = mPrinter.convert(sentences, ref);
 		Assert.assertEquals(
 		        "{/Bracket/ /example/ (/this/ /is/ /not/ /a/ /sentence/!), /after/.}", text);
+	}
+
+	// The following tests document a java.text.BreakIterator behavior change between Java 8 and
+	// Java 17. The critical difference is how BreakIterator handles the comma: commas after
+	// sentence-ending punctuation now prevent the sentence break. This matters because
+	// px:html-break-detect inserts commas before <span> elements (ensure-word-before option).
+
+	// This is a regression in sentence detection quality. The commas were meant to help word
+	// detection, not to prevent sentence detection. Note that because Pipeline has been running on
+	// Java 17 for some time, this is not a new issue -- it describes existing runtime behavior.
+
+	@Test
+	public void commaAfterPeriod() throws LexerInitException {
+		// Java 17 treats the comma as sentence continuation. On Java 8 this is two sentences. This
+		// is the pattern that occurs at every <span> boundary following a period.
+		String ref = "First sentence. ,Second sentence.";
+		List<Sentence> sentences = mLexerToken.split(ref, Locale.ENGLISH,
+		        new ArrayList<String>());
+		Assert.assertEquals("sentence count", JAVA_8 ? 2 : 1, sentences.size());
+	}
+
+	@Test
+	public void doubleCommaAfterPeriod() throws LexerInitException {
+		// Same with nested <span> elements.
+		String ref = "First sentence. ,,Second sentence.";
+		List<Sentence> sentences = mLexerToken.split(ref, Locale.ENGLISH,
+		        new ArrayList<String>());
+		Assert.assertEquals("sentence count", JAVA_8 ? 2 : 1, sentences.size());
+	}
+
+	@Test
+	public void commaBeforePeriodCommaAfter() throws LexerInitException {
+		// <span>...text </span><a>5</a><span>. </span><span>Next...</span>
+		String ref = ",sign language 5,. ,Interest in education.";
+		List<Sentence> sentences = mLexerToken.split(ref, Locale.ENGLISH,
+		        new ArrayList<String>());
+		Assert.assertEquals("sentence count", JAVA_8 ? 2 : 1, sentences.size());
+	}
+
+	@Test
+	public void withoutCommasPeriodWorks() throws LexerInitException {
+		// Without the ensure-word-before commas, the same text splits correctly on both Java 8 and
+		// Java 17.
+		String ref = "His letter served several purposes. On the one hand.";
+		List<Sentence> sentences = mLexerToken.split(ref, Locale.ENGLISH,
+		        new ArrayList<String>());
+		Assert.assertEquals("sentence count", 2, sentences.size());
+	}
+
+	@Test
+	public void withCommasPeriodMerged() throws LexerInitException {
+		// With the ensure-word-before comma, the sentence break is lost on Java 17. On Java 8 this
+		// is two sentences.
+		String ref = ",His letter served several purposes. ,On the one hand.";
+		List<Sentence> sentences = mLexerToken.split(ref, Locale.ENGLISH,
+		        new ArrayList<String>());
+		Assert.assertEquals("sentence count", JAVA_8 ? 2 : 1, sentences.size());
 	}
 }

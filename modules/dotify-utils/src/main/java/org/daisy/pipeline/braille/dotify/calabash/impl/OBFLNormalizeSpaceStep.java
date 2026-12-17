@@ -31,9 +31,6 @@ import org.daisy.common.xproc.calabash.XProcStepProvider;
 import org.daisy.common.xproc.XProcMonitor;
 
 import org.osgi.service.component.annotations.Component;
-import org.osgi.service.component.annotations.Reference;
-import org.osgi.service.component.annotations.ReferenceCardinality;
-import org.osgi.service.component.annotations.ReferencePolicy;
 
 public class OBFLNormalizeSpaceStep extends DefaultStep implements XProcStep {
 
@@ -108,35 +105,12 @@ public class OBFLNormalizeSpaceStep extends DefaultStep implements XProcStep {
 	)
 	public static class Provider implements XProcStepProvider  {
 
+		private final XMLInputFactory xmlInputFactory = XMLInputFactory.newInstance();
+		private final XMLEventFactory xmlEventFactory = XMLEventFactory.newInstance();
+
 		@Override
 		public XProcStep newStep(XProcRuntime runtime, XAtomicStep step, XProcMonitor monitor, Map<String,String> properties) {
 			return new OBFLNormalizeSpaceStep(runtime, step, xmlInputFactory, xmlEventFactory);
-		}
-
-		private XMLInputFactory xmlInputFactory;
-
-		@Reference(
-			name = "xml-input-factory",
-			unbind = "-",
-			service = XMLInputFactory.class,
-			cardinality = ReferenceCardinality.MANDATORY,
-			policy = ReferencePolicy.STATIC
-		)
-		protected void setXMLInputFactory(XMLInputFactory factory) {
-			xmlInputFactory = factory;
-		}
-
-		private XMLEventFactory xmlEventFactory;
-
-		@Reference(
-			name = "xml-event-factory",
-			unbind = "-",
-			service = XMLEventFactory.class,
-			cardinality = ReferenceCardinality.MANDATORY,
-			policy = ReferencePolicy.STATIC
-		)
-		protected void setXMLEventFactory(XMLEventFactory factory) {
-			xmlEventFactory = factory;
 		}
 	}
 }

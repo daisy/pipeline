@@ -12,7 +12,7 @@
 
   <groupId>org.daisy.pipeline.modules</groupId>
   <artifactId>modules-bom</artifactId>
-  <version>1.15.7-SNAPSHOT</version>
+  <version>1.15.8-SNAPSHOT</version>
   <packaging>pom</packaging>
 
   <name>DAISY Pipeline 2 :: Modules BoM</name>
@@ -24,6 +24,7 @@
     <poi.version>5.0.0</poi.version>
     <libreoffice.version>24.2.3</libreoffice.version>
     <awssdk.version>2.31.45</awssdk.version>
+    <asm.version>9.8</asm.version> <!-- make sure this matches version defined in framework-bom -->
   </properties>
 
   <dependencyManagement>
@@ -167,7 +168,7 @@
       <dependency>
         <groupId>org.daisy.pipeline.modules</groupId>
         <artifactId>ace-adapter</artifactId>
-        <version>1.0.13</version>
+        <version>1.0.14-SNAPSHOT</version>
       </dependency>
       <dependency>
         <groupId>org.daisy.pipeline.modules</groupId>
@@ -202,7 +203,7 @@
       <dependency>
         <groupId>org.daisy.pipeline.modules</groupId>
         <artifactId>daisy202-utils</artifactId>
-        <version>1.8.1-SNAPSHOT</version>
+        <version>1.8.2-SNAPSHOT</version>
       </dependency>
       <dependency>
         <groupId>org.daisy.pipeline.modules</groupId>
@@ -222,7 +223,7 @@
       <dependency>
         <groupId>org.daisy.pipeline.modules</groupId>
         <artifactId>epubcheck-adapter</artifactId>
-        <version>1.1.15</version>
+        <version>1.1.16-SNAPSHOT</version>
       </dependency>
       <dependency>
         <groupId>org.daisy.pipeline.modules</groupId>
@@ -266,7 +267,7 @@
       <dependency>
         <groupId>org.daisy.pipeline.modules</groupId>
         <artifactId>daisy202-to-daisy3</artifactId>
-        <version>1.0.12</version>
+        <version>1.0.13-SNAPSHOT</version>
       </dependency>
       <dependency>
         <groupId>org.daisy.pipeline.modules</groupId>
@@ -326,7 +327,7 @@
       <dependency>
         <groupId>org.daisy.pipeline.modules</groupId>
         <artifactId>dtbook-to-rtf</artifactId>
-        <version>2.0.15</version>
+        <version>2.0.16-SNAPSHOT</version>
       </dependency>
       <dependency>
         <groupId>org.daisy.pipeline.modules</groupId>
@@ -341,12 +342,12 @@
       <dependency>
         <groupId>org.daisy.pipeline.modules</groupId>
         <artifactId>epub3-to-daisy202</artifactId>
-        <version>2.2.13</version>
+        <version>2.2.14-SNAPSHOT</version>
       </dependency>
       <dependency>
         <groupId>org.daisy.pipeline.modules</groupId>
         <artifactId>epub3-to-daisy3</artifactId>
-        <version>1.0.14</version>
+        <version>1.0.15-SNAPSHOT</version>
       </dependency>
       <dependency>
         <groupId>org.daisy.pipeline.modules.braille</groupId>
@@ -356,7 +357,7 @@
       <dependency>
         <groupId>org.daisy.pipeline.modules</groupId>
         <artifactId>html-to-dtbook</artifactId>
-        <version>2.0.12-SNAPSHOT</version>
+        <version>2.0.13-SNAPSHOT</version>
       </dependency>
       <dependency>
         <groupId>org.daisy.pipeline.modules</groupId>
@@ -366,7 +367,7 @@
       <dependency>
         <groupId>org.daisy.pipeline.modules.braille</groupId>
         <artifactId>html-to-pef</artifactId>
-        <version>10.1.1-SNAPSHOT</version>
+        <version>10.1.2-SNAPSHOT</version>
       </dependency>
       <dependency>
         <groupId>org.daisy.pipeline.modules</groupId>
@@ -415,7 +416,7 @@
       <dependency>
         <groupId>org.daisy.pipeline.modules</groupId>
         <artifactId>tts-adapter-espeak</artifactId>
-        <version>3.0.19</version>
+        <version>3.0.110-SNAPSHOT</version>
       </dependency>
       <dependency>
         <groupId>org.daisy.pipeline.modules</groupId>
@@ -435,7 +436,7 @@
       <dependency>
         <groupId>org.daisy.pipeline.modules</groupId>
         <artifactId>tts-adapter-qfrency</artifactId>
-        <version>1.0.15</version>
+        <version>1.0.16-SNAPSHOT</version>
       </dependency>
       <dependency>
         <groupId>org.daisy.pipeline.modules</groupId>
@@ -507,29 +508,18 @@
         <version>2.2.10</version>
       </dependency>
       <!--
-          for braille-css-utils and css-speech
+          for braille-common, braille-css-utils and css-utils
       -->
       <dependency>
-        <groupId>org.daisy.libs</groupId>
-        <artifactId>jstyleparser</artifactId>
-        <version>1.20-p28</version>
+        <groupId>org.daisy.braille</groupId>
+        <artifactId>braille-css</artifactId>
+        <version>2.0.1-SNAPSHOT</version>
       </dependency>
       <dependency>
         <groupId>org.unbescape</groupId>
         <artifactId>unbescape</artifactId>
         <version>1.1.0.RELEASE</version>
       </dependency>
-      <!--
-          for braille-common and braille-css-utils
-      -->
-      <dependency>
-        <groupId>org.daisy.braille</groupId>
-        <artifactId>braille-css</artifactId>
-        <version>2.0.0</version>
-      </dependency>
-      <!--
-          for css-utils, braille-common and braille-css-utils
-      -->
       <dependency>
         <groupId>org.apache.servicemix.bundles</groupId>
         <artifactId>org.apache.servicemix.bundles.antlr-runtime</artifactId>
@@ -853,6 +843,35 @@
         <groupId>org.libreoffice</groupId>
         <artifactId>unoloader</artifactId>
         <version>${libreoffice.version}</version>
+      </dependency>
+      <!--
+          for asciimath-utils
+      -->
+      <dependency>
+        <groupId>org.openjdk.nashorn</groupId>
+        <artifactId>nashorn-core</artifactId>
+        <version>15.4</version>
+      </dependency>
+      <dependency>
+        <!-- also included in framework-bom -->
+        <groupId>org.ow2.asm</groupId>
+        <artifactId>asm</artifactId>
+        <version>${asm.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>org.ow2.asm</groupId>
+        <artifactId>asm-commons</artifactId>
+        <version>${asm.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>org.ow2.asm</groupId>
+        <artifactId>asm-tree</artifactId>
+        <version>${asm.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>org.ow2.asm</groupId>
+        <artifactId>asm-util</artifactId>
+        <version>${asm.version}</version>
       </dependency>
     </dependencies>
   </dependencyManagement>

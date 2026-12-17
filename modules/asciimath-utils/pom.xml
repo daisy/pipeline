@@ -4,7 +4,7 @@
   <parent>
     <groupId>org.daisy.pipeline.modules</groupId>
     <artifactId>modules-parent</artifactId>
-    <version>1.15.7-SNAPSHOT</version>
+    <version>1.15.8-SNAPSHOT</version>
     <relativePath>../parent/</relativePath>
   </parent>
   <artifactId>asciimath-utils</artifactId>
@@ -46,6 +46,10 @@
     <dependency>
       <groupId>org.daisy.pipeline.modules</groupId>
       <artifactId>tts-common</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>org.openjdk.nashorn</groupId>
+      <artifactId>nashorn-core</artifactId>
     </dependency>
   </dependencies>
   

@@ -66,17 +66,19 @@ public class LameEncoder implements AudioEncoder {
 			if ((audioFormat.getSampleSizeInBits() % 8) != 0) {
 				throw new RuntimeException("Expected a bitwidth that is a multiple of 8");
 			}
-			// downsampling: keep the most significant bit only, in order to produce 8-bit unsigned data
-			int ratio = audioFormat.getSampleSizeInBits() / 8;
-			int mse = audioFormat.isBigEndian() ? 0 : (ratio - 1);
-			bitwidth = "8";
+			// convert unsigned to signed by flipping the sign bit
+			int bytesPerSample = audioFormat.getSampleSizeInBits() / 8;
+			int signByteOffset = audioFormat.isBigEndian() ? 0 : (bytesPerSample - 1);
+			signedOpt = "--signed";
 			lameInput = stream -> {
 				try (BufferedOutputStream out = new BufferedOutputStream(stream)) {
 					byte[] buf = new byte[bufSize * audioFormat.getFrameSize()];
 					int len;
-					while ((len = pcm.read(buf)) > 0)
-						for (int i = 0; i < len; i += ratio)
-							out.write(buf[i + mse]);
+					while ((len = pcm.read(buf)) > 0) {
+						for (int i = 0; i < len; i += bytesPerSample)
+							buf[i + signByteOffset] ^= 0x80;
+						out.write(buf, 0, len);
+					}
 				}
 			};
 		} else if (audioFormat.getEncoding() == AudioFormat.Encoding.PCM_FLOAT) {

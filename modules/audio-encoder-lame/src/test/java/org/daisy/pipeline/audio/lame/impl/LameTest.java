@@ -125,7 +125,7 @@ public class LameTest extends AbstractTest {
 		}
 		double error = ((double)minerror) / window;
 		double error_padding = ((double)minerror_padding) / diff;
-		if (error >= 3.6) // 3.6 = 1.4 % of 256
+		if (error >= 3.6) // 1.4 % of 256
 			Assert.fail("data differs");
 		if (error_padding >= 0.05)
 			Assert.fail("data differs");
@@ -171,14 +171,30 @@ public class LameTest extends AbstractTest {
 		test(new AudioFormat(8000, 8, 1, false, true));
 	}
 
+	private void testUnsignedIdenticalToSigned(int sampleRate, int sampleSizeInBits, boolean bigEndian)
+			throws Throwable {
+		AudioFormat signedFormat = new AudioFormat(sampleRate, sampleSizeInBits, 1, true, bigEndian);
+		AudioFormat unsignedFormat = new AudioFormat(sampleRate, sampleSizeInBits, 1, false, bigEndian);
+		File signedMp3 = File.createTempFile("signed", ".mp3");
+		signedMp3.deleteOnExit();
+		lame.encode(mp3ToPCM(signedFormat, mp3ref), MP3, signedMp3);
+		File unsignedMp3 = File.createTempFile("unsigned", ".mp3");
+		unsignedMp3.deleteOnExit();
+		lame.encode(mp3ToPCM(unsignedFormat, mp3ref), MP3, unsignedMp3);
+		Assert.assertArrayEquals(
+			"unsigned and signed MP3 output should be identical",
+			java.nio.file.Files.readAllBytes(signedMp3.toPath()),
+			java.nio.file.Files.readAllBytes(unsignedMp3.toPath()));
+	}
+
 	@Test
 	public void unsigned16bitsBigEndian() throws Throwable {
-		test(new AudioFormat(8000, 16, 1, false, true));
+		testUnsignedIdenticalToSigned(8000, 16, true);
 	}
 
 	@Test
 	public void unsigned16bitsLittleEndian() throws Throwable {
-		test(new AudioFormat(8000, 16, 1, false, false));
+		testUnsignedIdenticalToSigned(8000, 16, false);
 	}
 
 	@Test
