@@ -57,7 +57,7 @@ modules/metadata-utils/.install-doc : | .maven-init .group-eval
 modules/metadata-utils/.install-doc : %/.install-doc : %/pom.xml | %/.compile-dependencies %/.test-dependencies
 
 .SECONDARY : modules/metadata-utils/.compile-dependencies modules/metadata-utils/.test-dependencies
-modules/metadata-utils/.compile-dependencies : $(MVN_LOCAL_REPOSITORY)/org/daisy/pipeline/modules/modules-parent/1.15.6-SNAPSHOT/modules-parent-1.15.6-SNAPSHOT.pom
+modules/metadata-utils/.compile-dependencies : $(MVN_LOCAL_REPOSITORY)/org/daisy/pipeline/modules/modules-parent/1.15.7-SNAPSHOT/modules-parent-1.15.7-SNAPSHOT.pom
 modules/metadata-utils/.test-dependencies :
 
 $(MVN_LOCAL_REPOSITORY)/org/daisy/pipeline/modules/metadata-utils/2.0.4/metadata-utils-2.0.4.% \
@@ -68,7 +68,7 @@ $(MVN_LOCAL_REPOSITORY)/org/daisy/pipeline/modules/metadata-utils/2.0.4/metadata
 modules/metadata-utils/.release : modules/.release
 	+$(EVAL) mvn.releaseModulesInDir("modules").apply("metadata-utils");
 
-modules/metadata-utils/.release : $(MVN_LOCAL_REPOSITORY)/org/daisy/pipeline/modules/modules-parent/1.15.6/modules-parent-1.15.6.pom
+modules/metadata-utils/.release : $(MVN_LOCAL_REPOSITORY)/org/daisy/pipeline/modules/modules-parent/1.15.7/modules-parent-1.15.7.pom
 
 clean : modules/metadata-utils/.clean
 .PHONY : modules/metadata-utils/.clean

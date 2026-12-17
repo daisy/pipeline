@@ -61,7 +61,8 @@ modules/daisy202-utils/.test modules/daisy202-utils/.install-doc : \
 modules/daisy202-utils/.install-doc : \
 	modules/daisy202-utils/doc/daisy202-validator.md \
 	modules/daisy202-utils/doc/index.md \
-	modules/daisy202-utils/doc/daisy202-unscrambler.md
+	modules/daisy202-utils/doc/daisy202-unscrambler.md \
+	modules/daisy202-utils/doc/daisy202-transcoder.md
 .make/mk/modules/daisy202-utils/sources.mk : \
 	modules/daisy202-utils/src \
 	modules/daisy202-utils/src/test \
