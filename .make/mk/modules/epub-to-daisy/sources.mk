@@ -1,4 +1,4 @@
-modules/epub-to-daisy/.test modules/epub-to-daisy/.install modules/epub-to-daisy/.install-doc $(TARGET_DIR)/state/modules/epub-to-daisy/modified-since-release_ : \
+modules/epub-to-daisy/.test modules/epub-to-daisy/.install modules/epub-to-daisy/.install-doc $(TARGET_DIR)/mk/modules/epub-to-daisy/optimize.mk : \
 	modules/epub-to-daisy/src/main/resources/META-INF/catalog.xml \
 	modules/epub-to-daisy/src/main/resources/xml/epub-to-daisy.xpl \
 	modules/epub-to-daisy/src/main/resources/xml/library.xpl \

@@ -1,4 +1,4 @@
-modules/dtbook-to-zedai/.test modules/dtbook-to-zedai/.install modules/dtbook-to-zedai/.install-doc $(TARGET_DIR)/state/modules/dtbook-to-zedai/modified-since-release_ : \
+modules/dtbook-to-zedai/.test modules/dtbook-to-zedai/.install modules/dtbook-to-zedai/.install-doc $(TARGET_DIR)/mk/modules/dtbook-to-zedai/optimize.mk : \
 	modules/dtbook-to-zedai/src/main/resources/META-INF/catalog.xml \
 	modules/dtbook-to-zedai/src/main/resources/xml/dtbook-to-zedai.convert.xpl \
 	modules/dtbook-to-zedai/src/main/resources/xml/dtbook-to-zedai-meta.xsl \

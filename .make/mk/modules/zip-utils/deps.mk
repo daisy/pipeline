@@ -1,21 +1,8 @@
 modules/zip-utils/VERSION := 2.1.12-SNAPSHOT
+modules/zip-utils/RELEASED_VERSION := 2.1.11
 
 $(TARGET_DIR)/state/modules/zip-utils/last-tested : $(TARGET_DIR)/state/%/last-tested : %/.test | .group-eval
 	+$(EVAL) mkdirs("$(dir $@)"); touch("$@");
-
-# this rule overrides the implicit rule in main.mk
-# note that because the modified-since-release_ files created by main.mk, are deleted,
-# this rule gets executed at least once
-$(TARGET_DIR)/state/modules/zip-utils/modified-since-release_ : modules/zip-utils/pom.xml $(TARGET_DIR)/state/modules/parent/modified-since-release
-	mkdirs("$(dir $@)"); \
-	try (OutputStream s = new FileOutputStream("$@")) { \
-		ModificationType modified = isModifiedSinceLastRelease(new File("$<").getParentFile()); \
-		if (modified == null) \
-			for (String d : "$(filter %/modified-since-release,$^)".trim().split("\\s+")) \
-				if ("major".equals(slurp(new File(d)).trim())) { \
-					modified = ModificationType.PATCH; \
-					break; } \
-		new PrintStream(s).print("" + modified); }
 
 .SECONDARY : modules/zip-utils/.test
 modules/zip-utils/.test : | .maven-init .group-eval
@@ -57,7 +44,9 @@ modules/zip-utils/.install-doc : | .maven-init .group-eval
 modules/zip-utils/.install-doc : %/.install-doc : %/pom.xml | %/.compile-dependencies %/.test-dependencies
 
 .SECONDARY : modules/zip-utils/.compile-dependencies modules/zip-utils/.test-dependencies
-modules/zip-utils/.compile-dependencies : $(MVN_LOCAL_REPOSITORY)/org/daisy/pipeline/modules/modules-parent/1.15.6-SNAPSHOT/modules-parent-1.15.6-SNAPSHOT.pom
+modules/zip-utils/.compile-dependencies : \
+	$(MVN_LOCAL_REPOSITORY)/org/daisy/pipeline/modules/modules-parent/1.15.8-SNAPSHOT/modules-parent-1.15.8-SNAPSHOT.pom \
+	$(MVN_LOCAL_REPOSITORY)/org/daisy/pipeline/build/ds-to-spi-maven-plugin/1.1.6-SNAPSHOT/ds-to-spi-maven-plugin-1.1.6-SNAPSHOT.jar
 modules/zip-utils/.test-dependencies :
 
 $(MVN_LOCAL_REPOSITORY)/org/daisy/pipeline/modules/zip-utils/2.1.12/zip-utils-2.1.12.% \
@@ -68,7 +57,9 @@ $(MVN_LOCAL_REPOSITORY)/org/daisy/pipeline/modules/zip-utils/2.1.12/zip-utils-2.
 modules/zip-utils/.release : modules/.release
 	+$(EVAL) mvn.releaseModulesInDir("modules").apply("zip-utils");
 
-modules/zip-utils/.release : $(MVN_LOCAL_REPOSITORY)/org/daisy/pipeline/modules/modules-parent/1.15.6/modules-parent-1.15.6.pom
+modules/zip-utils/.release : \
+	$(MVN_LOCAL_REPOSITORY)/org/daisy/pipeline/modules/modules-parent/1.15.8/modules-parent-1.15.8.pom \
+	$(MVN_LOCAL_REPOSITORY)/org/daisy/pipeline/build/ds-to-spi-maven-plugin/1.1.6/ds-to-spi-maven-plugin-1.1.6.jar
 
 clean : modules/zip-utils/.clean
 .PHONY : modules/zip-utils/.clean

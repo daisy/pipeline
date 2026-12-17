@@ -1,4 +1,4 @@
-framework/xproc-api/.test : \
+framework/xproc-api/.test framework/xproc-api/.install framework/xproc-api/.install-doc $(TARGET_DIR)/mk/framework/xproc-api/optimize.mk : \
 	framework/xproc-api/src/main/java/org/daisy/common/xproc/XProcErrorException.java \
 	framework/xproc-api/src/main/java/org/daisy/common/xproc/XProcPortInfo.java \
 	framework/xproc-api/src/main/java/org/daisy/common/xproc/XProcOutput.java \

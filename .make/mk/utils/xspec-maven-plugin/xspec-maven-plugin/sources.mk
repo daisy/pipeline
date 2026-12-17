@@ -1,4 +1,4 @@
-utils/xspec-maven-plugin/xspec-maven-plugin/.test utils/xspec-maven-plugin/xspec-maven-plugin/.install utils/xspec-maven-plugin/xspec-maven-plugin/.install-doc $(TARGET_DIR)/state/utils/xspec-maven-plugin/xspec-maven-plugin/modified-since-release_ : \
+utils/xspec-maven-plugin/xspec-maven-plugin/.test utils/xspec-maven-plugin/xspec-maven-plugin/.install utils/xspec-maven-plugin/xspec-maven-plugin/.install-doc $(TARGET_DIR)/mk/utils/xspec-maven-plugin/xspec-maven-plugin/optimize.mk : \
 	utils/xspec-maven-plugin/xspec-maven-plugin/src/main/java/org/daisy/maven/xspec/XSpecMojo.java
 utils/xspec-maven-plugin/xspec-maven-plugin/.test utils/xspec-maven-plugin/xspec-maven-plugin/.install-doc : \
 	utils/xspec-maven-plugin/xspec-maven-plugin/src/test/resources/xspec-dummy/test.xspec \

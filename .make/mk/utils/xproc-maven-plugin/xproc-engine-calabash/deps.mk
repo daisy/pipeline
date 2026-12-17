@@ -1,4 +1,5 @@
 utils/xproc-maven-plugin/xproc-engine-calabash/VERSION := 1.2.1-SNAPSHOT
+utils/xproc-maven-plugin/xproc-engine-calabash/RELEASED_VERSION := 1.2.0
 
 $(TARGET_DIR)/state/utils/xproc-maven-plugin/xproc-engine-calabash/last-tested : $(TARGET_DIR)/state/%/last-tested : %/.test | .group-eval
 	+$(EVAL) mkdirs("$(dir $@)"); touch("$@");

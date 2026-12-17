@@ -1,4 +1,5 @@
-modules/liblouis-utils/VERSION := 6.6.0
+modules/liblouis-utils/VERSION := 6.6.1-SNAPSHOT
+modules/liblouis-utils/RELEASED_VERSION := 6.6.0
 
 $(TARGET_DIR)/state/modules/liblouis-utils/last-tested : $(TARGET_DIR)/state/%/last-tested : %/.test | .group-eval
 	+$(EVAL) mkdirs("$(dir $@)"); touch("$@");
@@ -9,17 +10,17 @@ modules/liblouis-utils/.test : | .maven-init .group-eval
 
 modules/liblouis-utils/.test : %/.test : %/pom.xml %/.compile-dependencies %/.test-dependencies
 
-$(MVN_LOCAL_REPOSITORY)/org/daisy/pipeline/modules/braille/liblouis-utils/6.6.0/liblouis-utils-6.6.0.pom : modules/liblouis-utils/.install.pom | .group-eval
+$(MVN_LOCAL_REPOSITORY)/org/daisy/pipeline/modules/braille/liblouis-utils/6.6.1-SNAPSHOT/liblouis-utils-6.6.1-SNAPSHOT.pom : modules/liblouis-utils/.install.pom | .group-eval
 	+$(EVAL) if (new File("$@").exists()) touch("$@"); else exit(1);
 
-$(MVN_LOCAL_REPOSITORY)/org/daisy/pipeline/modules/braille/liblouis-utils/6.6.0/liblouis-utils-6.6.0% : modules/liblouis-utils/.install% | .group-eval
+$(MVN_LOCAL_REPOSITORY)/org/daisy/pipeline/modules/braille/liblouis-utils/6.6.1-SNAPSHOT/liblouis-utils-6.6.1-SNAPSHOT% : modules/liblouis-utils/.install% | .group-eval
 	+$(EVAL) if (new File("$@").exists()) touch("$@"); else exit(1);
 
 .SECONDARY : modules/liblouis-utils/.install.pom
 modules/liblouis-utils/.install.pom : | .maven-init .group-eval
 	+$(EVAL) mvn.installPom("modules/liblouis-utils");
 
-modules/liblouis-utils/.install.pom : %/.install.pom : | %/.compile-dependencies %/.test-dependencies
+modules/liblouis-utils/.install.pom : %/.install.pom : %/pom.xml %/.compile-dependencies | %/.test-dependencies
 
 .SECONDARY : modules/liblouis-utils/.install.jar
 modules/liblouis-utils/.install.jar : %/.install.jar : %/.install
@@ -28,7 +29,7 @@ modules/liblouis-utils/.install.jar : %/.install.jar : %/.install
 modules/liblouis-utils/.install : | .maven-init .group-eval
 	+$(EVAL) mvn.install("$(patsubst %/,%,$(dir $@))");
 
-modules/liblouis-utils/.install : %/.install : | %/.compile-dependencies %/.test-dependencies
+modules/liblouis-utils/.install : %/.install : %/pom.xml %/.compile-dependencies | %/.test-dependencies
 
 .SECONDARY : modules/liblouis-utils/.install-doc.jar
 modules/liblouis-utils/.install-doc.jar : %/.install-doc.jar : %/.install-doc
@@ -43,13 +44,27 @@ modules/liblouis-utils/.install-javadoc.jar : %/.install-javadoc.jar : %/.instal
 modules/liblouis-utils/.install-doc : | .maven-init .group-eval
 	+$(EVAL) mvn.installDoc("$(patsubst %/,%,$(dir $@))");
 
-modules/liblouis-utils/.install-doc : %/.install-doc : | %/.compile-dependencies %/.test-dependencies
+modules/liblouis-utils/.install-doc : %/.install-doc : %/pom.xml | %/.compile-dependencies %/.test-dependencies
 
 .SECONDARY : modules/liblouis-utils/.compile-dependencies modules/liblouis-utils/.test-dependencies
-modules/liblouis-utils/.compile-dependencies :
-modules/liblouis-utils/.test-dependencies :
+modules/liblouis-utils/.compile-dependencies : \
+	$(MVN_LOCAL_REPOSITORY)/org/daisy/pipeline/modules/modules-parent/1.15.8-SNAPSHOT/modules-parent-1.15.8-SNAPSHOT.pom \
+	$(MVN_LOCAL_REPOSITORY)/org/daisy/braille/braille-css/2.0.1-SNAPSHOT/braille-css-2.0.1-SNAPSHOT.jar \
+	$(MVN_LOCAL_REPOSITORY)/org/daisy/pipeline/build/ds-to-spi-maven-plugin/1.1.6-SNAPSHOT/ds-to-spi-maven-plugin-1.1.6-SNAPSHOT.jar
+modules/liblouis-utils/.test-dependencies : $(MVN_LOCAL_REPOSITORY)/org/daisy/braille/braille-css/2.0.1-SNAPSHOT/braille-css-2.0.1-SNAPSHOT.jar
+
+$(MVN_LOCAL_REPOSITORY)/org/daisy/pipeline/modules/braille/liblouis-utils/6.6.1/liblouis-utils-6.6.1.% \
+$(MVN_LOCAL_REPOSITORY)/org/daisy/pipeline/modules/braille/liblouis-utils/6.6.1/liblouis-utils-6.6.1-% : modules/liblouis-utils/.release
+	+//
 
 .SECONDARY : modules/liblouis-utils/.release
+modules/liblouis-utils/.release : modules/.release
+	+$(EVAL) mvn.releaseModulesInDir("modules").apply("liblouis-utils");
+
+modules/liblouis-utils/.release : \
+	$(MVN_LOCAL_REPOSITORY)/org/daisy/pipeline/modules/modules-parent/1.15.8/modules-parent-1.15.8.pom \
+	$(MVN_LOCAL_REPOSITORY)/org/daisy/braille/braille-css/2.0.1/braille-css-2.0.1.jar \
+	$(MVN_LOCAL_REPOSITORY)/org/daisy/pipeline/build/ds-to-spi-maven-plugin/1.1.6/ds-to-spi-maven-plugin-1.1.6.jar
 
 clean : modules/liblouis-utils/.clean
 .PHONY : modules/liblouis-utils/.clean

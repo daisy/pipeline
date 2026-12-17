@@ -1,21 +1,8 @@
 utils/xproc-maven-plugin/xproc-maven-plugin/VERSION := 1.0.4-SNAPSHOT
+utils/xproc-maven-plugin/xproc-maven-plugin/RELEASED_VERSION := 1.0.3
 
 $(TARGET_DIR)/state/utils/xproc-maven-plugin/xproc-maven-plugin/last-tested : $(TARGET_DIR)/state/%/last-tested : %/.test | .group-eval
 	+$(EVAL) mkdirs("$(dir $@)"); touch("$@");
-
-# this rule overrides the implicit rule in main.mk
-# note that because the modified-since-release_ files created by main.mk, are deleted,
-# this rule gets executed at least once
-$(TARGET_DIR)/state/utils/xproc-maven-plugin/xproc-maven-plugin/modified-since-release_ : utils/xproc-maven-plugin/xproc-maven-plugin/pom.xml $(TARGET_DIR)/state/utils/xproc-maven-plugin/xproc-engine-calabash/modified-since-release
-	mkdirs("$(dir $@)"); \
-	try (OutputStream s = new FileOutputStream("$@")) { \
-		ModificationType modified = isModifiedSinceLastRelease(new File("$<").getParentFile()); \
-		if (modified == null) \
-			for (String d : "$(filter %/modified-since-release,$^)".trim().split("\\s+")) \
-				if ("major".equals(slurp(new File(d)).trim())) { \
-					modified = ModificationType.PATCH; \
-					break; } \
-		new PrintStream(s).print("" + modified); }
 
 .SECONDARY : utils/xproc-maven-plugin/xproc-maven-plugin/.test
 utils/xproc-maven-plugin/xproc-maven-plugin/.test : | .maven-init .group-eval

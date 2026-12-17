@@ -1,4 +1,4 @@
-modules/epub3-to-html/.test modules/epub3-to-html/.install modules/epub3-to-html/.install-doc $(TARGET_DIR)/state/modules/epub3-to-html/modified-since-release_ : \
+modules/epub3-to-html/.test modules/epub3-to-html/.install modules/epub3-to-html/.install-doc $(TARGET_DIR)/mk/modules/epub3-to-html/optimize.mk : \
 	modules/epub3-to-html/src/main/resources/META-INF/catalog.xml \
 	modules/epub3-to-html/src/main/resources/xml/xproc/opf-to-html-metadata.xpl \
 	modules/epub3-to-html/src/main/resources/xml/xproc/library.xpl \

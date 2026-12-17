@@ -1,4 +1,5 @@
-modules/html-to-epub3/VERSION := 2.6.1
+modules/html-to-epub3/VERSION := 2.6.2-SNAPSHOT
+modules/html-to-epub3/RELEASED_VERSION := 2.6.1
 
 $(TARGET_DIR)/state/modules/html-to-epub3/last-tested : $(TARGET_DIR)/state/%/last-tested : %/.test | .group-eval
 	+$(EVAL) mkdirs("$(dir $@)"); touch("$@");
@@ -9,17 +10,17 @@ modules/html-to-epub3/.test : | .maven-init .group-eval
 
 modules/html-to-epub3/.test : %/.test : %/pom.xml %/.compile-dependencies %/.test-dependencies
 
-$(MVN_LOCAL_REPOSITORY)/org/daisy/pipeline/modules/html-to-epub3/2.6.1/html-to-epub3-2.6.1.pom : modules/html-to-epub3/.install.pom | .group-eval
+$(MVN_LOCAL_REPOSITORY)/org/daisy/pipeline/modules/html-to-epub3/2.6.2-SNAPSHOT/html-to-epub3-2.6.2-SNAPSHOT.pom : modules/html-to-epub3/.install.pom | .group-eval
 	+$(EVAL) if (new File("$@").exists()) touch("$@"); else exit(1);
 
-$(MVN_LOCAL_REPOSITORY)/org/daisy/pipeline/modules/html-to-epub3/2.6.1/html-to-epub3-2.6.1% : modules/html-to-epub3/.install% | .group-eval
+$(MVN_LOCAL_REPOSITORY)/org/daisy/pipeline/modules/html-to-epub3/2.6.2-SNAPSHOT/html-to-epub3-2.6.2-SNAPSHOT% : modules/html-to-epub3/.install% | .group-eval
 	+$(EVAL) if (new File("$@").exists()) touch("$@"); else exit(1);
 
 .SECONDARY : modules/html-to-epub3/.install.pom
 modules/html-to-epub3/.install.pom : | .maven-init .group-eval
 	+$(EVAL) mvn.installPom("modules/html-to-epub3");
 
-modules/html-to-epub3/.install.pom : %/.install.pom : | %/.compile-dependencies %/.test-dependencies
+modules/html-to-epub3/.install.pom : %/.install.pom : %/pom.xml %/.compile-dependencies | %/.test-dependencies
 
 .SECONDARY : modules/html-to-epub3/.install.jar
 modules/html-to-epub3/.install.jar : %/.install.jar : %/.install
@@ -28,7 +29,7 @@ modules/html-to-epub3/.install.jar : %/.install.jar : %/.install
 modules/html-to-epub3/.install : | .maven-init .group-eval
 	+$(EVAL) mvn.install("$(patsubst %/,%,$(dir $@))");
 
-modules/html-to-epub3/.install : %/.install : | %/.compile-dependencies %/.test-dependencies
+modules/html-to-epub3/.install : %/.install : %/pom.xml %/.compile-dependencies | %/.test-dependencies
 
 .SECONDARY : modules/html-to-epub3/.install-doc.jar
 modules/html-to-epub3/.install-doc.jar : %/.install-doc.jar : %/.install-doc
@@ -40,13 +41,27 @@ modules/html-to-epub3/.install-xprocdoc.jar : %/.install-xprocdoc.jar : %/.insta
 modules/html-to-epub3/.install-doc : | .maven-init .group-eval
 	+$(EVAL) mvn.installDoc("$(patsubst %/,%,$(dir $@))");
 
-modules/html-to-epub3/.install-doc : %/.install-doc : | %/.compile-dependencies %/.test-dependencies
+modules/html-to-epub3/.install-doc : %/.install-doc : %/pom.xml | %/.compile-dependencies %/.test-dependencies
 
 .SECONDARY : modules/html-to-epub3/.compile-dependencies modules/html-to-epub3/.test-dependencies
-modules/html-to-epub3/.compile-dependencies :
-modules/html-to-epub3/.test-dependencies :
+modules/html-to-epub3/.compile-dependencies : \
+	$(MVN_LOCAL_REPOSITORY)/org/daisy/pipeline/modules/modules-parent/1.15.8-SNAPSHOT/modules-parent-1.15.8-SNAPSHOT.pom \
+	$(MVN_LOCAL_REPOSITORY)/org/daisy/braille/braille-css/2.0.1-SNAPSHOT/braille-css-2.0.1-SNAPSHOT.jar \
+	$(MVN_LOCAL_REPOSITORY)/org/daisy/pipeline/build/ds-to-spi-maven-plugin/1.1.6-SNAPSHOT/ds-to-spi-maven-plugin-1.1.6-SNAPSHOT.jar
+modules/html-to-epub3/.test-dependencies : $(MVN_LOCAL_REPOSITORY)/org/daisy/braille/braille-css/2.0.1-SNAPSHOT/braille-css-2.0.1-SNAPSHOT.jar
+
+$(MVN_LOCAL_REPOSITORY)/org/daisy/pipeline/modules/html-to-epub3/2.6.2/html-to-epub3-2.6.2.% \
+$(MVN_LOCAL_REPOSITORY)/org/daisy/pipeline/modules/html-to-epub3/2.6.2/html-to-epub3-2.6.2-% : modules/html-to-epub3/.release
+	+//
 
 .SECONDARY : modules/html-to-epub3/.release
+modules/html-to-epub3/.release : modules/.release
+	+$(EVAL) mvn.releaseModulesInDir("modules").apply("html-to-epub3");
+
+modules/html-to-epub3/.release : \
+	$(MVN_LOCAL_REPOSITORY)/org/daisy/pipeline/modules/modules-parent/1.15.8/modules-parent-1.15.8.pom \
+	$(MVN_LOCAL_REPOSITORY)/org/daisy/braille/braille-css/2.0.1/braille-css-2.0.1.jar \
+	$(MVN_LOCAL_REPOSITORY)/org/daisy/pipeline/build/ds-to-spi-maven-plugin/1.1.6/ds-to-spi-maven-plugin-1.1.6.jar
 
 clean : modules/html-to-epub3/.clean
 .PHONY : modules/html-to-epub3/.clean

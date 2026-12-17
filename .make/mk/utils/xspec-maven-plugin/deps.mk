@@ -1,4 +1,5 @@
 utils/xspec-maven-plugin/VERSION := 1.0.1-SNAPSHOT
+utils/xspec-maven-plugin/RELEASED_VERSION := 1.0.0
 
 .SECONDARY : utils/xspec-maven-plugin/.install
 utils/xspec-maven-plugin/.install : \

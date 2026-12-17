@@ -1,4 +1,4 @@
-modules/epubcheck-adapter/.test modules/epubcheck-adapter/.install modules/epubcheck-adapter/.install-doc $(TARGET_DIR)/state/modules/epubcheck-adapter/modified-since-release_ : \
+modules/epubcheck-adapter/.test modules/epubcheck-adapter/.install modules/epubcheck-adapter/.install-doc $(TARGET_DIR)/mk/modules/epubcheck-adapter/optimize.mk : \
 	modules/epubcheck-adapter/src/main/resources/META-INF/catalog.xml \
 	modules/epubcheck-adapter/src/main/resources/xml/xproc/library.xpl \
 	modules/epubcheck-adapter/src/main/java/org/daisy/pipeline/epub/calabash/impl/EpubCheckProvider.java \

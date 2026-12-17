@@ -1,4 +1,5 @@
 utils/xproc-maven-plugin/xprocspec-runner/VERSION := 1.2.9-SNAPSHOT
+utils/xproc-maven-plugin/xprocspec-runner/RELEASED_VERSION := 1.2.8
 
 $(TARGET_DIR)/state/utils/xproc-maven-plugin/xprocspec-runner/last-tested : $(TARGET_DIR)/state/%/last-tested : %/.test | .group-eval
 	+$(EVAL) mkdirs("$(dir $@)"); touch("$@");

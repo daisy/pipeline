@@ -1,4 +1,4 @@
-modules/zip-utils/.test modules/zip-utils/.install modules/zip-utils/.install-doc $(TARGET_DIR)/state/modules/zip-utils/modified-since-release_ : \
+modules/zip-utils/.test modules/zip-utils/.install modules/zip-utils/.install-doc $(TARGET_DIR)/mk/modules/zip-utils/optimize.mk : \
 	modules/zip-utils/src/main/resources/config-calabash.xml \
 	modules/zip-utils/src/main/resources/META-INF/catalog.xml \
 	modules/zip-utils/src/main/resources/xml/xproc/zip-library.xpl \

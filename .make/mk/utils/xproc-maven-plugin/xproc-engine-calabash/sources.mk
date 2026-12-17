@@ -1,4 +1,4 @@
-utils/xproc-maven-plugin/xproc-engine-calabash/.test utils/xproc-maven-plugin/xproc-engine-calabash/.install utils/xproc-maven-plugin/xproc-engine-calabash/.install-doc $(TARGET_DIR)/state/utils/xproc-maven-plugin/xproc-engine-calabash/modified-since-release_ : \
+utils/xproc-maven-plugin/xproc-engine-calabash/.test utils/xproc-maven-plugin/xproc-engine-calabash/.install utils/xproc-maven-plugin/xproc-engine-calabash/.install-doc $(TARGET_DIR)/mk/utils/xproc-maven-plugin/xproc-engine-calabash/optimize.mk : \
 	utils/xproc-maven-plugin/xproc-engine-calabash/src/main/resources/META-INF/services/org.daisy.maven.xproc.api.XProcEngine \
 	utils/xproc-maven-plugin/xproc-engine-calabash/src/main/java/org/daisy/maven/xproc/calabash/Calabash.java
 utils/xproc-maven-plugin/xproc-engine-calabash/.test utils/xproc-maven-plugin/xproc-engine-calabash/.install-doc : \

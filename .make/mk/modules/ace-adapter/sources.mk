@@ -1,4 +1,4 @@
-modules/ace-adapter/.test modules/ace-adapter/.install modules/ace-adapter/.install-doc $(TARGET_DIR)/state/modules/ace-adapter/modified-since-release_ : \
+modules/ace-adapter/.test modules/ace-adapter/.install modules/ace-adapter/.install-doc $(TARGET_DIR)/mk/modules/ace-adapter/optimize.mk : \
 	modules/ace-adapter/src/main/resources/META-INF/catalog.xml \
 	modules/ace-adapter/src/main/resources/xml/xproc/library.xpl \
 	modules/ace-adapter/src/main/java/org/daisy/pipeline/epub/ace/Ace.java \

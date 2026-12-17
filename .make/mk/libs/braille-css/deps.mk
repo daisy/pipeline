@@ -1,4 +1,5 @@
 libs/braille-css/VERSION := 2.0.1-SNAPSHOT
+libs/braille-css/RELEASED_VERSION := 2.0.0
 
 $(TARGET_DIR)/state/libs/braille-css/last-tested : $(TARGET_DIR)/state/%/last-tested : %/.test | .group-eval
 	+$(EVAL) mkdirs("$(dir $@)"); touch("$@");

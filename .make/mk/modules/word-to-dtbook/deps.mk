@@ -1,4 +1,5 @@
-modules/word-to-dtbook/VERSION := 1.1.4
+modules/word-to-dtbook/VERSION := 1.1.5-SNAPSHOT
+modules/word-to-dtbook/RELEASED_VERSION := 1.1.4
 
 $(TARGET_DIR)/state/modules/word-to-dtbook/last-tested : $(TARGET_DIR)/state/%/last-tested : %/.test | .group-eval
 	+$(EVAL) mkdirs("$(dir $@)"); touch("$@");
@@ -9,17 +10,17 @@ modules/word-to-dtbook/.test : | .maven-init .group-eval
 
 modules/word-to-dtbook/.test : %/.test : %/pom.xml %/.compile-dependencies %/.test-dependencies
 
-$(MVN_LOCAL_REPOSITORY)/org/daisy/pipeline/modules/word-to-dtbook/1.1.4/word-to-dtbook-1.1.4.pom : modules/word-to-dtbook/.install.pom | .group-eval
+$(MVN_LOCAL_REPOSITORY)/org/daisy/pipeline/modules/word-to-dtbook/1.1.5-SNAPSHOT/word-to-dtbook-1.1.5-SNAPSHOT.pom : modules/word-to-dtbook/.install.pom | .group-eval
 	+$(EVAL) if (new File("$@").exists()) touch("$@"); else exit(1);
 
-$(MVN_LOCAL_REPOSITORY)/org/daisy/pipeline/modules/word-to-dtbook/1.1.4/word-to-dtbook-1.1.4% : modules/word-to-dtbook/.install% | .group-eval
+$(MVN_LOCAL_REPOSITORY)/org/daisy/pipeline/modules/word-to-dtbook/1.1.5-SNAPSHOT/word-to-dtbook-1.1.5-SNAPSHOT% : modules/word-to-dtbook/.install% | .group-eval
 	+$(EVAL) if (new File("$@").exists()) touch("$@"); else exit(1);
 
 .SECONDARY : modules/word-to-dtbook/.install.pom
 modules/word-to-dtbook/.install.pom : | .maven-init .group-eval
 	+$(EVAL) mvn.installPom("modules/word-to-dtbook");
 
-modules/word-to-dtbook/.install.pom : %/.install.pom : | %/.compile-dependencies %/.test-dependencies
+modules/word-to-dtbook/.install.pom : %/.install.pom : %/pom.xml %/.compile-dependencies | %/.test-dependencies
 
 .SECONDARY : modules/word-to-dtbook/.install.jar
 modules/word-to-dtbook/.install.jar : %/.install.jar : %/.install
@@ -28,7 +29,7 @@ modules/word-to-dtbook/.install.jar : %/.install.jar : %/.install
 modules/word-to-dtbook/.install : | .maven-init .group-eval
 	+$(EVAL) mvn.install("$(patsubst %/,%,$(dir $@))");
 
-modules/word-to-dtbook/.install : %/.install : | %/.compile-dependencies %/.test-dependencies
+modules/word-to-dtbook/.install : %/.install : %/pom.xml %/.compile-dependencies | %/.test-dependencies
 
 .SECONDARY : modules/word-to-dtbook/.install-doc.jar
 modules/word-to-dtbook/.install-doc.jar : %/.install-doc.jar : %/.install-doc
@@ -40,13 +41,32 @@ modules/word-to-dtbook/.install-xprocdoc.jar : %/.install-xprocdoc.jar : %/.inst
 modules/word-to-dtbook/.install-doc : | .maven-init .group-eval
 	+$(EVAL) mvn.installDoc("$(patsubst %/,%,$(dir $@))");
 
-modules/word-to-dtbook/.install-doc : %/.install-doc : | %/.compile-dependencies %/.test-dependencies
+modules/word-to-dtbook/.install-doc : %/.install-doc : %/pom.xml | %/.compile-dependencies %/.test-dependencies
 
 .SECONDARY : modules/word-to-dtbook/.compile-dependencies modules/word-to-dtbook/.test-dependencies
-modules/word-to-dtbook/.compile-dependencies :
-modules/word-to-dtbook/.test-dependencies :
+modules/word-to-dtbook/.compile-dependencies : \
+	$(MVN_LOCAL_REPOSITORY)/org/daisy/pipeline/modules/modules-parent/1.15.8-SNAPSHOT/modules-parent-1.15.8-SNAPSHOT.pom \
+	$(MVN_LOCAL_REPOSITORY)/org/daisy/braille/braille-css/2.0.1-SNAPSHOT/braille-css-2.0.1-SNAPSHOT.jar \
+	$(MVN_LOCAL_REPOSITORY)/org/daisy/pipeline/modules/daisy202-utils/1.8.2-SNAPSHOT/daisy202-utils-1.8.2-SNAPSHOT.jar \
+	$(MVN_LOCAL_REPOSITORY)/org/daisy/pipeline/build/ds-to-spi-maven-plugin/1.1.6-SNAPSHOT/ds-to-spi-maven-plugin-1.1.6-SNAPSHOT.jar
+modules/word-to-dtbook/.test-dependencies : \
+	$(MVN_LOCAL_REPOSITORY)/org/daisy/pipeline/modules/audio-encoder-lame/3.0.12-SNAPSHOT/audio-encoder-lame-3.0.12-SNAPSHOT.jar \
+	$(MVN_LOCAL_REPOSITORY)/org/daisy/braille/braille-css/2.0.1-SNAPSHOT/braille-css-2.0.1-SNAPSHOT.jar
+
+$(MVN_LOCAL_REPOSITORY)/org/daisy/pipeline/modules/word-to-dtbook/1.1.5/word-to-dtbook-1.1.5.% \
+$(MVN_LOCAL_REPOSITORY)/org/daisy/pipeline/modules/word-to-dtbook/1.1.5/word-to-dtbook-1.1.5-% : modules/word-to-dtbook/.release
+	+//
 
 .SECONDARY : modules/word-to-dtbook/.release
+modules/word-to-dtbook/.release : modules/.release
+	+$(EVAL) mvn.releaseModulesInDir("modules").apply("word-to-dtbook");
+
+modules/word-to-dtbook/.release : \
+	$(MVN_LOCAL_REPOSITORY)/org/daisy/pipeline/modules/modules-parent/1.15.8/modules-parent-1.15.8.pom \
+	$(MVN_LOCAL_REPOSITORY)/org/daisy/braille/braille-css/2.0.1/braille-css-2.0.1.jar \
+	$(MVN_LOCAL_REPOSITORY)/org/daisy/pipeline/modules/audio-encoder-lame/3.0.12/audio-encoder-lame-3.0.12.jar \
+	$(MVN_LOCAL_REPOSITORY)/org/daisy/pipeline/modules/daisy202-utils/1.8.2/daisy202-utils-1.8.2.jar \
+	$(MVN_LOCAL_REPOSITORY)/org/daisy/pipeline/build/ds-to-spi-maven-plugin/1.1.6/ds-to-spi-maven-plugin-1.1.6.jar
 
 clean : modules/word-to-dtbook/.clean
 .PHONY : modules/word-to-dtbook/.clean

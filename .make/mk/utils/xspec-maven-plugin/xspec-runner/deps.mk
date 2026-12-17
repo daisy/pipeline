@@ -1,4 +1,5 @@
 utils/xspec-maven-plugin/xspec-runner/VERSION := 1.0.6-SNAPSHOT
+utils/xspec-maven-plugin/xspec-runner/RELEASED_VERSION := 1.0.5
 
 $(TARGET_DIR)/state/utils/xspec-maven-plugin/xspec-runner/last-tested : $(TARGET_DIR)/state/%/last-tested : %/.test | .group-eval
 	+$(EVAL) mkdirs("$(dir $@)"); touch("$@");

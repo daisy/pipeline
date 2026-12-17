@@ -1,23 +1,8 @@
 modules/validation-utils/VERSION := 2.0.5-SNAPSHOT
+modules/validation-utils/RELEASED_VERSION := 2.0.4
 
 $(TARGET_DIR)/state/modules/validation-utils/last-tested : $(TARGET_DIR)/state/%/last-tested : %/.test | .group-eval
 	+$(EVAL) mkdirs("$(dir $@)"); touch("$@");
-
-# this rule overrides the implicit rule in main.mk
-# note that because the modified-since-release_ files created by main.mk, are deleted,
-# this rule gets executed at least once
-$(TARGET_DIR)/state/modules/validation-utils/modified-since-release_ : modules/validation-utils/pom.xml \
-	$(TARGET_DIR)/state/modules/parent/modified-since-release \
-	$(TARGET_DIR)/state/modules/common-utils/modified-since-release
-	mkdirs("$(dir $@)"); \
-	try (OutputStream s = new FileOutputStream("$@")) { \
-		ModificationType modified = isModifiedSinceLastRelease(new File("$<").getParentFile()); \
-		if (modified == null) \
-			for (String d : "$(filter %/modified-since-release,$^)".trim().split("\\s+")) \
-				if ("major".equals(slurp(new File(d)).trim())) { \
-					modified = ModificationType.PATCH; \
-					break; } \
-		new PrintStream(s).print("" + modified); }
 
 .SECONDARY : modules/validation-utils/.test
 modules/validation-utils/.test : | .maven-init .group-eval
@@ -60,8 +45,8 @@ modules/validation-utils/.install-doc : %/.install-doc : %/pom.xml | %/.compile-
 
 .SECONDARY : modules/validation-utils/.compile-dependencies modules/validation-utils/.test-dependencies
 modules/validation-utils/.compile-dependencies : \
-	$(MVN_LOCAL_REPOSITORY)/org/daisy/pipeline/modules/modules-parent/1.15.6-SNAPSHOT/modules-parent-1.15.6-SNAPSHOT.pom \
-	$(MVN_LOCAL_REPOSITORY)/org/daisy/pipeline/modules/common-utils/3.5.0-SNAPSHOT/common-utils-3.5.0-SNAPSHOT.jar
+	$(MVN_LOCAL_REPOSITORY)/org/daisy/pipeline/modules/modules-parent/1.15.8-SNAPSHOT/modules-parent-1.15.8-SNAPSHOT.pom \
+	$(MVN_LOCAL_REPOSITORY)/org/daisy/pipeline/build/ds-to-spi-maven-plugin/1.1.6-SNAPSHOT/ds-to-spi-maven-plugin-1.1.6-SNAPSHOT.jar
 modules/validation-utils/.test-dependencies :
 
 $(MVN_LOCAL_REPOSITORY)/org/daisy/pipeline/modules/validation-utils/2.0.5/validation-utils-2.0.5.% \
@@ -73,8 +58,8 @@ modules/validation-utils/.release : modules/.release
 	+$(EVAL) mvn.releaseModulesInDir("modules").apply("validation-utils");
 
 modules/validation-utils/.release : \
-	$(MVN_LOCAL_REPOSITORY)/org/daisy/pipeline/modules/modules-parent/1.15.6/modules-parent-1.15.6.pom \
-	$(MVN_LOCAL_REPOSITORY)/org/daisy/pipeline/modules/common-utils/3.5.0/common-utils-3.5.0.jar
+	$(MVN_LOCAL_REPOSITORY)/org/daisy/pipeline/modules/modules-parent/1.15.8/modules-parent-1.15.8.pom \
+	$(MVN_LOCAL_REPOSITORY)/org/daisy/pipeline/build/ds-to-spi-maven-plugin/1.1.6/ds-to-spi-maven-plugin-1.1.6.jar
 
 clean : modules/validation-utils/.clean
 .PHONY : modules/validation-utils/.clean

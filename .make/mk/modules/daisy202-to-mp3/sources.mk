@@ -1,4 +1,4 @@
-modules/daisy202-to-mp3/.test modules/daisy202-to-mp3/.install modules/daisy202-to-mp3/.install-doc $(TARGET_DIR)/state/modules/daisy202-to-mp3/modified-since-release_ : \
+modules/daisy202-to-mp3/.test modules/daisy202-to-mp3/.install modules/daisy202-to-mp3/.install-doc $(TARGET_DIR)/mk/modules/daisy202-to-mp3/optimize.mk : \
 	modules/daisy202-to-mp3/src/main/resources/META-INF/catalog.xml \
 	modules/daisy202-to-mp3/src/main/resources/xml/daisy202-to-mp3.xpl \
 	modules/daisy202-to-mp3/src/main/resources/xml/ncc-to-audio-mapping.xsl \

@@ -1,4 +1,4 @@
-modules/braille-common/.test modules/braille-common/.install modules/braille-common/.install-doc $(TARGET_DIR)/state/modules/braille-common/modified-since-release_ : \
+modules/braille-common/.test modules/braille-common/.install modules/braille-common/.install-doc $(TARGET_DIR)/mk/modules/braille-common/optimize.mk : \
 	modules/braille-common/src/main/resources/META-INF/catalog.xml \
 	modules/braille-common/src/main/resources/xml/block-translator.xpl \
 	modules/braille-common/src/main/resources/xml/block-translator-from-text-transform.xsl \

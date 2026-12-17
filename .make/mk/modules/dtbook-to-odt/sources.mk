@@ -1,4 +1,4 @@
-modules/dtbook-to-odt/.test modules/dtbook-to-odt/.install modules/dtbook-to-odt/.install-doc $(TARGET_DIR)/state/modules/dtbook-to-odt/modified-since-release_ : \
+modules/dtbook-to-odt/.test modules/dtbook-to-odt/.install modules/dtbook-to-odt/.install-doc $(TARGET_DIR)/mk/modules/dtbook-to-odt/optimize.mk : \
 	modules/dtbook-to-odt/src/main/resources/META-INF/catalog.xml \
 	modules/dtbook-to-odt/src/main/resources/xml/utilities.xsl \
 	modules/dtbook-to-odt/src/main/resources/xml/dtbook-to-odt.convert.xpl \

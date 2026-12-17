@@ -1,4 +1,4 @@
-modules/libhyphen-utils/.test modules/libhyphen-utils/.install modules/libhyphen-utils/.install-doc $(TARGET_DIR)/state/modules/libhyphen-utils/modified-since-release_ : \
+modules/libhyphen-utils/.test modules/libhyphen-utils/.install modules/libhyphen-utils/.install-doc $(TARGET_DIR)/mk/modules/libhyphen-utils/optimize.mk : \
 	modules/libhyphen-utils/src/main/resources/tables/hyph_ru_RU.dic \
 	modules/libhyphen-utils/src/main/resources/tables/hyph_et_EE.dic \
 	modules/libhyphen-utils/src/main/resources/tables/hyph_pt_PT.dic \

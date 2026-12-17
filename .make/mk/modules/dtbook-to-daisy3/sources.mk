@@ -1,4 +1,4 @@
-modules/dtbook-to-daisy3/.test modules/dtbook-to-daisy3/.install modules/dtbook-to-daisy3/.install-doc $(TARGET_DIR)/state/modules/dtbook-to-daisy3/modified-since-release_ : \
+modules/dtbook-to-daisy3/.test modules/dtbook-to-daisy3/.install modules/dtbook-to-daisy3/.install-doc $(TARGET_DIR)/mk/modules/dtbook-to-daisy3/optimize.mk : \
 	modules/dtbook-to-daisy3/src/main/resources/images/math_formulae.png \
 	modules/dtbook-to-daisy3/src/main/resources/META-INF/catalog.xml \
 	modules/dtbook-to-daisy3/src/main/resources/xml/dtbook-to-daisy3.convert.xpl \

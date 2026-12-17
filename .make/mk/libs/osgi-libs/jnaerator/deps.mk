@@ -1,4 +1,5 @@
 libs/osgi-libs/jnaerator/VERSION := 0.11-p2-SNAPSHOT
+libs/osgi-libs/jnaerator/RELEASED_VERSION := 0.11-p2-SNAPSHOT
 
 $(TARGET_DIR)/state/libs/osgi-libs/jnaerator/last-tested : $(TARGET_DIR)/state/%/last-tested : %/.test | .group-eval
 	+$(EVAL) mkdirs("$(dir $@)"); touch("$@");

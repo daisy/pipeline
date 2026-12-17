@@ -1,4 +1,4 @@
-modules/dtbook-to-latex/.test modules/dtbook-to-latex/.install modules/dtbook-to-latex/.install-doc $(TARGET_DIR)/state/modules/dtbook-to-latex/modified-since-release_ : \
+modules/dtbook-to-latex/.test modules/dtbook-to-latex/.install modules/dtbook-to-latex/.install-doc $(TARGET_DIR)/mk/modules/dtbook-to-latex/optimize.mk : \
 	modules/dtbook-to-latex/src/main/resources/META-INF/catalog.xml \
 	modules/dtbook-to-latex/src/main/resources/xml/table-utils.xsl \
 	modules/dtbook-to-latex/src/main/resources/xml/dtbook-to-latex.script.xpl \

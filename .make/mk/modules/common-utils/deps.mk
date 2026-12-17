@@ -1,4 +1,5 @@
-modules/common-utils/VERSION := 3.5.0
+modules/common-utils/VERSION := 3.5.1-SNAPSHOT
+modules/common-utils/RELEASED_VERSION := 3.5.0
 
 $(TARGET_DIR)/state/modules/common-utils/last-tested : $(TARGET_DIR)/state/%/last-tested : %/.test | .group-eval
 	+$(EVAL) mkdirs("$(dir $@)"); touch("$@");
@@ -9,17 +10,17 @@ modules/common-utils/.test : | .maven-init .group-eval
 
 modules/common-utils/.test : %/.test : %/pom.xml %/.compile-dependencies %/.test-dependencies
 
-$(MVN_LOCAL_REPOSITORY)/org/daisy/pipeline/modules/common-utils/3.5.0/common-utils-3.5.0.pom : modules/common-utils/.install.pom | .group-eval
+$(MVN_LOCAL_REPOSITORY)/org/daisy/pipeline/modules/common-utils/3.5.1-SNAPSHOT/common-utils-3.5.1-SNAPSHOT.pom : modules/common-utils/.install.pom | .group-eval
 	+$(EVAL) if (new File("$@").exists()) touch("$@"); else exit(1);
 
-$(MVN_LOCAL_REPOSITORY)/org/daisy/pipeline/modules/common-utils/3.5.0/common-utils-3.5.0% : modules/common-utils/.install% | .group-eval
+$(MVN_LOCAL_REPOSITORY)/org/daisy/pipeline/modules/common-utils/3.5.1-SNAPSHOT/common-utils-3.5.1-SNAPSHOT% : modules/common-utils/.install% | .group-eval
 	+$(EVAL) if (new File("$@").exists()) touch("$@"); else exit(1);
 
 .SECONDARY : modules/common-utils/.install.pom
 modules/common-utils/.install.pom : | .maven-init .group-eval
 	+$(EVAL) mvn.installPom("modules/common-utils");
 
-modules/common-utils/.install.pom : %/.install.pom : | %/.compile-dependencies %/.test-dependencies
+modules/common-utils/.install.pom : %/.install.pom : %/pom.xml %/.compile-dependencies | %/.test-dependencies
 
 .SECONDARY : modules/common-utils/.install.jar
 modules/common-utils/.install.jar : %/.install.jar : %/.install
@@ -28,7 +29,7 @@ modules/common-utils/.install.jar : %/.install.jar : %/.install
 modules/common-utils/.install : | .maven-init .group-eval
 	+$(EVAL) mvn.install("$(patsubst %/,%,$(dir $@))");
 
-modules/common-utils/.install : %/.install : | %/.compile-dependencies %/.test-dependencies
+modules/common-utils/.install : %/.install : %/pom.xml %/.compile-dependencies | %/.test-dependencies
 
 .SECONDARY : modules/common-utils/.install-doc.jar
 modules/common-utils/.install-doc.jar : %/.install-doc.jar : %/.install-doc
@@ -40,13 +41,25 @@ modules/common-utils/.install-xprocdoc.jar : %/.install-xprocdoc.jar : %/.instal
 modules/common-utils/.install-doc : | .maven-init .group-eval
 	+$(EVAL) mvn.installDoc("$(patsubst %/,%,$(dir $@))");
 
-modules/common-utils/.install-doc : %/.install-doc : | %/.compile-dependencies %/.test-dependencies
+modules/common-utils/.install-doc : %/.install-doc : %/pom.xml | %/.compile-dependencies %/.test-dependencies
 
 .SECONDARY : modules/common-utils/.compile-dependencies modules/common-utils/.test-dependencies
-modules/common-utils/.compile-dependencies :
+modules/common-utils/.compile-dependencies : \
+	$(MVN_LOCAL_REPOSITORY)/org/daisy/pipeline/modules/modules-parent/1.15.8-SNAPSHOT/modules-parent-1.15.8-SNAPSHOT.pom \
+	$(MVN_LOCAL_REPOSITORY)/org/daisy/pipeline/build/ds-to-spi-maven-plugin/1.1.6-SNAPSHOT/ds-to-spi-maven-plugin-1.1.6-SNAPSHOT.jar
 modules/common-utils/.test-dependencies :
 
+$(MVN_LOCAL_REPOSITORY)/org/daisy/pipeline/modules/common-utils/3.5.1/common-utils-3.5.1.% \
+$(MVN_LOCAL_REPOSITORY)/org/daisy/pipeline/modules/common-utils/3.5.1/common-utils-3.5.1-% : modules/common-utils/.release
+	+//
+
 .SECONDARY : modules/common-utils/.release
+modules/common-utils/.release : modules/.release
+	+$(EVAL) mvn.releaseModulesInDir("modules").apply("common-utils");
+
+modules/common-utils/.release : \
+	$(MVN_LOCAL_REPOSITORY)/org/daisy/pipeline/modules/modules-parent/1.15.8/modules-parent-1.15.8.pom \
+	$(MVN_LOCAL_REPOSITORY)/org/daisy/pipeline/build/ds-to-spi-maven-plugin/1.1.6/ds-to-spi-maven-plugin-1.1.6.jar
 
 clean : modules/common-utils/.clean
 .PHONY : modules/common-utils/.clean

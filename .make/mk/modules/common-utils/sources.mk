@@ -1,4 +1,4 @@
-modules/common-utils/.test modules/common-utils/.install modules/common-utils/.install-doc $(TARGET_DIR)/state/modules/common-utils/modified-since-release_ : \
+modules/common-utils/.test modules/common-utils/.install modules/common-utils/.install-doc $(TARGET_DIR)/mk/modules/common-utils/optimize.mk : \
 	modules/common-utils/src/main/resources/META-INF/catalog.xml \
 	modules/common-utils/src/main/resources/xml/xproc/i18n-translate.xpl \
 	modules/common-utils/src/main/resources/xml/xproc/error.xpl \

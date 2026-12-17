@@ -1,21 +1,8 @@
 utils/xprocspec/VERSION := 1.4.4-SNAPSHOT
+utils/xprocspec/RELEASED_VERSION := 1.4.3
 
 $(TARGET_DIR)/state/utils/xprocspec/last-tested : $(TARGET_DIR)/state/%/last-tested : %/.test | .group-eval
 	+$(EVAL) mkdirs("$(dir $@)"); touch("$@");
-
-# this rule overrides the implicit rule in main.mk
-# note that because the modified-since-release_ files created by main.mk, are deleted,
-# this rule gets executed at least once
-$(TARGET_DIR)/state/utils/xprocspec/modified-since-release_ : utils/xprocspec/pom.xml $(TARGET_DIR)/state/utils/xprocspec/modified-since-release
-	mkdirs("$(dir $@)"); \
-	try (OutputStream s = new FileOutputStream("$@")) { \
-		ModificationType modified = isModifiedSinceLastRelease(new File("$<").getParentFile()); \
-		if (modified == null) \
-			for (String d : "$(filter %/modified-since-release,$^)".trim().split("\\s+")) \
-				if ("major".equals(slurp(new File(d)).trim())) { \
-					modified = ModificationType.PATCH; \
-					break; } \
-		new PrintStream(s).print("" + modified); }
 
 .SECONDARY : utils/xprocspec/.test
 utils/xprocspec/.test : | .maven-init .group-eval

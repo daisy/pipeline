@@ -1,4 +1,4 @@
-modules/html-to-dtbook/.test modules/html-to-dtbook/.install modules/html-to-dtbook/.install-doc $(TARGET_DIR)/state/modules/html-to-dtbook/modified-since-release_ : \
+modules/html-to-dtbook/.test modules/html-to-dtbook/.install modules/html-to-dtbook/.install-doc $(TARGET_DIR)/mk/modules/html-to-dtbook/optimize.mk : \
 	modules/html-to-dtbook/src/main/resources/css/dtbook.2005.basic.css \
 	modules/html-to-dtbook/src/main/resources/META-INF/catalog.xml \
 	modules/html-to-dtbook/src/main/resources/xml/xproc/daisy202-html-to-dtbook.xpl \

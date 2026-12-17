@@ -1,4 +1,4 @@
-modules/file-utils/.test modules/file-utils/.install modules/file-utils/.install-doc $(TARGET_DIR)/state/modules/file-utils/modified-since-release_ : \
+modules/file-utils/.test modules/file-utils/.install modules/file-utils/.install-doc $(TARGET_DIR)/mk/modules/file-utils/optimize.mk : \
 	modules/file-utils/src/main/resources/config-calabash.xml \
 	modules/file-utils/src/main/resources/META-INF/catalog.xml \
 	modules/file-utils/src/main/resources/xml/xproc/data.xpl \

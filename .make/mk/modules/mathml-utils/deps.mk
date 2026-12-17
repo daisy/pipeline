@@ -1,4 +1,5 @@
-modules/mathml-utils/VERSION := 1.2.0
+modules/mathml-utils/VERSION := 1.2.1-SNAPSHOT
+modules/mathml-utils/RELEASED_VERSION := 1.2.0
 
 $(TARGET_DIR)/state/modules/mathml-utils/last-tested : $(TARGET_DIR)/state/%/last-tested : %/.test | .group-eval
 	+$(EVAL) mkdirs("$(dir $@)"); touch("$@");
@@ -9,17 +10,17 @@ modules/mathml-utils/.test : | .maven-init .group-eval
 
 modules/mathml-utils/.test : %/.test : %/pom.xml %/.compile-dependencies %/.test-dependencies
 
-$(MVN_LOCAL_REPOSITORY)/org/daisy/pipeline/modules/mathml-utils/1.2.0/mathml-utils-1.2.0.pom : modules/mathml-utils/.install.pom | .group-eval
+$(MVN_LOCAL_REPOSITORY)/org/daisy/pipeline/modules/mathml-utils/1.2.1-SNAPSHOT/mathml-utils-1.2.1-SNAPSHOT.pom : modules/mathml-utils/.install.pom | .group-eval
 	+$(EVAL) if (new File("$@").exists()) touch("$@"); else exit(1);
 
-$(MVN_LOCAL_REPOSITORY)/org/daisy/pipeline/modules/mathml-utils/1.2.0/mathml-utils-1.2.0% : modules/mathml-utils/.install% | .group-eval
+$(MVN_LOCAL_REPOSITORY)/org/daisy/pipeline/modules/mathml-utils/1.2.1-SNAPSHOT/mathml-utils-1.2.1-SNAPSHOT% : modules/mathml-utils/.install% | .group-eval
 	+$(EVAL) if (new File("$@").exists()) touch("$@"); else exit(1);
 
 .SECONDARY : modules/mathml-utils/.install.pom
 modules/mathml-utils/.install.pom : | .maven-init .group-eval
 	+$(EVAL) mvn.installPom("modules/mathml-utils");
 
-modules/mathml-utils/.install.pom : %/.install.pom : | %/.compile-dependencies %/.test-dependencies
+modules/mathml-utils/.install.pom : %/.install.pom : %/pom.xml %/.compile-dependencies | %/.test-dependencies
 
 .SECONDARY : modules/mathml-utils/.install.jar
 modules/mathml-utils/.install.jar : %/.install.jar : %/.install
@@ -28,7 +29,7 @@ modules/mathml-utils/.install.jar : %/.install.jar : %/.install
 modules/mathml-utils/.install : | .maven-init .group-eval
 	+$(EVAL) mvn.install("$(patsubst %/,%,$(dir $@))");
 
-modules/mathml-utils/.install : %/.install : | %/.compile-dependencies %/.test-dependencies
+modules/mathml-utils/.install : %/.install : %/pom.xml %/.compile-dependencies | %/.test-dependencies
 
 .SECONDARY : modules/mathml-utils/.install-doc.jar
 modules/mathml-utils/.install-doc.jar : %/.install-doc.jar : %/.install-doc
@@ -40,13 +41,27 @@ modules/mathml-utils/.install-xprocdoc.jar : %/.install-xprocdoc.jar : %/.instal
 modules/mathml-utils/.install-doc : | .maven-init .group-eval
 	+$(EVAL) mvn.installDoc("$(patsubst %/,%,$(dir $@))");
 
-modules/mathml-utils/.install-doc : %/.install-doc : | %/.compile-dependencies %/.test-dependencies
+modules/mathml-utils/.install-doc : %/.install-doc : %/pom.xml | %/.compile-dependencies %/.test-dependencies
 
 .SECONDARY : modules/mathml-utils/.compile-dependencies modules/mathml-utils/.test-dependencies
-modules/mathml-utils/.compile-dependencies :
+modules/mathml-utils/.compile-dependencies : \
+	$(MVN_LOCAL_REPOSITORY)/org/daisy/pipeline/modules/modules-parent/1.15.8-SNAPSHOT/modules-parent-1.15.8-SNAPSHOT.pom \
+	$(MVN_LOCAL_REPOSITORY)/org/daisy/braille/braille-css/2.0.1-SNAPSHOT/braille-css-2.0.1-SNAPSHOT.jar \
+	$(MVN_LOCAL_REPOSITORY)/org/daisy/pipeline/build/ds-to-spi-maven-plugin/1.1.6-SNAPSHOT/ds-to-spi-maven-plugin-1.1.6-SNAPSHOT.jar
 modules/mathml-utils/.test-dependencies :
 
+$(MVN_LOCAL_REPOSITORY)/org/daisy/pipeline/modules/mathml-utils/1.2.1/mathml-utils-1.2.1.% \
+$(MVN_LOCAL_REPOSITORY)/org/daisy/pipeline/modules/mathml-utils/1.2.1/mathml-utils-1.2.1-% : modules/mathml-utils/.release
+	+//
+
 .SECONDARY : modules/mathml-utils/.release
+modules/mathml-utils/.release : modules/.release
+	+$(EVAL) mvn.releaseModulesInDir("modules").apply("mathml-utils");
+
+modules/mathml-utils/.release : \
+	$(MVN_LOCAL_REPOSITORY)/org/daisy/pipeline/modules/modules-parent/1.15.8/modules-parent-1.15.8.pom \
+	$(MVN_LOCAL_REPOSITORY)/org/daisy/braille/braille-css/2.0.1/braille-css-2.0.1.jar \
+	$(MVN_LOCAL_REPOSITORY)/org/daisy/pipeline/build/ds-to-spi-maven-plugin/1.1.6/ds-to-spi-maven-plugin-1.1.6.jar
 
 clean : modules/mathml-utils/.clean
 .PHONY : modules/mathml-utils/.clean

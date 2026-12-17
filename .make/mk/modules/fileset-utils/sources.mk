@@ -1,4 +1,4 @@
-modules/fileset-utils/.test modules/fileset-utils/.install modules/fileset-utils/.install-doc $(TARGET_DIR)/state/modules/fileset-utils/modified-since-release_ : \
+modules/fileset-utils/.test modules/fileset-utils/.install modules/fileset-utils/.install-doc $(TARGET_DIR)/mk/modules/fileset-utils/optimize.mk : \
 	modules/fileset-utils/src/main/resources/META-INF/catalog.xml \
 	modules/fileset-utils/src/main/resources/xml/xproc/fileset-rebase.xpl \
 	modules/fileset-utils/src/main/resources/xml/xproc/fileset-intersect.xpl \

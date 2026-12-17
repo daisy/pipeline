@@ -1,4 +1,5 @@
 libs/osgi-libs/pegdown/VERSION := 1.0.1-SNAPSHOT
+libs/osgi-libs/pegdown/RELEASED_VERSION := 1.0.0
 
 $(TARGET_DIR)/state/libs/osgi-libs/pegdown/last-tested : $(TARGET_DIR)/state/%/last-tested : %/.test | .group-eval
 	+$(EVAL) mkdirs("$(dir $@)"); touch("$@");

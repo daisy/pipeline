@@ -1,4 +1,4 @@
-modules/braille-css-utils/.test modules/braille-css-utils/.install modules/braille-css-utils/.install-doc $(TARGET_DIR)/state/modules/braille-css-utils/modified-since-release_ : \
+modules/braille-css-utils/.test modules/braille-css-utils/.install modules/braille-css-utils/.install-doc $(TARGET_DIR)/mk/modules/braille-css-utils/optimize.mk : \
 	modules/braille-css-utils/src/main/resources/META-INF/catalog.xml \
 	modules/braille-css-utils/src/main/resources/xml/parse-content.xpl \
 	modules/braille-css-utils/src/main/resources/xml/parse-content.xsl \

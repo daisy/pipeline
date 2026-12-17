@@ -1,4 +1,4 @@
-modules/smil-utils/.test modules/smil-utils/.install modules/smil-utils/.install-doc $(TARGET_DIR)/state/modules/smil-utils/modified-since-release_ : \
+modules/smil-utils/.test modules/smil-utils/.install modules/smil-utils/.install-doc $(TARGET_DIR)/mk/modules/smil-utils/optimize.mk : \
 	modules/smil-utils/src/main/resources/META-INF/catalog.xml \
 	modules/smil-utils/src/main/resources/xml/resolve-relative-uris.xsl \
 	modules/smil-utils/src/main/resources/xml/smil3-to-smil1.xsl \

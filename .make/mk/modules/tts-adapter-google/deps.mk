@@ -1,4 +1,5 @@
-modules/tts-adapter-google/VERSION := 1.3.4
+modules/tts-adapter-google/VERSION := 1.3.5-SNAPSHOT
+modules/tts-adapter-google/RELEASED_VERSION := 1.3.4
 
 $(TARGET_DIR)/state/modules/tts-adapter-google/last-tested : $(TARGET_DIR)/state/%/last-tested : %/.test | .group-eval
 	+$(EVAL) mkdirs("$(dir $@)"); touch("$@");
@@ -9,17 +10,17 @@ modules/tts-adapter-google/.test : | .maven-init .group-eval
 
 modules/tts-adapter-google/.test : %/.test : %/pom.xml %/.compile-dependencies %/.test-dependencies
 
-$(MVN_LOCAL_REPOSITORY)/org/daisy/pipeline/modules/tts-adapter-google/1.3.4/tts-adapter-google-1.3.4.pom : modules/tts-adapter-google/.install.pom | .group-eval
+$(MVN_LOCAL_REPOSITORY)/org/daisy/pipeline/modules/tts-adapter-google/1.3.5-SNAPSHOT/tts-adapter-google-1.3.5-SNAPSHOT.pom : modules/tts-adapter-google/.install.pom | .group-eval
 	+$(EVAL) if (new File("$@").exists()) touch("$@"); else exit(1);
 
-$(MVN_LOCAL_REPOSITORY)/org/daisy/pipeline/modules/tts-adapter-google/1.3.4/tts-adapter-google-1.3.4% : modules/tts-adapter-google/.install% | .group-eval
+$(MVN_LOCAL_REPOSITORY)/org/daisy/pipeline/modules/tts-adapter-google/1.3.5-SNAPSHOT/tts-adapter-google-1.3.5-SNAPSHOT% : modules/tts-adapter-google/.install% | .group-eval
 	+$(EVAL) if (new File("$@").exists()) touch("$@"); else exit(1);
 
 .SECONDARY : modules/tts-adapter-google/.install.pom
 modules/tts-adapter-google/.install.pom : | .maven-init .group-eval
 	+$(EVAL) mvn.installPom("modules/tts-adapter-google");
 
-modules/tts-adapter-google/.install.pom : %/.install.pom : | %/.compile-dependencies %/.test-dependencies
+modules/tts-adapter-google/.install.pom : %/.install.pom : %/pom.xml %/.compile-dependencies | %/.test-dependencies
 
 .SECONDARY : modules/tts-adapter-google/.install.jar
 modules/tts-adapter-google/.install.jar : %/.install.jar : %/.install
@@ -28,7 +29,7 @@ modules/tts-adapter-google/.install.jar : %/.install.jar : %/.install
 modules/tts-adapter-google/.install : | .maven-init .group-eval
 	+$(EVAL) mvn.install("$(patsubst %/,%,$(dir $@))");
 
-modules/tts-adapter-google/.install : %/.install : | %/.compile-dependencies %/.test-dependencies
+modules/tts-adapter-google/.install : %/.install : %/pom.xml %/.compile-dependencies | %/.test-dependencies
 
 .SECONDARY : modules/tts-adapter-google/.install-doc.jar
 modules/tts-adapter-google/.install-doc.jar : %/.install-doc.jar : %/.install-doc
@@ -40,13 +41,27 @@ modules/tts-adapter-google/.install-xprocdoc.jar : %/.install-xprocdoc.jar : %/.
 modules/tts-adapter-google/.install-doc : | .maven-init .group-eval
 	+$(EVAL) mvn.installDoc("$(patsubst %/,%,$(dir $@))");
 
-modules/tts-adapter-google/.install-doc : %/.install-doc : | %/.compile-dependencies %/.test-dependencies
+modules/tts-adapter-google/.install-doc : %/.install-doc : %/pom.xml | %/.compile-dependencies %/.test-dependencies
 
 .SECONDARY : modules/tts-adapter-google/.compile-dependencies modules/tts-adapter-google/.test-dependencies
-modules/tts-adapter-google/.compile-dependencies :
-modules/tts-adapter-google/.test-dependencies :
+modules/tts-adapter-google/.compile-dependencies : \
+	$(MVN_LOCAL_REPOSITORY)/org/daisy/pipeline/modules/modules-parent/1.15.8-SNAPSHOT/modules-parent-1.15.8-SNAPSHOT.pom \
+	$(MVN_LOCAL_REPOSITORY)/org/daisy/braille/braille-css/2.0.1-SNAPSHOT/braille-css-2.0.1-SNAPSHOT.jar \
+	$(MVN_LOCAL_REPOSITORY)/org/daisy/pipeline/build/ds-to-spi-maven-plugin/1.1.6-SNAPSHOT/ds-to-spi-maven-plugin-1.1.6-SNAPSHOT.jar
+modules/tts-adapter-google/.test-dependencies : $(MVN_LOCAL_REPOSITORY)/org/daisy/braille/braille-css/2.0.1-SNAPSHOT/braille-css-2.0.1-SNAPSHOT.jar
+
+$(MVN_LOCAL_REPOSITORY)/org/daisy/pipeline/modules/tts-adapter-google/1.3.5/tts-adapter-google-1.3.5.% \
+$(MVN_LOCAL_REPOSITORY)/org/daisy/pipeline/modules/tts-adapter-google/1.3.5/tts-adapter-google-1.3.5-% : modules/tts-adapter-google/.release
+	+//
 
 .SECONDARY : modules/tts-adapter-google/.release
+modules/tts-adapter-google/.release : modules/.release
+	+$(EVAL) mvn.releaseModulesInDir("modules").apply("tts-adapter-google");
+
+modules/tts-adapter-google/.release : \
+	$(MVN_LOCAL_REPOSITORY)/org/daisy/pipeline/modules/modules-parent/1.15.8/modules-parent-1.15.8.pom \
+	$(MVN_LOCAL_REPOSITORY)/org/daisy/braille/braille-css/2.0.1/braille-css-2.0.1.jar \
+	$(MVN_LOCAL_REPOSITORY)/org/daisy/pipeline/build/ds-to-spi-maven-plugin/1.1.6/ds-to-spi-maven-plugin-1.1.6.jar
 
 clean : modules/tts-adapter-google/.clean
 .PHONY : modules/tts-adapter-google/.clean

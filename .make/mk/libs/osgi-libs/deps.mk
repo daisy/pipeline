@@ -1,4 +1,5 @@
 libs/osgi-libs/VERSION := 1.0-SNAPSHOT
+libs/osgi-libs/RELEASED_VERSION := 1.0-SNAPSHOT
 
 .SECONDARY : libs/osgi-libs/.install
 libs/osgi-libs/.install : \

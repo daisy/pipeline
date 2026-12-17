@@ -1,4 +1,4 @@
-utils/xprocspec/.test utils/xprocspec/.install utils/xprocspec/.install-doc $(TARGET_DIR)/state/utils/xprocspec/modified-since-release_ : \
+utils/xprocspec/.test utils/xprocspec/.install utils/xprocspec/.install-doc $(TARGET_DIR)/mk/utils/xprocspec/optimize.mk : \
 	utils/xprocspec/src/main/resources/expath-pkg.xml \
 	utils/xprocspec/src/main/resources/content/xml/xproc/preprocess/explicit-type-namespace.xsl \
 	utils/xprocspec/src/main/resources/content/xml/xproc/preprocess/infer-scenarios.xsl \

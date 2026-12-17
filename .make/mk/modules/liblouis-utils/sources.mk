@@ -1,4 +1,4 @@
-modules/liblouis-utils/.test modules/liblouis-utils/.install modules/liblouis-utils/.install-doc $(TARGET_DIR)/state/modules/liblouis-utils/modified-since-release_ : \
+modules/liblouis-utils/.test modules/liblouis-utils/.install modules/liblouis-utils/.install-doc $(TARGET_DIR)/mk/modules/liblouis-utils/optimize.mk : \
 	modules/liblouis-utils/src/main/resources/tables/spaces.cti \
 	modules/liblouis-utils/src/main/resources/tables/spaces.dis \
 	modules/liblouis-utils/src/main/resources/tables/unicode.dis \

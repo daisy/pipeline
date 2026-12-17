@@ -1,4 +1,4 @@
-modules/zedai-to-html/.test modules/zedai-to-html/.install modules/zedai-to-html/.install-doc $(TARGET_DIR)/state/modules/zedai-to-html/modified-since-release_ : \
+modules/zedai-to-html/.test modules/zedai-to-html/.install modules/zedai-to-html/.install-doc $(TARGET_DIR)/mk/modules/zedai-to-html/optimize.mk : \
 	modules/zedai-to-html/src/main/resources/META-INF/catalog.xml \
 	modules/zedai-to-html/src/main/resources/xml/xproc/zedai-to-html.convert.xpl \
 	modules/zedai-to-html/src/main/resources/xml/xproc/zedai-to-html.xpl \

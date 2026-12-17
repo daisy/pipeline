@@ -1,4 +1,5 @@
-modules/dtbook-utils/VERSION := 6.3.0
+modules/dtbook-utils/VERSION := 6.3.1-SNAPSHOT
+modules/dtbook-utils/RELEASED_VERSION := 6.3.0
 
 $(TARGET_DIR)/state/modules/dtbook-utils/last-tested : $(TARGET_DIR)/state/%/last-tested : %/.test | .group-eval
 	+$(EVAL) mkdirs("$(dir $@)"); touch("$@");
@@ -9,17 +10,17 @@ modules/dtbook-utils/.test : | .maven-init .group-eval
 
 modules/dtbook-utils/.test : %/.test : %/pom.xml %/.compile-dependencies %/.test-dependencies
 
-$(MVN_LOCAL_REPOSITORY)/org/daisy/pipeline/modules/dtbook-utils/6.3.0/dtbook-utils-6.3.0.pom : modules/dtbook-utils/.install.pom | .group-eval
+$(MVN_LOCAL_REPOSITORY)/org/daisy/pipeline/modules/dtbook-utils/6.3.1-SNAPSHOT/dtbook-utils-6.3.1-SNAPSHOT.pom : modules/dtbook-utils/.install.pom | .group-eval
 	+$(EVAL) if (new File("$@").exists()) touch("$@"); else exit(1);
 
-$(MVN_LOCAL_REPOSITORY)/org/daisy/pipeline/modules/dtbook-utils/6.3.0/dtbook-utils-6.3.0% : modules/dtbook-utils/.install% | .group-eval
+$(MVN_LOCAL_REPOSITORY)/org/daisy/pipeline/modules/dtbook-utils/6.3.1-SNAPSHOT/dtbook-utils-6.3.1-SNAPSHOT% : modules/dtbook-utils/.install% | .group-eval
 	+$(EVAL) if (new File("$@").exists()) touch("$@"); else exit(1);
 
 .SECONDARY : modules/dtbook-utils/.install.pom
 modules/dtbook-utils/.install.pom : | .maven-init .group-eval
 	+$(EVAL) mvn.installPom("modules/dtbook-utils");
 
-modules/dtbook-utils/.install.pom : %/.install.pom : | %/.compile-dependencies %/.test-dependencies
+modules/dtbook-utils/.install.pom : %/.install.pom : %/pom.xml %/.compile-dependencies | %/.test-dependencies
 
 .SECONDARY : modules/dtbook-utils/.install.jar
 modules/dtbook-utils/.install.jar : %/.install.jar : %/.install
@@ -28,7 +29,7 @@ modules/dtbook-utils/.install.jar : %/.install.jar : %/.install
 modules/dtbook-utils/.install : | .maven-init .group-eval
 	+$(EVAL) mvn.install("$(patsubst %/,%,$(dir $@))");
 
-modules/dtbook-utils/.install : %/.install : | %/.compile-dependencies %/.test-dependencies
+modules/dtbook-utils/.install : %/.install : %/pom.xml %/.compile-dependencies | %/.test-dependencies
 
 .SECONDARY : modules/dtbook-utils/.install-doc.jar
 modules/dtbook-utils/.install-doc.jar : %/.install-doc.jar : %/.install-doc
@@ -40,13 +41,27 @@ modules/dtbook-utils/.install-xprocdoc.jar : %/.install-xprocdoc.jar : %/.instal
 modules/dtbook-utils/.install-doc : | .maven-init .group-eval
 	+$(EVAL) mvn.installDoc("$(patsubst %/,%,$(dir $@))");
 
-modules/dtbook-utils/.install-doc : %/.install-doc : | %/.compile-dependencies %/.test-dependencies
+modules/dtbook-utils/.install-doc : %/.install-doc : %/pom.xml | %/.compile-dependencies %/.test-dependencies
 
 .SECONDARY : modules/dtbook-utils/.compile-dependencies modules/dtbook-utils/.test-dependencies
-modules/dtbook-utils/.compile-dependencies :
+modules/dtbook-utils/.compile-dependencies : \
+	$(MVN_LOCAL_REPOSITORY)/org/daisy/pipeline/modules/modules-parent/1.15.8-SNAPSHOT/modules-parent-1.15.8-SNAPSHOT.pom \
+	$(MVN_LOCAL_REPOSITORY)/org/daisy/braille/braille-css/2.0.1-SNAPSHOT/braille-css-2.0.1-SNAPSHOT.jar \
+	$(MVN_LOCAL_REPOSITORY)/org/daisy/pipeline/build/ds-to-spi-maven-plugin/1.1.6-SNAPSHOT/ds-to-spi-maven-plugin-1.1.6-SNAPSHOT.jar
 modules/dtbook-utils/.test-dependencies :
 
+$(MVN_LOCAL_REPOSITORY)/org/daisy/pipeline/modules/dtbook-utils/6.3.1/dtbook-utils-6.3.1.% \
+$(MVN_LOCAL_REPOSITORY)/org/daisy/pipeline/modules/dtbook-utils/6.3.1/dtbook-utils-6.3.1-% : modules/dtbook-utils/.release
+	+//
+
 .SECONDARY : modules/dtbook-utils/.release
+modules/dtbook-utils/.release : modules/.release
+	+$(EVAL) mvn.releaseModulesInDir("modules").apply("dtbook-utils");
+
+modules/dtbook-utils/.release : \
+	$(MVN_LOCAL_REPOSITORY)/org/daisy/pipeline/modules/modules-parent/1.15.8/modules-parent-1.15.8.pom \
+	$(MVN_LOCAL_REPOSITORY)/org/daisy/braille/braille-css/2.0.1/braille-css-2.0.1.jar \
+	$(MVN_LOCAL_REPOSITORY)/org/daisy/pipeline/build/ds-to-spi-maven-plugin/1.1.6/ds-to-spi-maven-plugin-1.1.6.jar
 
 clean : modules/dtbook-utils/.clean
 .PHONY : modules/dtbook-utils/.clean

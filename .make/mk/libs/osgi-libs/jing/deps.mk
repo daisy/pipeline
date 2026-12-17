@@ -1,4 +1,5 @@
 libs/osgi-libs/jing/VERSION := 20151127.0.2-SNAPSHOT
+libs/osgi-libs/jing/RELEASED_VERSION := 20151127.0.1
 
 $(TARGET_DIR)/state/libs/osgi-libs/jing/last-tested : $(TARGET_DIR)/state/%/last-tested : %/.test | .group-eval
 	+$(EVAL) mkdirs("$(dir $@)"); touch("$@");

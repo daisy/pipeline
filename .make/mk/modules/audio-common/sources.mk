@@ -1,4 +1,4 @@
-modules/audio-common/.test modules/audio-common/.install modules/audio-common/.install-doc $(TARGET_DIR)/state/modules/audio-common/modified-since-release_ : \
+modules/audio-common/.test modules/audio-common/.install modules/audio-common/.install-doc $(TARGET_DIR)/mk/modules/audio-common/optimize.mk : \
 	modules/audio-common/src/main/resources/META-INF/catalog.xml \
 	modules/audio-common/src/main/resources/xml/audio-rearrange.xpl \
 	modules/audio-common/src/main/resources/xml/audio-transcode.xpl \

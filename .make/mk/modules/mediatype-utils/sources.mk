@@ -1,4 +1,4 @@
-modules/mediatype-utils/.test modules/mediatype-utils/.install modules/mediatype-utils/.install-doc $(TARGET_DIR)/state/modules/mediatype-utils/modified-since-release_ : \
+modules/mediatype-utils/.test modules/mediatype-utils/.install modules/mediatype-utils/.install-doc $(TARGET_DIR)/mk/modules/mediatype-utils/optimize.mk : \
 	modules/mediatype-utils/src/main/resources/META-INF/catalog.xml \
 	modules/mediatype-utils/src/main/resources/xml/maps/ns-to-mediatype.xml \
 	modules/mediatype-utils/src/main/resources/xml/maps/ext-to-mediatype.xml \

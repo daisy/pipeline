@@ -1,4 +1,4 @@
-modules/html-to-pef/.test modules/html-to-pef/.install modules/html-to-pef/.install-doc $(TARGET_DIR)/state/modules/html-to-pef/modified-since-release_ : \
+modules/html-to-pef/.test modules/html-to-pef/.install modules/html-to-pef/.install-doc $(TARGET_DIR)/mk/modules/html-to-pef/optimize.mk : \
 	modules/html-to-pef/src/main/resources/css/tables.md \
 	modules/html-to-pef/src/main/resources/css/tables.xsl \
 	modules/html-to-pef/src/main/resources/css/dotify.params \
@@ -49,7 +49,6 @@ modules/html-to-pef/.install-doc : \
 .make/mk/modules/html-to-pef/sources.mk : \
 	modules/html-to-pef/src \
 	modules/html-to-pef/src/test \
-	modules/html-to-pef/src/test/xspec \
 	modules/html-to-pef/src/test/resources \
 	modules/html-to-pef/src/test/resources/images \
 	modules/html-to-pef/src/test/java \
