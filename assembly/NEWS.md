@@ -1,3 +1,27 @@
+Changes in release v1.15.6
+==========================
+
+## Framework
+
+- **NEW** Dedicated REST API for OCR conversions
+
+## Modules
+
+- **NEW** DAISY 2.02 Audio Transcoder script
+- **NEW** Property to switch between strict/fuzzy mode for TTS voice selection
+- **NEW** Make MathML to speech processing configurable through CSS (`@-daisy-text-transform` rules), and add corresponding script options
+- **NEW** Make MathML to braille processing configurable through CSS (`@-daisy-text-transform` rules)
+- **FIX** Handle MathML in eBraille scripts
+- **NEW** "Number of reserved TTS threads" properties for all TTS engines
+- **FIX** Further simplify braille configuration by hiding specialized settings inside CSS, and deprecate "transformer features" option
+- **FIX** Eliminate empty spans for speech-only content inside page break elements
+- **FIX** Don't fail on content with no braille code when collecting braille codes for eBraille metadata
+- **FIX** DTBook to EPUB 3: make frontmatter and backmatter sections end up in separate files
+- **FIX** Performance optimizations for Word to DTBook
+- **FIX** EPUB 3 to DAISY 2.02: bug in handling of multiple noterefs that reference a single note
+- **FIX** Content-Type header sent to Google Cloud TTS server
+- Various other bugfixes, improvements, and cleanup
+
 Changes in release v1.15.5
 ==========================
 
@@ -12,6 +36,7 @@ Changes in release v1.15.5
 - **NEW** EPUB 3 to eBraille script.
 - **NEW** Ace version check and installation or update instructions in the description of the "Accessibility check" option.
 - **NEW** Option to attach CSS style sheet to output of DTBook to EPUB 3.
+- **NEW** (Advanced) setting to increase tolerance for slow TTS response time
 - **FIX** Validation issues in eBraille output from DTBook/Word.
 - **FIX** Make the DTBook to ODT conversion more compatible with the Word to DTBook conversion.
 - **FIX** Preserve emphasis type info (strong/em) when converting from DTBook to ZedAI and HTML.
@@ -21,6 +46,7 @@ Changes in release v1.15.5
 - **FIX** Remove the "Line spacing" option from DTBook to eBraille
 - Changes to braille production scripts, see release notes of braille modules [v1.15.5](https://github.com/daisy/pipeline-modules/blob/master/braille/NEWS.md#v1155)
 - Various other bugfixes and improvements
+
 <!-- **NEW** PDF to Word script powered by Datalab -->
 <!-- **FIX** Bugfixes and improvements to PDF to Word script powered by Mistral OCR -->
 
@@ -39,7 +65,6 @@ Changes in release v1.15.4
 
 ## Modules
 
-<!-- **NEW** PDF to Word script powered by Mistral OCR -->
 - **FIX** Take into account `lang` attributes (not only `xml:lang`) for math to speech conversion
 - **FIX** Make math to speech work for EPUB input
 - **FIX** DAISY 2.02 validator should not crash on valid master.smil
@@ -50,6 +75,8 @@ Changes in release v1.15.4
 - **FIX** Improve descriptions of script options
 - Changes to braille production scripts, see release notes of braille modules [v1.15.4](https://github.com/daisy/pipeline-modules/blob/master/braille/NEWS.md#v1154)
 - Various other bugfixes and improvements
+
+<!-- **NEW** PDF to Word script powered by Mistral OCR -->
 
 Changes in release v1.15.3
 ==========================
