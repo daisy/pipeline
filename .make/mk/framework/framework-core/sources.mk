@@ -1,36 +1,4 @@
-framework/framework-core/.test : \
-	framework/framework-core/src/test/resources/logback.xml \
-	framework/framework-core/src/test/resources/script.xpl \
-	framework/framework-core/src/test/resources/test/folder/3.txt \
-	framework/framework-core/src/test/resources/test/folder/2.txt \
-	framework/framework-core/src/test/resources/test/1.txt \
-	framework/framework-core/src/test/resources/META-INF/catalog.xml \
-	framework/framework-core/src/test/resources/test.zip \
-	framework/framework-core/src/test/resources/datatype.xml \
-	framework/framework-core/src/test/java/MockXProcEngine.java \
-	framework/framework-core/src/test/java/org/daisy/pipeline/datatypes/ValidationResultTest.java \
-	framework/framework-core/src/test/java/org/daisy/pipeline/script/impl/XProcPipelineInfoParserTest.java \
-	framework/framework-core/src/test/java/org/daisy/pipeline/script/impl/DynamicResultProviderPartsTest.java \
-	framework/framework-core/src/test/java/org/daisy/pipeline/script/impl/DynamicResultProviderTest.java \
-	framework/framework-core/src/test/java/org/daisy/pipeline/script/impl/XProcDecoratorTest.java \
-	framework/framework-core/src/test/java/org/daisy/pipeline/script/impl/XProcScriptParserTest.java \
-	framework/framework-core/src/test/java/org/daisy/pipeline/script/StatusPortTest.java \
-	framework/framework-core/src/test/java/org/daisy/pipeline/script/JobResultSetBuilderTest.java \
-	framework/framework-core/src/test/java/org/daisy/pipeline/job/impl/DefaultJobExecutionServiceTest.java \
-	framework/framework-core/src/test/java/org/daisy/pipeline/job/impl/VolatileClient.java \
-	framework/framework-core/src/test/java/org/daisy/pipeline/job/impl/VolatileJobStorageTest.java \
-	framework/framework-core/src/test/java/org/daisy/pipeline/job/impl/fuzzy/FuzzyPriorityCalculatorTest.java \
-	framework/framework-core/src/test/java/org/daisy/pipeline/job/impl/fuzzy/FuzzyJobFactoryTest.java \
-	framework/framework-core/src/test/java/org/daisy/pipeline/job/impl/DefaultExecutionQueueTest.java \
-	framework/framework-core/src/test/java/org/daisy/pipeline/job/impl/JobURIUtilsTest.java \
-	framework/framework-core/src/test/java/org/daisy/pipeline/job/impl/ZipResourceContextTest.java \
-	framework/framework-core/src/test/java/org/daisy/pipeline/job/impl/Mock.java \
-	framework/framework-core/src/test/java/org/daisy/pipeline/job/JobSizeTest.java \
-	framework/framework-core/src/test/java/org/daisy/pipeline/job/JobResultTest.java \
-	framework/framework-core/src/test/java/org/daisy/pipeline/job/JobResultSetTest.java \
-	framework/framework-core/src/test/java/org/daisy/pipeline/event/impl/VolatileMessageAccessorTest.java \
-	framework/framework-core/src/test/java/org/daisy/pipeline/event/impl/VolatileMessageStorageTest.java \
-	framework/framework-core/src/test/java/FrameworkCoreTest.java \
+framework/framework-core/.test framework/framework-core/.install framework/framework-core/.install-doc $(TARGET_DIR)/state/framework/framework-core/modified-since-release_ : \
 	framework/framework-core/src/main/resources/org/daisy/pipeline/datatypes/resources/data-type.rng \
 	framework/framework-core/src/main/resources/org/daisy/pipeline/datatypes/resources/data-type.normalize-space.xsl \
 	framework/framework-core/src/main/resources/org/daisy/pipeline/datatypes/resources/data-type.rnc \
@@ -104,6 +72,39 @@ framework/framework-core/.test : \
 	framework/framework-core/src/main/java/org/daisy/pipeline/job/package-info.java \
 	framework/framework-core/src/main/java/org/daisy/pipeline/event/impl/VolatileMessageStorage.java \
 	framework/framework-core/src/main/java/org/daisy/pipeline/event/MessageStorage.java
+framework/framework-core/.test framework/framework-core/.install-doc : \
+	framework/framework-core/src/test/resources/logback.xml \
+	framework/framework-core/src/test/resources/script.xpl \
+	framework/framework-core/src/test/resources/test/folder/3.txt \
+	framework/framework-core/src/test/resources/test/folder/2.txt \
+	framework/framework-core/src/test/resources/test/1.txt \
+	framework/framework-core/src/test/resources/META-INF/catalog.xml \
+	framework/framework-core/src/test/resources/test.zip \
+	framework/framework-core/src/test/resources/datatype.xml \
+	framework/framework-core/src/test/java/MockXProcEngine.java \
+	framework/framework-core/src/test/java/org/daisy/pipeline/datatypes/ValidationResultTest.java \
+	framework/framework-core/src/test/java/org/daisy/pipeline/script/impl/XProcPipelineInfoParserTest.java \
+	framework/framework-core/src/test/java/org/daisy/pipeline/script/impl/DynamicResultProviderPartsTest.java \
+	framework/framework-core/src/test/java/org/daisy/pipeline/script/impl/DynamicResultProviderTest.java \
+	framework/framework-core/src/test/java/org/daisy/pipeline/script/impl/XProcDecoratorTest.java \
+	framework/framework-core/src/test/java/org/daisy/pipeline/script/impl/XProcScriptParserTest.java \
+	framework/framework-core/src/test/java/org/daisy/pipeline/script/StatusPortTest.java \
+	framework/framework-core/src/test/java/org/daisy/pipeline/script/JobResultSetBuilderTest.java \
+	framework/framework-core/src/test/java/org/daisy/pipeline/job/impl/DefaultJobExecutionServiceTest.java \
+	framework/framework-core/src/test/java/org/daisy/pipeline/job/impl/VolatileClient.java \
+	framework/framework-core/src/test/java/org/daisy/pipeline/job/impl/VolatileJobStorageTest.java \
+	framework/framework-core/src/test/java/org/daisy/pipeline/job/impl/fuzzy/FuzzyPriorityCalculatorTest.java \
+	framework/framework-core/src/test/java/org/daisy/pipeline/job/impl/fuzzy/FuzzyJobFactoryTest.java \
+	framework/framework-core/src/test/java/org/daisy/pipeline/job/impl/DefaultExecutionQueueTest.java \
+	framework/framework-core/src/test/java/org/daisy/pipeline/job/impl/JobURIUtilsTest.java \
+	framework/framework-core/src/test/java/org/daisy/pipeline/job/impl/ZipResourceContextTest.java \
+	framework/framework-core/src/test/java/org/daisy/pipeline/job/impl/Mock.java \
+	framework/framework-core/src/test/java/org/daisy/pipeline/job/JobSizeTest.java \
+	framework/framework-core/src/test/java/org/daisy/pipeline/job/JobResultTest.java \
+	framework/framework-core/src/test/java/org/daisy/pipeline/job/JobResultSetTest.java \
+	framework/framework-core/src/test/java/org/daisy/pipeline/event/impl/VolatileMessageAccessorTest.java \
+	framework/framework-core/src/test/java/org/daisy/pipeline/event/impl/VolatileMessageStorageTest.java \
+	framework/framework-core/src/test/java/FrameworkCoreTest.java
 .make/mk/framework/framework-core/sources.mk : \
 	framework/framework-core/src \
 	framework/framework-core/src/test \
