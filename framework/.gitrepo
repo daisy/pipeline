@@ -6,6 +6,6 @@
 [subrepo]
 	remote = git@github.com:daisy/pipeline-framework.git
 	branch = master
-	commit = be307ee2bf7e6c34b56c7dc84cc6a20c5e4853b6
-	parent = e2b2709d7c10b6f2f3f79395e4fbb01738fc68c8
+	commit = 6c024d23c1dd114353677ead5c98b784045c55d2
+	parent = dba0bf1371acab4e75c478f7b5a2251a6d9b0650
 	cmdver = 0.3.1
