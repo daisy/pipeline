@@ -27,7 +27,6 @@ MAVEN_MODULES += utils/xproc-maven-plugin/xproc-engine-api
 MAVEN_MODULES += utils/xproc-maven-plugin/xproc-engine-calabash
 MAVEN_MODULES += utils/xproc-maven-plugin/xprocspec-runner
 MAVEN_MODULES += utils/xproc-maven-plugin/xproc-maven-plugin
-MAVEN_MODULES += libs/jstyleparser
 MAVEN_MODULES += libs/braille-css
 MAVEN_MODULES += libs/osgi-libs/jing
 MAVEN_MODULES += libs/osgi-libs/jnaerator
@@ -124,7 +123,6 @@ poms : utils/xproc-maven-plugin/xproc-engine-api/pom.xml
 poms : utils/xproc-maven-plugin/xproc-engine-calabash/pom.xml
 poms : utils/xproc-maven-plugin/xprocspec-runner/pom.xml
 poms : utils/xproc-maven-plugin/xproc-maven-plugin/pom.xml
-poms : libs/jstyleparser/pom.xml
 poms : libs/braille-css/pom.xml
 poms : libs/osgi-libs/jing/pom.xml
 poms : libs/osgi-libs/jnaerator/pom.xml
@@ -274,7 +272,6 @@ $(MY_DIR)/mk/maven.mk : utils/xproc-maven-plugin/xproc-engine-api/pom.xml
 $(MY_DIR)/mk/maven.mk : utils/xproc-maven-plugin/xproc-engine-calabash/pom.xml
 $(MY_DIR)/mk/maven.mk : utils/xproc-maven-plugin/xprocspec-runner/pom.xml
 $(MY_DIR)/mk/maven.mk : utils/xproc-maven-plugin/xproc-maven-plugin/pom.xml
-$(MY_DIR)/mk/maven.mk : libs/jstyleparser/pom.xml
 $(MY_DIR)/mk/maven.mk : libs/braille-css/pom.xml
 $(MY_DIR)/mk/maven.mk : libs/osgi-libs/jing/pom.xml
 $(MY_DIR)/mk/maven.mk : libs/osgi-libs/jnaerator/pom.xml
