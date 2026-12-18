@@ -5,7 +5,7 @@
                xmlns:dtb="http://www.daisy.org/z3986/2005/dtbook/"
                xmlns:d="http://www.daisy.org/ns/pipeline/data"
                xmlns="http://www.daisy.org/z3986/2005/dtbook/"
-               script="../../main/resources/xml/reshape.xpl" pending="fixme: 18e1b8c50">
+               script="../../main/resources/xml/reshape.xpl">
 
   <x:scenario label="_">
     <x:call step="px:reshape">
