@@ -23,6 +23,7 @@
     <poi.version>5.0.0</poi.version>
     <libreoffice.version>24.2.3</libreoffice.version>
     <awssdk.version>2.31.45</awssdk.version>
+    <asm.version>9.8</asm.version> <!-- make sure this matches version defined in framework-bom -->
   </properties>
 
   <dependencyManagement>
@@ -38,7 +39,7 @@
       <dependency>
         <groupId>org.daisy.pipeline.modules</groupId>
         <artifactId>audio-encoder-lame</artifactId>
-        <version>3.0.11</version>
+        <version>3.0.12-SNAPSHOT</version>
       </dependency>
       
       <!--
@@ -57,7 +58,7 @@
       <dependency>
         <groupId>org.daisy.pipeline.modules.braille</groupId>
         <artifactId>dotify-utils</artifactId>
-        <version>6.7.0</version>
+        <version>6.7.1-SNAPSHOT</version>
       </dependency>
       <!-- list main libhyphen-utils first because this determines the version of the 'doc' artifact picked for the website -->
       <dependency>
@@ -171,7 +172,7 @@
       <dependency>
         <groupId>org.daisy.pipeline.modules</groupId>
         <artifactId>asciimath-utils</artifactId>
-        <version>2.0.2</version>
+        <version>2.0.3-SNAPSHOT</version>
       </dependency>
       <dependency>
         <groupId>org.daisy.pipeline.modules</groupId>
@@ -355,7 +356,7 @@
       <dependency>
         <groupId>org.daisy.pipeline.modules</groupId>
         <artifactId>html-to-dtbook</artifactId>
-        <version>2.0.11</version>
+        <version>2.1.0-SNAPSHOT</version>
       </dependency>
       <dependency>
         <groupId>org.daisy.pipeline.modules</groupId>
@@ -841,6 +842,35 @@
         <groupId>org.libreoffice</groupId>
         <artifactId>unoloader</artifactId>
         <version>${libreoffice.version}</version>
+      </dependency>
+      <!--
+          for asciimath-utils
+      -->
+      <dependency>
+        <groupId>org.openjdk.nashorn</groupId>
+        <artifactId>nashorn-core</artifactId>
+        <version>15.4</version>
+      </dependency>
+      <dependency>
+        <!-- also included in framework-bom -->
+        <groupId>org.ow2.asm</groupId>
+        <artifactId>asm</artifactId>
+        <version>${asm.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>org.ow2.asm</groupId>
+        <artifactId>asm-commons</artifactId>
+        <version>${asm.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>org.ow2.asm</groupId>
+        <artifactId>asm-tree</artifactId>
+        <version>${asm.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>org.ow2.asm</groupId>
+        <artifactId>asm-util</artifactId>
+        <version>${asm.version}</version>
       </dependency>
     </dependencies>
   </dependencyManagement>

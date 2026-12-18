@@ -8,7 +8,8 @@ $(TARGET_DIR)/state/modules/epub3-to-daisy202/last-tested : $(TARGET_DIR)/state/
 # this rule gets executed at least once
 $(TARGET_DIR)/state/modules/epub3-to-daisy202/modified-since-release_ : modules/epub3-to-daisy202/pom.xml \
 	$(TARGET_DIR)/state/modules/parent/modified-since-release \
-	$(TARGET_DIR)/state/modules/daisy202-utils/modified-since-release
+	$(TARGET_DIR)/state/modules/daisy202-utils/modified-since-release \
+	$(TARGET_DIR)/state/framework/build-utils/ds-to-spi/ds-to-spi-maven-plugin/modified-since-release
 	mkdirs("$(dir $@)"); \
 	try (OutputStream s = new FileOutputStream("$@")) { \
 		ModificationType modified = isModifiedSinceLastRelease(new File("$<").getParentFile()); \
@@ -61,7 +62,8 @@ modules/epub3-to-daisy202/.install-doc : %/.install-doc : %/pom.xml | %/.compile
 .SECONDARY : modules/epub3-to-daisy202/.compile-dependencies modules/epub3-to-daisy202/.test-dependencies
 modules/epub3-to-daisy202/.compile-dependencies : \
 	$(MVN_LOCAL_REPOSITORY)/org/daisy/pipeline/modules/modules-parent/1.15.7-SNAPSHOT/modules-parent-1.15.7-SNAPSHOT.pom \
-	$(MVN_LOCAL_REPOSITORY)/org/daisy/pipeline/modules/daisy202-utils/1.8.1-SNAPSHOT/daisy202-utils-1.8.1-SNAPSHOT.jar
+	$(MVN_LOCAL_REPOSITORY)/org/daisy/pipeline/modules/daisy202-utils/1.8.1-SNAPSHOT/daisy202-utils-1.8.1-SNAPSHOT.jar \
+	$(MVN_LOCAL_REPOSITORY)/org/daisy/pipeline/build/ds-to-spi-maven-plugin/1.1.6-SNAPSHOT/ds-to-spi-maven-plugin-1.1.6-SNAPSHOT.jar
 modules/epub3-to-daisy202/.test-dependencies :
 
 $(MVN_LOCAL_REPOSITORY)/org/daisy/pipeline/modules/epub3-to-daisy202/2.2.14/epub3-to-daisy202-2.2.14.% \
@@ -74,7 +76,8 @@ modules/epub3-to-daisy202/.release : modules/.release
 
 modules/epub3-to-daisy202/.release : \
 	$(MVN_LOCAL_REPOSITORY)/org/daisy/pipeline/modules/modules-parent/1.15.7/modules-parent-1.15.7.pom \
-	$(MVN_LOCAL_REPOSITORY)/org/daisy/pipeline/modules/daisy202-utils/1.8.1/daisy202-utils-1.8.1.jar
+	$(MVN_LOCAL_REPOSITORY)/org/daisy/pipeline/modules/daisy202-utils/1.8.1/daisy202-utils-1.8.1.jar \
+	$(MVN_LOCAL_REPOSITORY)/org/daisy/pipeline/build/ds-to-spi-maven-plugin/1.1.6/ds-to-spi-maven-plugin-1.1.6.jar
 
 clean : modules/epub3-to-daisy202/.clean
 .PHONY : modules/epub3-to-daisy202/.clean

@@ -6,7 +6,9 @@ $(TARGET_DIR)/state/framework/framework-core/last-tested : $(TARGET_DIR)/state/%
 # this rule overrides the implicit rule in main.mk
 # note that because the modified-since-release_ files created by main.mk, are deleted,
 # this rule gets executed at least once
-$(TARGET_DIR)/state/framework/framework-core/modified-since-release_ : framework/framework-core/pom.xml $(TARGET_DIR)/state/framework/parent/modified-since-release
+$(TARGET_DIR)/state/framework/framework-core/modified-since-release_ : framework/framework-core/pom.xml \
+	$(TARGET_DIR)/state/framework/parent/modified-since-release \
+	$(TARGET_DIR)/state/framework/build-utils/ds-to-spi/ds-to-spi-maven-plugin/modified-since-release
 	mkdirs("$(dir $@)"); \
 	try (OutputStream s = new FileOutputStream("$@")) { \
 		ModificationType modified = isModifiedSinceLastRelease(new File("$<").getParentFile()); \
@@ -54,7 +56,9 @@ framework/framework-core/.install-doc : | .maven-init .group-eval
 framework/framework-core/.install-doc : %/.install-doc : %/pom.xml | %/.compile-dependencies %/.test-dependencies
 
 .SECONDARY : framework/framework-core/.compile-dependencies framework/framework-core/.test-dependencies
-framework/framework-core/.compile-dependencies : $(MVN_LOCAL_REPOSITORY)/org/daisy/pipeline/framework-parent/1.15.9-SNAPSHOT/framework-parent-1.15.9-SNAPSHOT.pom
+framework/framework-core/.compile-dependencies : \
+	$(MVN_LOCAL_REPOSITORY)/org/daisy/pipeline/framework-parent/1.15.9-SNAPSHOT/framework-parent-1.15.9-SNAPSHOT.pom \
+	$(MVN_LOCAL_REPOSITORY)/org/daisy/pipeline/build/ds-to-spi-maven-plugin/1.1.6-SNAPSHOT/ds-to-spi-maven-plugin-1.1.6-SNAPSHOT.jar
 framework/framework-core/.test-dependencies :
 
 $(MVN_LOCAL_REPOSITORY)/org/daisy/pipeline/framework-core/12.1.2/framework-core-12.1.2.% \
@@ -65,7 +69,9 @@ $(MVN_LOCAL_REPOSITORY)/org/daisy/pipeline/framework-core/12.1.2/framework-core-
 framework/framework-core/.release : framework/.release
 	+$(EVAL) mvn.releaseModulesInDir("framework").apply("framework-core");
 
-framework/framework-core/.release : $(MVN_LOCAL_REPOSITORY)/org/daisy/pipeline/framework-parent/1.15.9/framework-parent-1.15.9.pom
+framework/framework-core/.release : \
+	$(MVN_LOCAL_REPOSITORY)/org/daisy/pipeline/framework-parent/1.15.9/framework-parent-1.15.9.pom \
+	$(MVN_LOCAL_REPOSITORY)/org/daisy/pipeline/build/ds-to-spi-maven-plugin/1.1.6/ds-to-spi-maven-plugin-1.1.6.jar
 
 clean : framework/framework-core/.clean
 .PHONY : framework/framework-core/.clean

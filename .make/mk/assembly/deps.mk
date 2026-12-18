@@ -7,7 +7,11 @@ $(TARGET_DIR)/state/assembly/last-tested : $(TARGET_DIR)/state/%/last-tested : %
 # note that because the modified-since-release_ files created by main.mk, are deleted,
 # this rule gets executed at least once
 $(TARGET_DIR)/state/assembly/modified-since-release_ : assembly/pom.xml \
+	$(TARGET_DIR)/state/modules/asciimath-utils/modified-since-release \
+	$(TARGET_DIR)/state/modules/audio-encoder-lame/modified-since-release \
 	$(TARGET_DIR)/state/modules/daisy202-utils/modified-since-release \
+	$(TARGET_DIR)/state/modules/html-to-dtbook/modified-since-release \
+	$(TARGET_DIR)/state/modules/dotify-utils/modified-since-release \
 	$(TARGET_DIR)/state/modules/html-to-pef/modified-since-release
 	mkdirs("$(dir $@)"); \
 	try (OutputStream s = new FileOutputStream("$@")) { \
@@ -55,7 +59,11 @@ assembly/.install-doc : %/.install-doc : %/pom.xml | %/.compile-dependencies %/.
 .SECONDARY : assembly/.compile-dependencies assembly/.test-dependencies
 assembly/.compile-dependencies : \
 	$(MVN_LOCAL_REPOSITORY)/org/daisy/pipeline/modules/modules-bom/1.15.7-SNAPSHOT/modules-bom-1.15.7-SNAPSHOT.pom \
+	$(MVN_LOCAL_REPOSITORY)/org/daisy/pipeline/modules/asciimath-utils/2.0.3-SNAPSHOT/asciimath-utils-2.0.3-SNAPSHOT.jar \
+	$(MVN_LOCAL_REPOSITORY)/org/daisy/pipeline/modules/audio-encoder-lame/3.0.12-SNAPSHOT/audio-encoder-lame-3.0.12-SNAPSHOT.jar \
 	$(MVN_LOCAL_REPOSITORY)/org/daisy/pipeline/modules/daisy202-utils/1.8.1-SNAPSHOT/daisy202-utils-1.8.1-SNAPSHOT.jar \
+	$(MVN_LOCAL_REPOSITORY)/org/daisy/pipeline/modules/html-to-dtbook/2.1.0-SNAPSHOT/html-to-dtbook-2.1.0-SNAPSHOT.jar \
+	$(MVN_LOCAL_REPOSITORY)/org/daisy/pipeline/modules/braille/dotify-utils/6.7.1-SNAPSHOT/dotify-utils-6.7.1-SNAPSHOT.jar \
 	$(MVN_LOCAL_REPOSITORY)/org/daisy/pipeline/modules/braille/html-to-pef/10.1.1-SNAPSHOT/html-to-pef-10.1.1-SNAPSHOT.jar
 assembly/.test-dependencies : $(MVN_LOCAL_REPOSITORY)/org/daisy/pipeline/modules/modules-bom/1.15.7-SNAPSHOT/modules-bom-1.15.7-SNAPSHOT.pom
 
@@ -69,7 +77,11 @@ assembly/.release : | .maven-init .group-eval
 
 assembly/.release : \
 	$(MVN_LOCAL_REPOSITORY)/org/daisy/pipeline/modules/modules-bom/1.15.7/modules-bom-1.15.7.pom \
+	$(MVN_LOCAL_REPOSITORY)/org/daisy/pipeline/modules/asciimath-utils/2.0.3/asciimath-utils-2.0.3.jar \
+	$(MVN_LOCAL_REPOSITORY)/org/daisy/pipeline/modules/audio-encoder-lame/3.0.12/audio-encoder-lame-3.0.12.jar \
 	$(MVN_LOCAL_REPOSITORY)/org/daisy/pipeline/modules/daisy202-utils/1.8.1/daisy202-utils-1.8.1.jar \
+	$(MVN_LOCAL_REPOSITORY)/org/daisy/pipeline/modules/html-to-dtbook/2.1.0/html-to-dtbook-2.1.0.jar \
+	$(MVN_LOCAL_REPOSITORY)/org/daisy/pipeline/modules/braille/dotify-utils/6.7.1/dotify-utils-6.7.1.jar \
 	$(MVN_LOCAL_REPOSITORY)/org/daisy/pipeline/modules/braille/html-to-pef/10.1.1/html-to-pef-10.1.1.jar
 
 clean : assembly/.clean

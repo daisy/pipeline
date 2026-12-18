@@ -8,7 +8,9 @@ $(TARGET_DIR)/state/modules/daisy202-to-mp3/last-tested : $(TARGET_DIR)/state/%/
 # this rule gets executed at least once
 $(TARGET_DIR)/state/modules/daisy202-to-mp3/modified-since-release_ : modules/daisy202-to-mp3/pom.xml \
 	$(TARGET_DIR)/state/modules/parent/modified-since-release \
-	$(TARGET_DIR)/state/modules/daisy202-utils/modified-since-release
+	$(TARGET_DIR)/state/modules/daisy202-utils/modified-since-release \
+	$(TARGET_DIR)/state/modules/audio-encoder-lame/modified-since-release \
+	$(TARGET_DIR)/state/framework/build-utils/ds-to-spi/ds-to-spi-maven-plugin/modified-since-release
 	mkdirs("$(dir $@)"); \
 	try (OutputStream s = new FileOutputStream("$@")) { \
 		ModificationType modified = isModifiedSinceLastRelease(new File("$<").getParentFile()); \
@@ -61,8 +63,9 @@ modules/daisy202-to-mp3/.install-doc : %/.install-doc : %/pom.xml | %/.compile-d
 .SECONDARY : modules/daisy202-to-mp3/.compile-dependencies modules/daisy202-to-mp3/.test-dependencies
 modules/daisy202-to-mp3/.compile-dependencies : \
 	$(MVN_LOCAL_REPOSITORY)/org/daisy/pipeline/modules/modules-parent/1.15.7-SNAPSHOT/modules-parent-1.15.7-SNAPSHOT.pom \
-	$(MVN_LOCAL_REPOSITORY)/org/daisy/pipeline/modules/daisy202-utils/1.8.1-SNAPSHOT/daisy202-utils-1.8.1-SNAPSHOT.jar
-modules/daisy202-to-mp3/.test-dependencies :
+	$(MVN_LOCAL_REPOSITORY)/org/daisy/pipeline/modules/daisy202-utils/1.8.1-SNAPSHOT/daisy202-utils-1.8.1-SNAPSHOT.jar \
+	$(MVN_LOCAL_REPOSITORY)/org/daisy/pipeline/build/ds-to-spi-maven-plugin/1.1.6-SNAPSHOT/ds-to-spi-maven-plugin-1.1.6-SNAPSHOT.jar
+modules/daisy202-to-mp3/.test-dependencies : $(MVN_LOCAL_REPOSITORY)/org/daisy/pipeline/modules/audio-encoder-lame/3.0.12-SNAPSHOT/audio-encoder-lame-3.0.12-SNAPSHOT.jar
 
 $(MVN_LOCAL_REPOSITORY)/org/daisy/pipeline/modules/daisy202-to-mp3/1.1.11/daisy202-to-mp3-1.1.11.% \
 $(MVN_LOCAL_REPOSITORY)/org/daisy/pipeline/modules/daisy202-to-mp3/1.1.11/daisy202-to-mp3-1.1.11-% : modules/daisy202-to-mp3/.release
@@ -74,7 +77,9 @@ modules/daisy202-to-mp3/.release : modules/.release
 
 modules/daisy202-to-mp3/.release : \
 	$(MVN_LOCAL_REPOSITORY)/org/daisy/pipeline/modules/modules-parent/1.15.7/modules-parent-1.15.7.pom \
-	$(MVN_LOCAL_REPOSITORY)/org/daisy/pipeline/modules/daisy202-utils/1.8.1/daisy202-utils-1.8.1.jar
+	$(MVN_LOCAL_REPOSITORY)/org/daisy/pipeline/modules/daisy202-utils/1.8.1/daisy202-utils-1.8.1.jar \
+	$(MVN_LOCAL_REPOSITORY)/org/daisy/pipeline/modules/audio-encoder-lame/3.0.12/audio-encoder-lame-3.0.12.jar \
+	$(MVN_LOCAL_REPOSITORY)/org/daisy/pipeline/build/ds-to-spi-maven-plugin/1.1.6/ds-to-spi-maven-plugin-1.1.6.jar
 
 clean : modules/daisy202-to-mp3/.clean
 .PHONY : modules/daisy202-to-mp3/.clean

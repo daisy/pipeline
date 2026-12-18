@@ -40,7 +40,7 @@ modules/.install : \
 	$(MVN_LOCAL_REPOSITORY)/org/daisy/pipeline/modules/epubcheck-adapter/1.1.16-SNAPSHOT/epubcheck-adapter-1.1.16-SNAPSHOT.jar \
 	$(MVN_LOCAL_REPOSITORY)/org/daisy/pipeline/modules/file-utils/5.0.2-SNAPSHOT/file-utils-5.0.2-SNAPSHOT.jar \
 	$(MVN_LOCAL_REPOSITORY)/org/daisy/pipeline/modules/fileset-utils/8.0.2-SNAPSHOT/fileset-utils-8.0.2-SNAPSHOT.jar \
-	$(MVN_LOCAL_REPOSITORY)/org/daisy/pipeline/modules/html-to-dtbook/2.0.12-SNAPSHOT/html-to-dtbook-2.0.12-SNAPSHOT.jar \
+	$(MVN_LOCAL_REPOSITORY)/org/daisy/pipeline/modules/html-to-dtbook/2.1.0-SNAPSHOT/html-to-dtbook-2.1.0-SNAPSHOT.jar \
 	$(MVN_LOCAL_REPOSITORY)/org/daisy/pipeline/modules/html-to-epub3/2.6.2-SNAPSHOT/html-to-epub3-2.6.2-SNAPSHOT.jar \
 	$(MVN_LOCAL_REPOSITORY)/org/daisy/pipeline/modules/braille/html-to-pef/10.1.1-SNAPSHOT/html-to-pef-10.1.1-SNAPSHOT.jar \
 	$(MVN_LOCAL_REPOSITORY)/org/daisy/pipeline/modules/html-utils/6.7.1-SNAPSHOT/html-utils-6.7.1-SNAPSHOT.jar \
@@ -160,4 +160,6 @@ $(TARGET_DIR)/state/modules/last-tested : \
 .SECONDARY : modules/.release
 modules/.release : | .maven-init .group-eval
 
-modules/.release :
+modules/.release : \
+	$(MVN_LOCAL_REPOSITORY)/org/daisy/pipeline/framework-bom/1.15.9/framework-bom-1.15.9.pom \
+	$(MVN_LOCAL_REPOSITORY)/org/daisy/pipeline/build/ds-to-spi-maven-plugin/1.1.6/ds-to-spi-maven-plugin-1.1.6.jar

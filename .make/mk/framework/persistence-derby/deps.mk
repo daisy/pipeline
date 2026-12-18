@@ -6,7 +6,9 @@ $(TARGET_DIR)/state/framework/persistence-derby/last-tested : $(TARGET_DIR)/stat
 # this rule overrides the implicit rule in main.mk
 # note that because the modified-since-release_ files created by main.mk, are deleted,
 # this rule gets executed at least once
-$(TARGET_DIR)/state/framework/persistence-derby/modified-since-release_ : framework/persistence-derby/pom.xml $(TARGET_DIR)/state/framework/parent/modified-since-release
+$(TARGET_DIR)/state/framework/persistence-derby/modified-since-release_ : framework/persistence-derby/pom.xml \
+	$(TARGET_DIR)/state/framework/parent/modified-since-release \
+	$(TARGET_DIR)/state/framework/build-utils/ds-to-spi/ds-to-spi-maven-plugin/modified-since-release
 	mkdirs("$(dir $@)"); \
 	try (OutputStream s = new FileOutputStream("$@")) { \
 		ModificationType modified = isModifiedSinceLastRelease(new File("$<").getParentFile()); \
@@ -51,7 +53,9 @@ framework/persistence-derby/.install-doc : | .maven-init .group-eval
 framework/persistence-derby/.install-doc : %/.install-doc : %/pom.xml | %/.compile-dependencies %/.test-dependencies
 
 .SECONDARY : framework/persistence-derby/.compile-dependencies framework/persistence-derby/.test-dependencies
-framework/persistence-derby/.compile-dependencies : $(MVN_LOCAL_REPOSITORY)/org/daisy/pipeline/framework-parent/1.15.9-SNAPSHOT/framework-parent-1.15.9-SNAPSHOT.pom
+framework/persistence-derby/.compile-dependencies : \
+	$(MVN_LOCAL_REPOSITORY)/org/daisy/pipeline/framework-parent/1.15.9-SNAPSHOT/framework-parent-1.15.9-SNAPSHOT.pom \
+	$(MVN_LOCAL_REPOSITORY)/org/daisy/pipeline/build/ds-to-spi-maven-plugin/1.1.6-SNAPSHOT/ds-to-spi-maven-plugin-1.1.6-SNAPSHOT.jar
 framework/persistence-derby/.test-dependencies :
 
 $(MVN_LOCAL_REPOSITORY)/org/daisy/pipeline/persistence-derby/2.0.14/persistence-derby-2.0.14.% \
@@ -62,7 +66,9 @@ $(MVN_LOCAL_REPOSITORY)/org/daisy/pipeline/persistence-derby/2.0.14/persistence-
 framework/persistence-derby/.release : framework/.release
 	+$(EVAL) mvn.releaseModulesInDir("framework").apply("persistence-derby");
 
-framework/persistence-derby/.release : $(MVN_LOCAL_REPOSITORY)/org/daisy/pipeline/framework-parent/1.15.9/framework-parent-1.15.9.pom
+framework/persistence-derby/.release : \
+	$(MVN_LOCAL_REPOSITORY)/org/daisy/pipeline/framework-parent/1.15.9/framework-parent-1.15.9.pom \
+	$(MVN_LOCAL_REPOSITORY)/org/daisy/pipeline/build/ds-to-spi-maven-plugin/1.1.6/ds-to-spi-maven-plugin-1.1.6.jar
 
 clean : framework/persistence-derby/.clean
 .PHONY : framework/persistence-derby/.clean

@@ -291,7 +291,6 @@ libs/braille-css/.install-doc : \
 	libs/braille-css/src/main/java/org/daisy \
 	libs/braille-css/src/main/java/org/daisy/braille \
 	libs/braille-css/src/main/java/org/daisy/braille/css \
-	libs/braille-css/src/main/java/org/daisy/braille/css/impl \
 	libs/braille-css/src/main/java/org/fit \
 	libs/braille-css/src/main/java/org/fit/net \
 	libs/braille-css/src/main/java/cz \

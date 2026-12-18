@@ -28,8 +28,12 @@ modules/parent/.install-doc : | .maven-init .group-eval
 modules/parent/.install-doc : %/.install-doc : %/pom.xml | %/.compile-dependencies %/.test-dependencies
 
 .SECONDARY : modules/parent/.compile-dependencies modules/parent/.test-dependencies
-modules/parent/.compile-dependencies : $(MVN_LOCAL_REPOSITORY)/org/daisy/pipeline/modules/modules-bom/1.15.7-SNAPSHOT/modules-bom-1.15.7-SNAPSHOT.pom
-modules/parent/.test-dependencies : $(MVN_LOCAL_REPOSITORY)/org/daisy/pipeline/modules/modules-bom/1.15.7-SNAPSHOT/modules-bom-1.15.7-SNAPSHOT.pom
+modules/parent/.compile-dependencies : \
+	$(MVN_LOCAL_REPOSITORY)/org/daisy/pipeline/modules/modules-bom/1.15.7-SNAPSHOT/modules-bom-1.15.7-SNAPSHOT.pom \
+	$(MVN_LOCAL_REPOSITORY)/org/daisy/pipeline/framework-bom/1.15.9-SNAPSHOT/framework-bom-1.15.9-SNAPSHOT.pom
+modules/parent/.test-dependencies : \
+	$(MVN_LOCAL_REPOSITORY)/org/daisy/pipeline/modules/modules-bom/1.15.7-SNAPSHOT/modules-bom-1.15.7-SNAPSHOT.pom \
+	$(MVN_LOCAL_REPOSITORY)/org/daisy/pipeline/framework-bom/1.15.9-SNAPSHOT/framework-bom-1.15.9-SNAPSHOT.pom
 
 $(MVN_LOCAL_REPOSITORY)/org/daisy/pipeline/modules/modules-parent/1.15.7/modules-parent-1.15.7.% \
 $(MVN_LOCAL_REPOSITORY)/org/daisy/pipeline/modules/modules-parent/1.15.7/modules-parent-1.15.7-% : modules/parent/.release
@@ -39,7 +43,9 @@ $(MVN_LOCAL_REPOSITORY)/org/daisy/pipeline/modules/modules-parent/1.15.7/modules
 modules/parent/.release : modules/.release
 	+$(EVAL) mvn.releaseModulesInDir("modules").apply("parent");
 
-modules/parent/.release : $(MVN_LOCAL_REPOSITORY)/org/daisy/pipeline/modules/modules-bom/1.15.7/modules-bom-1.15.7.pom
+modules/parent/.release : \
+	$(MVN_LOCAL_REPOSITORY)/org/daisy/pipeline/modules/modules-bom/1.15.7/modules-bom-1.15.7.pom \
+	$(MVN_LOCAL_REPOSITORY)/org/daisy/pipeline/framework-bom/1.15.9/framework-bom-1.15.9.pom
 
 clean : modules/parent/.clean
 .PHONY : modules/parent/.clean
