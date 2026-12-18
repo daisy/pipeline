@@ -1,26 +1,4 @@
-modules/html-to-pef/.test modules/html-to-pef/.install modules/html-to-pef/.install-doc $(TARGET_DIR)/state/modules/html-to-pef/modified-since-release_ : \
-	modules/html-to-pef/src/main/resources/css/tables.md \
-	modules/html-to-pef/src/main/resources/css/tables.xsl \
-	modules/html-to-pef/src/main/resources/css/dotify.params \
-	modules/html-to-pef/src/main/resources/css/generate-toc.xsl \
-	modules/html-to-pef/src/main/resources/css/reset.css \
-	modules/html-to-pef/src/main/resources/css/medium.params \
-	modules/html-to-pef/src/main/resources/css/_legacy.scss \
-	modules/html-to-pef/src/main/resources/css/definition-lists.xsl \
-	modules/html-to-pef/src/main/resources/css/_tables.scss \
-	modules/html-to-pef/src/main/resources/css/_definition-lists.scss \
-	modules/html-to-pef/src/main/resources/css/_page-breaking.scss \
-	modules/html-to-pef/src/main/resources/css/generate-toc.md \
-	modules/html-to-pef/src/main/resources/css/_generate-toc.scss \
-	modules/html-to-pef/src/main/resources/css/definition-lists.md \
-	modules/html-to-pef/src/main/resources/META-INF/catalog.xml \
-	modules/html-to-pef/src/main/resources/xml/xproc/xml-to-pef.store.xpl \
-	modules/html-to-pef/src/main/resources/xml/xproc/html-to-pef.store.xpl \
-	modules/html-to-pef/src/main/resources/xml/xproc/html-to-pef.convert.xpl \
-	modules/html-to-pef/src/main/resources/xml/xproc/html-to-pef.xpl \
-	modules/html-to-pef/src/main/resources/xml/xproc/library.xpl \
-	modules/html-to-pef/src/main/README.md
-modules/html-to-pef/.test modules/html-to-pef/.install-doc : \
+modules/html-to-pef/.test : \
 	modules/html-to-pef/src/test/resources/logback.xml \
 	modules/html-to-pef/src/test/resources/reset-test.html \
 	modules/html-to-pef/src/test/resources/images/alice09a.jpg \
@@ -43,9 +21,28 @@ modules/html-to-pef/.test modules/html-to-pef/.install-doc : \
 	modules/html-to-pef/src/test/resources/test_ascii-table_2.xhtml \
 	modules/html-to-pef/src/test/java/XProcSpecTest.java \
 	modules/html-to-pef/src/test/xprocspec/test_html-to-pef.script.xprocspec \
-	modules/html-to-pef/src/test/xprocspec/test_html-to-pef.xprocspec
-modules/html-to-pef/.install-doc : \
-	modules/html-to-pef/doc/index.md
+	modules/html-to-pef/src/test/xprocspec/test_html-to-pef.xprocspec \
+	modules/html-to-pef/src/main/resources/css/tables.md \
+	modules/html-to-pef/src/main/resources/css/tables.xsl \
+	modules/html-to-pef/src/main/resources/css/dotify.params \
+	modules/html-to-pef/src/main/resources/css/generate-toc.xsl \
+	modules/html-to-pef/src/main/resources/css/reset.css \
+	modules/html-to-pef/src/main/resources/css/medium.params \
+	modules/html-to-pef/src/main/resources/css/_legacy.scss \
+	modules/html-to-pef/src/main/resources/css/definition-lists.xsl \
+	modules/html-to-pef/src/main/resources/css/_tables.scss \
+	modules/html-to-pef/src/main/resources/css/_definition-lists.scss \
+	modules/html-to-pef/src/main/resources/css/_page-breaking.scss \
+	modules/html-to-pef/src/main/resources/css/generate-toc.md \
+	modules/html-to-pef/src/main/resources/css/_generate-toc.scss \
+	modules/html-to-pef/src/main/resources/css/definition-lists.md \
+	modules/html-to-pef/src/main/resources/META-INF/catalog.xml \
+	modules/html-to-pef/src/main/resources/xml/xproc/xml-to-pef.store.xpl \
+	modules/html-to-pef/src/main/resources/xml/xproc/html-to-pef.store.xpl \
+	modules/html-to-pef/src/main/resources/xml/xproc/html-to-pef.convert.xpl \
+	modules/html-to-pef/src/main/resources/xml/xproc/html-to-pef.xpl \
+	modules/html-to-pef/src/main/resources/xml/xproc/library.xpl \
+	modules/html-to-pef/src/main/README.md
 .make/mk/modules/html-to-pef/sources.mk : \
 	modules/html-to-pef/src \
 	modules/html-to-pef/src/test \
@@ -58,5 +55,4 @@ modules/html-to-pef/.install-doc : \
 	modules/html-to-pef/src/main/resources/css \
 	modules/html-to-pef/src/main/resources/META-INF \
 	modules/html-to-pef/src/main/resources/xml \
-	modules/html-to-pef/src/main/resources/xml/xproc \
-	modules/html-to-pef/doc
+	modules/html-to-pef/src/main/resources/xml/xproc

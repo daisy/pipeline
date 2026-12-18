@@ -1,4 +1,31 @@
-modules/daisy202-utils/.test modules/daisy202-utils/.install modules/daisy202-utils/.install-doc $(TARGET_DIR)/state/modules/daisy202-utils/modified-since-release_ : \
+modules/daisy202-utils/.test : \
+	modules/daisy202-utils/src/test/resources/logback.xml \
+	modules/daisy202-utils/src/test/resources/dontworrybehappy/speechgen0001.smil \
+	modules/daisy202-utils/src/test/resources/dontworrybehappy/speechgen0006.smil \
+	modules/daisy202-utils/src/test/resources/dontworrybehappy/speechgen0007.smil \
+	modules/daisy202-utils/src/test/resources/dontworrybehappy/speechgen0004.smil \
+	modules/daisy202-utils/src/test/resources/dontworrybehappy/speechgen0003.mp3 \
+	modules/daisy202-utils/src/test/resources/dontworrybehappy/speechgen0002.mp3 \
+	modules/daisy202-utils/src/test/resources/dontworrybehappy/speechgen0001.mp3 \
+	modules/daisy202-utils/src/test/resources/dontworrybehappy/default.css \
+	modules/daisy202-utils/src/test/resources/dontworrybehappy/speechgen0005.mp3 \
+	modules/daisy202-utils/src/test/resources/dontworrybehappy/speechgen0004.mp3 \
+	modules/daisy202-utils/src/test/resources/dontworrybehappy/tpbnarrator_res.mp3 \
+	modules/daisy202-utils/src/test/resources/dontworrybehappy/speechgen0006.mp3 \
+	modules/daisy202-utils/src/test/resources/dontworrybehappy/speechgen0007.mp3 \
+	modules/daisy202-utils/src/test/resources/dontworrybehappy/speechgen0005.smil \
+	modules/daisy202-utils/src/test/resources/dontworrybehappy/speechgen0002.smil \
+	modules/daisy202-utils/src/test/resources/dontworrybehappy/speechgen0003.smil \
+	modules/daisy202-utils/src/test/resources/dontworrybehappy/content.html \
+	modules/daisy202-utils/src/test/resources/dontworrybehappy/ncc.html \
+	modules/daisy202-utils/src/test/resources/audio.wav \
+	modules/daisy202-utils/src/test/java/XProcSpecTest.java \
+	modules/daisy202-utils/src/test/xprocspec/test_fix-audio-file-order.xprocspec \
+	modules/daisy202-utils/src/test/xprocspec/test_daisy202-validator.script.xprocspec \
+	modules/daisy202-utils/src/test/xprocspec/test_audio-transcode.xprocspec \
+	modules/daisy202-utils/src/test/xprocspec/test_validate-ncc.xprocspec \
+	modules/daisy202-utils/src/test/xprocspec/test_load.xprocspec \
+	modules/daisy202-utils/src/test/xprocspec/test_daisy202-validator.xprocspec \
 	modules/daisy202-utils/src/main/resources/META-INF/catalog.xml \
 	modules/daisy202-utils/src/main/resources/xml/xproc/validate/daisy202-validator.script.xpl \
 	modules/daisy202-utils/src/main/resources/xml/xproc/validate/steps/validate.xpl \
@@ -30,39 +57,6 @@ modules/daisy202-utils/.test modules/daisy202-utils/.install modules/daisy202-ut
 	modules/daisy202-utils/src/main/resources/xml/schemas/relaxngcommon/datatypes.rng \
 	modules/daisy202-utils/src/main/resources/xml/schemas/relaxngcommon/attributes.rng \
 	modules/daisy202-utils/src/main/resources/xml/xslt/library.xsl
-modules/daisy202-utils/.test modules/daisy202-utils/.install-doc : \
-	modules/daisy202-utils/src/test/resources/logback.xml \
-	modules/daisy202-utils/src/test/resources/dontworrybehappy/speechgen0001.smil \
-	modules/daisy202-utils/src/test/resources/dontworrybehappy/speechgen0006.smil \
-	modules/daisy202-utils/src/test/resources/dontworrybehappy/speechgen0007.smil \
-	modules/daisy202-utils/src/test/resources/dontworrybehappy/speechgen0004.smil \
-	modules/daisy202-utils/src/test/resources/dontworrybehappy/speechgen0003.mp3 \
-	modules/daisy202-utils/src/test/resources/dontworrybehappy/speechgen0002.mp3 \
-	modules/daisy202-utils/src/test/resources/dontworrybehappy/speechgen0001.mp3 \
-	modules/daisy202-utils/src/test/resources/dontworrybehappy/default.css \
-	modules/daisy202-utils/src/test/resources/dontworrybehappy/speechgen0005.mp3 \
-	modules/daisy202-utils/src/test/resources/dontworrybehappy/speechgen0004.mp3 \
-	modules/daisy202-utils/src/test/resources/dontworrybehappy/tpbnarrator_res.mp3 \
-	modules/daisy202-utils/src/test/resources/dontworrybehappy/speechgen0006.mp3 \
-	modules/daisy202-utils/src/test/resources/dontworrybehappy/speechgen0007.mp3 \
-	modules/daisy202-utils/src/test/resources/dontworrybehappy/speechgen0005.smil \
-	modules/daisy202-utils/src/test/resources/dontworrybehappy/speechgen0002.smil \
-	modules/daisy202-utils/src/test/resources/dontworrybehappy/speechgen0003.smil \
-	modules/daisy202-utils/src/test/resources/dontworrybehappy/content.html \
-	modules/daisy202-utils/src/test/resources/dontworrybehappy/ncc.html \
-	modules/daisy202-utils/src/test/resources/audio.wav \
-	modules/daisy202-utils/src/test/java/XProcSpecTest.java \
-	modules/daisy202-utils/src/test/xprocspec/test_fix-audio-file-order.xprocspec \
-	modules/daisy202-utils/src/test/xprocspec/test_daisy202-validator.script.xprocspec \
-	modules/daisy202-utils/src/test/xprocspec/test_audio-transcode.xprocspec \
-	modules/daisy202-utils/src/test/xprocspec/test_validate-ncc.xprocspec \
-	modules/daisy202-utils/src/test/xprocspec/test_load.xprocspec \
-	modules/daisy202-utils/src/test/xprocspec/test_daisy202-validator.xprocspec
-modules/daisy202-utils/.install-doc : \
-	modules/daisy202-utils/doc/daisy202-validator.md \
-	modules/daisy202-utils/doc/index.md \
-	modules/daisy202-utils/doc/daisy202-unscrambler.md \
-	modules/daisy202-utils/doc/daisy202-transcoder.md
 .make/mk/modules/daisy202-utils/sources.mk : \
 	modules/daisy202-utils/src \
 	modules/daisy202-utils/src/test \
@@ -81,5 +75,4 @@ modules/daisy202-utils/.install-doc : \
 	modules/daisy202-utils/src/main/resources/xml/schemas \
 	modules/daisy202-utils/src/main/resources/xml/schemas/d202 \
 	modules/daisy202-utils/src/main/resources/xml/schemas/relaxngcommon \
-	modules/daisy202-utils/src/main/resources/xml/xslt \
-	modules/daisy202-utils/doc
+	modules/daisy202-utils/src/main/resources/xml/xslt
