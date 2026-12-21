@@ -132,14 +132,14 @@
 <a class="jxr_linenumber" name="L123" href="#L123">123</a> 	<strong class="jxr_keyword">private</strong> Script[] scriptChain = <strong class="jxr_keyword">null</strong>;
 <a class="jxr_linenumber" name="L124" href="#L124">124</a> 
 <a class="jxr_linenumber" name="L125" href="#L125">125</a> 	@Override
-<a class="jxr_linenumber" name="L126" href="#L126">126</a> 	<strong class="jxr_keyword">public</strong> Script load() {
+<a class="jxr_linenumber" name="L126" href="#L126">126</a> 	<strong class="jxr_keyword">public</strong> Script load(Map&lt;String,String&gt; props) {
 <a class="jxr_linenumber" name="L127" href="#L127">127</a> 		<strong class="jxr_keyword">if</strong> (wordToDTBookService == <strong class="jxr_keyword">null</strong> || scriptServiceChain == <strong class="jxr_keyword">null</strong>)
 <a class="jxr_linenumber" name="L128" href="#L128">128</a> 			<strong class="jxr_keyword">throw</strong> <strong class="jxr_keyword">new</strong> IllegalStateException(); <em class="jxr_comment">// the ScriptService interface is supposed to be used only</em>
 <a class="jxr_linenumber" name="L129" href="#L129">129</a> 			                                   <em class="jxr_comment">// after ScriptServiceProvider/ getScripts() has been called</em>
 <a class="jxr_linenumber" name="L130" href="#L130">130</a> 		<strong class="jxr_keyword">boolean</strong> rebuildScript = false;
 <a class="jxr_linenumber" name="L131" href="#L131">131</a> 		<strong class="jxr_keyword">if</strong> (script == <strong class="jxr_keyword">null</strong>)
 <a class="jxr_linenumber" name="L132" href="#L132">132</a> 			rebuildScript = <strong class="jxr_keyword">true</strong>;
-<a class="jxr_linenumber" name="L133" href="#L133">133</a> 		Script wordToDTBook = wordToDTBookService.load();
+<a class="jxr_linenumber" name="L133" href="#L133">133</a> 		Script wordToDTBook = wordToDTBookService.load(props);
 <a class="jxr_linenumber" name="L134" href="#L134">134</a> 		<strong class="jxr_keyword">if</strong> (wordToDTBook != <strong class="jxr_keyword">this</strong>.wordToDTBook) {
 <a class="jxr_linenumber" name="L135" href="#L135">135</a> 			rebuildScript = <strong class="jxr_keyword">true</strong>;
 <a class="jxr_linenumber" name="L136" href="#L136">136</a> 			<strong class="jxr_keyword">this</strong>.wordToDTBook = wordToDTBook;
@@ -150,7 +150,7 @@
 <a class="jxr_linenumber" name="L141" href="#L141">141</a> 		<strong class="jxr_keyword">for</strong> (ScriptService&lt;?&gt; ss : scriptServiceChain) {
 <a class="jxr_linenumber" name="L142" href="#L142">142</a> 			<strong class="jxr_keyword">if</strong> (ss == <strong class="jxr_keyword">null</strong>)
 <a class="jxr_linenumber" name="L143" href="#L143">143</a> 				<strong class="jxr_keyword">throw</strong> <strong class="jxr_keyword">new</strong> IllegalStateException();
-<a class="jxr_linenumber" name="L144" href="#L144">144</a> 			Script s = ss.load();
+<a class="jxr_linenumber" name="L144" href="#L144">144</a> 			Script s = ss.load(props);
 <a class="jxr_linenumber" name="L145" href="#L145">145</a> 			<strong class="jxr_keyword">if</strong> (s != scriptChain[i]) {
 <a class="jxr_linenumber" name="L146" href="#L146">146</a> 				rebuildScript = <strong class="jxr_keyword">true</strong>;
 <a class="jxr_linenumber" name="L147" href="#L147">147</a> 				scriptChain[i] = s;

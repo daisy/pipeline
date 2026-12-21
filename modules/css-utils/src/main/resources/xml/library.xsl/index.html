@@ -194,5 +194,23 @@
 		&lt;/<span class="code-xml-element-prefix">xsl:</span><span class="code-xml-element-local-name">map</span>&gt;
 	&lt;/<span class="code-xml-element-prefix">xsl:</span><span class="code-xml-element-local-name">function</span>&gt;
 
+	&lt;<span class="code-xml-element-local-name">doc</span> <span class="code-xml-attribute-prefix">xmlns</span>=<span class="code-xml-attribute-value">"http://www.oxygenxml.com/ns/doc/xsl"</span>&gt;
+		&lt;<span class="code-xml-element-local-name">desc</span>&gt;
+			&lt;<span class="code-xml-element-local-name">p</span>&gt;Parse a speech CSS style sheet.&lt;/<span class="code-xml-element-local-name">p</span>&gt;
+			&lt;<span class="code-xml-element-local-name">p</span>&gt;The style sheet must be specified as a collection of zero or more attribute nodes. A
+			`tts:text-transform` attribute is parsed as a `@text-transform` rule. A `tts:before` or
+			`tts:after` attribute is parsed as the content property of a nested `::before` or
+			`::after` rule. A `tts:*` attribute with the name of a property is parsed as a property
+			declaration. `attr()` values in `content` properties are evaluated.&lt;/<span class="code-xml-element-local-name">p</span>&gt;
+			&lt;<span class="code-xml-element-local-name">p</span>&gt;The return value is an optional `InlineStyle` item.&lt;/<span class="code-xml-element-local-name">p</span>&gt;
+		&lt;/<span class="code-xml-element-local-name">desc</span>&gt;
+	&lt;/<span class="code-xml-element-local-name">doc</span>&gt;
+	&lt;<span class="code-xml-element-prefix">xsl:</span><span class="code-xml-element-local-name">function</span> <span class="code-xml-attribute-prefix">xmlns:</span><span class="code-xml-attribute-local-name">Style</span>=<span class="code-xml-attribute-value">"org.daisy.pipeline.css.speech.saxon.impl.SpeechCssStyleFunctionProvider$Style"</span> <span class="code-xml-attribute-local-name">name</span>=<span class="code-xml-attribute-value">"pf:css-speech-parse"</span> <span class="code-xml-attribute-local-name">as</span>=<span class="code-xml-attribute-value">"item()?"</span>&gt;
+		&lt;<span class="code-xml-element-prefix">xsl:</span><span class="code-xml-element-local-name">param</span> <span class="code-xml-attribute-local-name">name</span>=<span class="code-xml-attribute-value">"style"</span> <span class="code-xml-attribute-local-name">as</span>=<span class="code-xml-attribute-value">"attribute(*)*"</span>/&gt;
+		&lt;<span class="code-xml-element-prefix">xsl:</span><span class="code-xml-element-local-name">sequence</span> <span class="code-xml-attribute-local-name">select</span>=<span class="code-xml-attribute-value">"Style:parse($style)"</span>&gt;
+			
+		&lt;/<span class="code-xml-element-prefix">xsl:</span><span class="code-xml-element-local-name">sequence</span>&gt;
+	&lt;/<span class="code-xml-element-prefix">xsl:</span><span class="code-xml-element-local-name">function</span>&gt;
+
 &lt;/<span class="code-xml-element-prefix">xsl:</span><span class="code-xml-element-local-name">stylesheet</span>&gt;</div></body>
 </html>

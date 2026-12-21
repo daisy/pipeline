@@ -25,7 +25,7 @@
 <a class="jxr_linenumber" name="L16" href="#L16">16</a>  <strong class="jxr_keyword">public</strong> <strong class="jxr_keyword">class</strong> <a href="/pipeline/modules/tts-common/src/main/java/org/daisy/pipeline/tts/config/DynamicPropertiesExtension.html">DynamicPropertiesExtension</a> <strong class="jxr_keyword">implements</strong> ConfigReader.Extension {
 <a class="jxr_linenumber" name="L17" href="#L17">17</a>  
 <a class="jxr_linenumber" name="L18" href="#L18">18</a>  	<strong class="jxr_keyword">private</strong> <strong class="jxr_keyword">static</strong> <strong class="jxr_keyword">final</strong> Logger logger = LoggerFactory.getLogger(VoiceConfigExtension.<strong class="jxr_keyword">class</strong>);
-<a class="jxr_linenumber" name="L19" href="#L19">19</a>  	<strong class="jxr_keyword">private</strong> <strong class="jxr_keyword">static</strong> <strong class="jxr_keyword">final</strong> String HOST_PROTECTION_PROPERTY = Properties.getProperty(<span class="jxr_string">"org.daisy.pipeline.tts.host.protection"</span>, <span class="jxr_string">"true"</span>);
+<a class="jxr_linenumber" name="L19" href="#L19">19</a>  	<strong class="jxr_keyword">private</strong> <strong class="jxr_keyword">static</strong> <strong class="jxr_keyword">final</strong> String HOST_PROTECTION_PROPERTY = Properties.getGlobalProperty(<span class="jxr_string">"org.daisy.pipeline.tts.host.protection"</span>, <span class="jxr_string">"true"</span>);
 <a class="jxr_linenumber" name="L20" href="#L20">20</a>  
 <a class="jxr_linenumber" name="L21" href="#L21">21</a>  	<strong class="jxr_keyword">private</strong> Map&lt;String,String&gt; props = <strong class="jxr_keyword">new</strong> HashMap&lt;&gt;();
 <a class="jxr_linenumber" name="L22" href="#L22">22</a>  

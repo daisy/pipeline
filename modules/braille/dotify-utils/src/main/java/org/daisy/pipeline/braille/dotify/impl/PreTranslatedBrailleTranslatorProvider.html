@@ -47,58 +47,61 @@
 <a class="jxr_linenumber" name="L38" href="#L38">38</a>  		String brailleCharset = q.containsKey(<span class="jxr_string">"braille-charset"</span>)
 <a class="jxr_linenumber" name="L39" href="#L39">39</a>  			? q.removeOnly(<span class="jxr_string">"braille-charset"</span>).getValue().get()
 <a class="jxr_linenumber" name="L40" href="#L40">40</a>  			: <strong class="jxr_keyword">null</strong>;
-<a class="jxr_linenumber" name="L41" href="#L41">41</a>  		<strong class="jxr_keyword">boolean</strong> isPreTranslatedQuery = false; {
-<a class="jxr_linenumber" name="L42" href="#L42">42</a>  			<strong class="jxr_keyword">for</strong> (Query.Feature f : q) {
-<a class="jxr_linenumber" name="L43" href="#L43">43</a>  				String key = f.getKey();
-<a class="jxr_linenumber" name="L44" href="#L44">44</a>  				String val = f.getValue().orElse(<strong class="jxr_keyword">null</strong>);
-<a class="jxr_linenumber" name="L45" href="#L45">45</a>  				<strong class="jxr_keyword">if</strong> (<span class="jxr_string">"input"</span>.equals(key)) {
-<a class="jxr_linenumber" name="L46" href="#L46">46</a>  					<strong class="jxr_keyword">if</strong> (<span class="jxr_string">"braille"</span>.equals(val))
-<a class="jxr_linenumber" name="L47" href="#L47">47</a>  						isPreTranslatedQuery = <strong class="jxr_keyword">true</strong>;
-<a class="jxr_linenumber" name="L48" href="#L48">48</a>  					<strong class="jxr_keyword">else</strong> <strong class="jxr_keyword">if</strong> (!<span class="jxr_string">"text-css"</span>.equals(val)) {
-<a class="jxr_linenumber" name="L49" href="#L49">49</a>  						isPreTranslatedQuery = false;
-<a class="jxr_linenumber" name="L50" href="#L50">50</a>  						<strong class="jxr_keyword">break</strong>; }}
-<a class="jxr_linenumber" name="L51" href="#L51">51</a>  				<strong class="jxr_keyword">else</strong> <strong class="jxr_keyword">if</strong> (<span class="jxr_string">"output"</span>.equals(key)) {
-<a class="jxr_linenumber" name="L52" href="#L52">52</a>  					<strong class="jxr_keyword">if</strong> (!<span class="jxr_string">"braille"</span>.equals(val)) {
-<a class="jxr_linenumber" name="L53" href="#L53">53</a>  						isPreTranslatedQuery = false;
-<a class="jxr_linenumber" name="L54" href="#L54">54</a>  						<strong class="jxr_keyword">break</strong>; }}
-<a class="jxr_linenumber" name="L55" href="#L55">55</a>  				<strong class="jxr_keyword">else</strong> <strong class="jxr_keyword">if</strong> (<span class="jxr_string">"document-locale"</span>.equals(key) &amp;&amp; val != <strong class="jxr_keyword">null</strong> &amp;&amp; !isPreTranslatedQuery) {
-<a class="jxr_linenumber" name="L56" href="#L56">56</a>  					<strong class="jxr_keyword">try</strong> {
-<a class="jxr_linenumber" name="L57" href="#L57">57</a>  						<strong class="jxr_keyword">if</strong> (<span class="jxr_string">"Brai"</span>.equals(parseLocale(val).getScript()))
-<a class="jxr_linenumber" name="L58" href="#L58">58</a>  							isPreTranslatedQuery = <strong class="jxr_keyword">true</strong>; }
-<a class="jxr_linenumber" name="L59" href="#L59">59</a>  					<strong class="jxr_keyword">catch</strong> (IllegalArgumentException e) {}}
-<a class="jxr_linenumber" name="L60" href="#L60">60</a>  				<strong class="jxr_keyword">else</strong> {
-<a class="jxr_linenumber" name="L61" href="#L61">61</a>  					isPreTranslatedQuery = false;
-<a class="jxr_linenumber" name="L62" href="#L62">62</a>  					<strong class="jxr_keyword">break</strong>; }}}
-<a class="jxr_linenumber" name="L63" href="#L63">63</a>  		<strong class="jxr_keyword">if</strong> (isPreTranslatedQuery) {
-<a class="jxr_linenumber" name="L64" href="#L64">64</a>  			<strong class="jxr_keyword">try</strong> {
-<a class="jxr_linenumber" name="L65" href="#L65">65</a>  				<strong class="jxr_keyword">return</strong> AbstractTransformProvider.util.Iterables.of(
-<a class="jxr_linenumber" name="L66" href="#L66">66</a>  					<strong class="jxr_keyword">new</strong> UnityBrailleTranslator(
-<a class="jxr_linenumber" name="L67" href="#L67">67</a>  						brailleCharset != <strong class="jxr_keyword">null</strong>
-<a class="jxr_linenumber" name="L68" href="#L68">68</a>  							? tableRegistry.get(mutableQuery().add(<span class="jxr_string">"id"</span>, brailleCharset))
-<a class="jxr_linenumber" name="L69" href="#L69">69</a>  							               .iterator().next()
-<a class="jxr_linenumber" name="L70" href="#L70">70</a>  							               .newBrailleConverter()
-<a class="jxr_linenumber" name="L71" href="#L71">71</a>  							: <strong class="jxr_keyword">null</strong>,
-<a class="jxr_linenumber" name="L72" href="#L72">72</a>  						<strong class="jxr_keyword">true</strong>));
-<a class="jxr_linenumber" name="L73" href="#L73">73</a>  			} <strong class="jxr_keyword">catch</strong> (NoSuchElementException e) {
-<a class="jxr_linenumber" name="L74" href="#L74">74</a>  				<em class="jxr_comment">// should not happen</em>
-<a class="jxr_linenumber" name="L75" href="#L75">75</a>  			}
-<a class="jxr_linenumber" name="L76" href="#L76">76</a>  		}
-<a class="jxr_linenumber" name="L77" href="#L77">77</a>  		<strong class="jxr_keyword">return</strong> AbstractTransformProvider.util.Iterables.&lt;BrailleTranslator&gt;empty();
-<a class="jxr_linenumber" name="L78" href="#L78">78</a>  	}
-<a class="jxr_linenumber" name="L79" href="#L79">79</a>  
-<a class="jxr_linenumber" name="L80" href="#L80">80</a>  	<strong class="jxr_keyword">private</strong> TableRegistry tableRegistry;
-<a class="jxr_linenumber" name="L81" href="#L81">81</a>  
-<a class="jxr_linenumber" name="L82" href="#L82">82</a>  	@Reference(
-<a class="jxr_linenumber" name="L83" href="#L83">83</a>  		name = <span class="jxr_string">"TableRegistry"</span>,
-<a class="jxr_linenumber" name="L84" href="#L84">84</a>  		unbind = <span class="jxr_string">"-"</span>,
-<a class="jxr_linenumber" name="L85" href="#L85">85</a>  		service = TableRegistry.<strong class="jxr_keyword">class</strong>,
-<a class="jxr_linenumber" name="L86" href="#L86">86</a>  		cardinality = ReferenceCardinality.MANDATORY,
-<a class="jxr_linenumber" name="L87" href="#L87">87</a>  		policy = ReferencePolicy.STATIC
-<a class="jxr_linenumber" name="L88" href="#L88">88</a>  	)
-<a class="jxr_linenumber" name="L89" href="#L89">89</a>  	<strong class="jxr_keyword">protected</strong> <strong class="jxr_keyword">void</strong> bindTableRegistry(TableRegistry registry) {
-<a class="jxr_linenumber" name="L90" href="#L90">90</a>  		tableRegistry = registry;
-<a class="jxr_linenumber" name="L91" href="#L91">91</a>  	}
-<a class="jxr_linenumber" name="L92" href="#L92">92</a>  }
+<a class="jxr_linenumber" name="L41" href="#L41">41</a>  		<strong class="jxr_keyword">boolean</strong> useBrailleCharsetForInput = q.containsKey(<span class="jxr_string">"use-braille-charset-for-input"</span>)
+<a class="jxr_linenumber" name="L42" href="#L42">42</a>  			? q.removeOnly(<span class="jxr_string">"use-braille-charset-for-input"</span>).getValue().orElse(<span class="jxr_string">"true"</span>).equalsIgnoreCase(<span class="jxr_string">"true"</span>)
+<a class="jxr_linenumber" name="L43" href="#L43">43</a>  			: <strong class="jxr_keyword">true</strong>;
+<a class="jxr_linenumber" name="L44" href="#L44">44</a>  		<strong class="jxr_keyword">boolean</strong> isPreTranslatedQuery = false; {
+<a class="jxr_linenumber" name="L45" href="#L45">45</a>  			<strong class="jxr_keyword">for</strong> (Query.Feature f : q) {
+<a class="jxr_linenumber" name="L46" href="#L46">46</a>  				String key = f.getKey();
+<a class="jxr_linenumber" name="L47" href="#L47">47</a>  				String val = f.getValue().orElse(<strong class="jxr_keyword">null</strong>);
+<a class="jxr_linenumber" name="L48" href="#L48">48</a>  				<strong class="jxr_keyword">if</strong> (<span class="jxr_string">"input"</span>.equals(key)) {
+<a class="jxr_linenumber" name="L49" href="#L49">49</a>  					<strong class="jxr_keyword">if</strong> (<span class="jxr_string">"braille"</span>.equals(val))
+<a class="jxr_linenumber" name="L50" href="#L50">50</a>  						isPreTranslatedQuery = <strong class="jxr_keyword">true</strong>;
+<a class="jxr_linenumber" name="L51" href="#L51">51</a>  					<strong class="jxr_keyword">else</strong> <strong class="jxr_keyword">if</strong> (!<span class="jxr_string">"text-css"</span>.equals(val)) {
+<a class="jxr_linenumber" name="L52" href="#L52">52</a>  						isPreTranslatedQuery = false;
+<a class="jxr_linenumber" name="L53" href="#L53">53</a>  						<strong class="jxr_keyword">break</strong>; }}
+<a class="jxr_linenumber" name="L54" href="#L54">54</a>  				<strong class="jxr_keyword">else</strong> <strong class="jxr_keyword">if</strong> (<span class="jxr_string">"output"</span>.equals(key)) {
+<a class="jxr_linenumber" name="L55" href="#L55">55</a>  					<strong class="jxr_keyword">if</strong> (!<span class="jxr_string">"braille"</span>.equals(val)) {
+<a class="jxr_linenumber" name="L56" href="#L56">56</a>  						isPreTranslatedQuery = false;
+<a class="jxr_linenumber" name="L57" href="#L57">57</a>  						<strong class="jxr_keyword">break</strong>; }}
+<a class="jxr_linenumber" name="L58" href="#L58">58</a>  				<strong class="jxr_keyword">else</strong> <strong class="jxr_keyword">if</strong> (<span class="jxr_string">"document-locale"</span>.equals(key) &amp;&amp; val != <strong class="jxr_keyword">null</strong> &amp;&amp; !isPreTranslatedQuery) {
+<a class="jxr_linenumber" name="L59" href="#L59">59</a>  					<strong class="jxr_keyword">try</strong> {
+<a class="jxr_linenumber" name="L60" href="#L60">60</a>  						<strong class="jxr_keyword">if</strong> (<span class="jxr_string">"Brai"</span>.equals(parseLocale(val).getScript()))
+<a class="jxr_linenumber" name="L61" href="#L61">61</a>  							isPreTranslatedQuery = <strong class="jxr_keyword">true</strong>; }
+<a class="jxr_linenumber" name="L62" href="#L62">62</a>  					<strong class="jxr_keyword">catch</strong> (IllegalArgumentException e) {}}
+<a class="jxr_linenumber" name="L63" href="#L63">63</a>  				<strong class="jxr_keyword">else</strong> {
+<a class="jxr_linenumber" name="L64" href="#L64">64</a>  					isPreTranslatedQuery = false;
+<a class="jxr_linenumber" name="L65" href="#L65">65</a>  					<strong class="jxr_keyword">break</strong>; }}}
+<a class="jxr_linenumber" name="L66" href="#L66">66</a>  		<strong class="jxr_keyword">if</strong> (isPreTranslatedQuery) {
+<a class="jxr_linenumber" name="L67" href="#L67">67</a>  			<strong class="jxr_keyword">try</strong> {
+<a class="jxr_linenumber" name="L68" href="#L68">68</a>  				<strong class="jxr_keyword">return</strong> AbstractTransformProvider.util.Iterables.of(
+<a class="jxr_linenumber" name="L69" href="#L69">69</a>  					<strong class="jxr_keyword">new</strong> UnityBrailleTranslator(
+<a class="jxr_linenumber" name="L70" href="#L70">70</a>  						brailleCharset != <strong class="jxr_keyword">null</strong>
+<a class="jxr_linenumber" name="L71" href="#L71">71</a>  							? tableRegistry.get(mutableQuery().add(<span class="jxr_string">"id"</span>, brailleCharset))
+<a class="jxr_linenumber" name="L72" href="#L72">72</a>  							               .iterator().next()
+<a class="jxr_linenumber" name="L73" href="#L73">73</a>  							               .newBrailleConverter()
+<a class="jxr_linenumber" name="L74" href="#L74">74</a>  							: <strong class="jxr_keyword">null</strong>,
+<a class="jxr_linenumber" name="L75" href="#L75">75</a>  						useBrailleCharsetForInput));
+<a class="jxr_linenumber" name="L76" href="#L76">76</a>  			} <strong class="jxr_keyword">catch</strong> (NoSuchElementException e) {
+<a class="jxr_linenumber" name="L77" href="#L77">77</a>  				<em class="jxr_comment">// should not happen</em>
+<a class="jxr_linenumber" name="L78" href="#L78">78</a>  			}
+<a class="jxr_linenumber" name="L79" href="#L79">79</a>  		}
+<a class="jxr_linenumber" name="L80" href="#L80">80</a>  		<strong class="jxr_keyword">return</strong> AbstractTransformProvider.util.Iterables.&lt;BrailleTranslator&gt;empty();
+<a class="jxr_linenumber" name="L81" href="#L81">81</a>  	}
+<a class="jxr_linenumber" name="L82" href="#L82">82</a>  
+<a class="jxr_linenumber" name="L83" href="#L83">83</a>  	<strong class="jxr_keyword">private</strong> TableRegistry tableRegistry;
+<a class="jxr_linenumber" name="L84" href="#L84">84</a>  
+<a class="jxr_linenumber" name="L85" href="#L85">85</a>  	@Reference(
+<a class="jxr_linenumber" name="L86" href="#L86">86</a>  		name = <span class="jxr_string">"TableRegistry"</span>,
+<a class="jxr_linenumber" name="L87" href="#L87">87</a>  		unbind = <span class="jxr_string">"-"</span>,
+<a class="jxr_linenumber" name="L88" href="#L88">88</a>  		service = TableRegistry.<strong class="jxr_keyword">class</strong>,
+<a class="jxr_linenumber" name="L89" href="#L89">89</a>  		cardinality = ReferenceCardinality.MANDATORY,
+<a class="jxr_linenumber" name="L90" href="#L90">90</a>  		policy = ReferencePolicy.STATIC
+<a class="jxr_linenumber" name="L91" href="#L91">91</a>  	)
+<a class="jxr_linenumber" name="L92" href="#L92">92</a>  	<strong class="jxr_keyword">protected</strong> <strong class="jxr_keyword">void</strong> bindTableRegistry(TableRegistry registry) {
+<a class="jxr_linenumber" name="L93" href="#L93">93</a>  		tableRegistry = registry;
+<a class="jxr_linenumber" name="L94" href="#L94">94</a>  	}
+<a class="jxr_linenumber" name="L95" href="#L95">95</a>  }
 </pre>
 <hr>
 <div id="footer">Copyright © 2010–2026 <a href="http://www.daisy.org/" class="external-link" target="_blank">The DAISY Consortium</a>. All rights reserved.</div>
