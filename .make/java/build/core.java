@@ -319,12 +319,12 @@ public class core {
 		 */
 		if (System.getenv("FULL_BUILD") != null)
 			return ModificationType.MINOR;
-		String pom = new File(module, "pom.xml").toString();
-		String mainDir = new File(module, "src/main").toString();
-		String docDir = new File(module, "doc").toString();
+		String pom = new File(module, "pom.xml").toString().replace('\\', '/');
+		String mainDir = new File(module, "src/main").toString().replace('\\', '/');
+		String docDir = new File(module, "doc").toString().replace('\\', '/');
 		ModificationType modified = null;
 		// check for uncommitted changes
-		if (captureOutput(_x -> {}, "git", "diff-index", "--quiet", "HEAD", "--", mainDir) != 0)
+		if (captureOutput(_x -> {}, "git", "diff-index", "--quiet", "HEAD", "--", mainDir, docDir) != 0)
 			modified = ModificationType.PATCH; // might be a minor or major change, but we don't know yet
 		// check for committed changes
 		String currentVersion = getMavenCoords(module).v;
@@ -357,7 +357,9 @@ public class core {
 						break;
 					todo.addAll(todoSubrepo);
 					todoSubrepo.clear();
-					module = new File(module.toString().substring(subrepo.length() + 1));
+					module = module.toString().length() > subrepo.length()
+						? new File(module.toString().substring(subrepo.length() + 1))
+						: new File(".");
 					pom = pom.substring(subrepo.length() + 1);
 					mainDir = mainDir.substring(subrepo.length() + 1);
 					docDir = docDir.substring(subrepo.length() + 1);
