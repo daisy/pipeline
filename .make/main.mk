@@ -339,7 +339,6 @@ $(TARGET_DIR)/state/%/modified-since-release_ : %/pom.xml
 
 # this recipe is executed only when prerequisites have changed
 # the purpose of the isOutOfDate() is for making "make -B" not affect this rule (to speed thing up)
-$(TARGET_DIR)/effective-pom.xml : export JAVA_REPL_PORT =
 $(TARGET_DIR)/effective-pom.xml : poms | $(MVN_SETTINGS) $(TARGET_DIR)/state/properties
 	File optimizedDir = new File("$(TARGET_DIR)/optimized"); \
 	List<String> modules = new ArrayList<>(); { \
@@ -459,7 +458,10 @@ $(TARGET_DIR)/gradle-settings/conf/settings.xml : $(MVN_SETTINGS)
 # FIXME: specifying "--debug" option breaks this code
 # - passing "MAKEFLAGS=" does not fix it for some reason, and also has unwanted side effects
 # - passing "--debug=no" to the sub-make would be a solution but not all versions of make support it
-.SECONDARY : .group-eval
+# clear JAVA_REPL_PORT because evaluated build commands may be interactive, notably zip-mac in
+# assembly/Makefile which uses prompt()
+# (the impact is small because build commands are few and inherently slow, and therefore not part of
+# the critical path)
 .group-eval : export JAVA_REPL_PORT =
 .group-eval :
 ifndef SKIP_GROUP_EVAL_TARGET
