@@ -50,7 +50,11 @@ export ROOT_DIR MY_DIR TARGET_DIR MVN_SETTINGS MVN_PROPERTIES MVN_LOG MVN_RELEAS
 export MAKECMDGOALS
 # MAKEFLAGS exported by default
 
-# REPL server can be spawned after the latest environment variable export
+# Daemon can be spawned after the latest environment variable export
+# Override the default idle timeout of 10s so the daemon survives through the build
+# (effective-pom.xml generation + XSLT can take >10s, causing the daemon to die before recipes
+# start)
+export JAVA_REPL_KILL_AFTER_IDLE := 60
 export JAVA_REPL_PORT := $(shell --spawn-repl-server)
 
 eval-java = $(ROOT_DIR)/$(SHELL) $(call quote-for-bash,$1)
