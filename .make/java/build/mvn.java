@@ -177,6 +177,11 @@ public class mvn {
 			exit(rv);
 	}
 
+	public static String locationInRepo(String g, String a, String v, String t, String cl) {
+		return "$(MVN_LOCAL_REPOSITORY)/" + g.replace('.', '/') + "/" + a + "/" + v
+		       + "/" + a + "-" + v + (cl != null ? "-" + cl : "") + "." + t;
+	}
+
 	// remove one level of quotes
 	private static String unquote(String quoted) {
 		StringBuilder unquoted = new StringBuilder();

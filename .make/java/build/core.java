@@ -602,44 +602,8 @@ public class core {
 		return relativizedPath;
 	}
 
-	public static void computeMavenDeps(File effectivePom, File gradlePom, File outputBaseDir, String outputFileName)
-			throws IOException, InterruptedException, XPathExpressionException, SystemExit {
-
-		String MY_DIR = System.getenv("MY_DIR");
-		Map<String,String> modules = new HashMap<>(); {
-			traverseModules(
-				new File("."),
-				(module, isAggregator) -> {
-					if (!isAggregator)
-						try {
-							mvn.Coords gav = getMavenCoords(module);
-							modules.put(gav.g + ":" + gav.a,
-							            module.toString().replace('\\', '/')); }
-						catch (IOException|XPathExpressionException e) {
-							throw new RuntimeException(e); }}); }
-		for (String m : modules.values())
-			rm(new File(new File(outputBaseDir, m), outputFileName));
-		if (
-			xslt(
-				effectivePom,
-				null,
-				new File(MY_DIR + "/make-maven-deps.mk.xsl"),
-				"root-dir", System.getenv("ROOT_DIR"),
-				"gradle-pom", gradlePom.getPath().replace('\\', '/'),
-				"module", ".",
-				"release-dirs", glob("[!.]**/.gitrepo").stream()
-				                                       .map(f -> f.getParentFile())
-				                                       .filter(f -> new File(f, "bom/pom.xml").exists())
-				                                       .map(f -> f.toString().replace('\\', '/'))
-				                                       .collect(Collectors.toList()),
-				"source-modules", modules,
-				"output-basedir", outputBaseDir.getPath().replace('\\', '/'),
-				"output-filename", outputFileName,
-				"verbose", System.getenv("VERBOSE") != null
-			) != 0) {
-			for (String m : modules.values())
-				rm(new File(new File(outputBaseDir, m), outputFileName));
-		};
+	public static void computeMavenDeps(File effectivePom, File gradlePom, File outputBaseDir, String outputFileName) throws Exception {
+		mavenDeps.generate(effectivePom, gradlePom, outputBaseDir, outputFileName);
 	}
 
 	public static void computeGradleDeps(String module, File outputBaseDir, String outputFileName) throws IOException, XPathExpressionException {
