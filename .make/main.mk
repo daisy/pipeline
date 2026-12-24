@@ -16,7 +16,8 @@ CLASSPATH := $(shell                                                            
     List<File> javaFiles = glob(javaDir.getPath().replace("\\", "/") +  "/{*.java,**/*.java}");   \
     if (javaFiles.stream().anyMatch(                                                              \
         javaFile -> {                                                                             \
-            File classFile = new File(javaFile.getPath().replace(".java", ".class"));             \
+            String rel = javaDir.toPath().relativize(javaFile.toPath()).toString();               \
+            File classFile = new File(classPath, rel.replace(".java", ".class"));                 \
             return (!classFile.exists()                                                           \
                     || javaFile.lastModified() > classFile.lastModified()); })) {                 \
         String javac = getOS() == OS.WINDOWS ? "javac.exe" : "javac";                             \
