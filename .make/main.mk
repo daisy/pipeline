@@ -51,9 +51,7 @@ export MAKECMDGOALS
 # MAKEFLAGS exported by default
 
 # REPL server can be spawned after the latest environment variable export
-ifneq ($(OS), WINDOWS)
 export JAVA_REPL_PORT := $(shell --spawn-repl-server)
-endif
 
 eval-java = $(ROOT_DIR)/$(SHELL) $(call quote-for-bash,$1)
 
@@ -458,9 +456,7 @@ $(TARGET_DIR)/gradle-settings/conf/settings.xml : $(MVN_SETTINGS)
 # - passing "MAKEFLAGS=" does not fix it for some reason, and also has unwanted side effects
 # - passing "--debug=no" to the sub-make would be a solution but not all versions of make support it
 .SECONDARY : .group-eval
-ifneq ($(OS), WINDOWS)
 .group-eval : export JAVA_REPL_PORT =
-endif
 .group-eval :
 ifndef SKIP_GROUP_EVAL_TARGET
 	List<String> commands = new ArrayList<>(); \
