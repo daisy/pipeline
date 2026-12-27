@@ -364,6 +364,70 @@ public class core {
 	private static Map<String,List<String>> parentCommits = new HashMap<>();
 	private static Map<String,String> subrepoCommits = new HashMap<>();
 	private static Map<String,String> commitMessages = new HashMap<>();
+	private static boolean cachesPrePopulated = false;
+
+	/**
+	 * Pre-populate parentCommits, commitMessages and diffTreeCache in bulk
+	 * so that isModifiedSinceLastRelease() finds data in cache instead of
+	 * spawning per-commit subprocesses.
+	 */
+	public static void prePopulateCaches() throws IOException, InterruptedException {
+		if (cachesPrePopulated) return;
+		cachesPrePopulated = true;
+		// all parent relationships in one call
+		captureOutput(
+			line -> {
+				String[] parts = line.trim().split("\\s+");
+				if (parts.length >= 1 && !parts[0].isEmpty()) {
+					List<String> parents = new ArrayList<>();
+					for (int i = 1; i < parts.length; i++)
+						parents.add(parts[i]);
+					parentCommits.put(parts[0], parents);
+				}
+			},
+			"git", "rev-list", "--parents", "--all"
+		);
+		// all commit messages in one call
+		StringBuilder[] currentMessage = {null};
+		String[] currentCommit = {null};
+		captureOutput(
+			line -> {
+				if (line.startsWith("COMMIT_BOUNDARY ") && line.length() >= 56) {
+					if (currentCommit[0] != null)
+						commitMessages.put(currentCommit[0], currentMessage[0].toString());
+					currentCommit[0] = line.substring(16);
+					currentMessage[0] = new StringBuilder();
+				} else if (currentMessage[0] != null) {
+					currentMessage[0].append(line).append('\n');
+				}
+			},
+			"git", "log", "--format=COMMIT_BOUNDARY %H%n%B", "--all"
+		);
+		if (currentCommit[0] != null)
+			commitMessages.put(currentCommit[0], currentMessage[0].toString());
+		// changed files for HEAD history (subrepo branches lazy-load)
+		String[] dtCommit = {null};
+		String[] dtParent = {null};
+		List<String>[] dtFiles = new List[]{null};
+		captureOutput(
+			line -> {
+				if (line.startsWith("DIFF_BOUNDARY ")) {
+					if (dtCommit[0] != null && dtParent[0] != null)
+						diffTreeCache.put(dtParent[0] + " " + dtCommit[0], dtFiles[0]);
+					String rest = line.substring(14);
+					String[] hashes = rest.split(" ");
+					dtCommit[0] = hashes[0];
+					dtParent[0] = hashes.length > 1 ? hashes[1] : null;
+					dtFiles[0] = new ArrayList<>();
+				} else if (!line.isEmpty() && dtFiles[0] != null) {
+					dtFiles[0].add(line.replace('\\', '/'));
+				}
+			},
+			"git", "log", "--format=DIFF_BOUNDARY %H %P", "--name-only", "HEAD"
+		);
+		if (dtCommit[0] != null && dtParent[0] != null)
+			diffTreeCache.put(dtParent[0] + " " + dtCommit[0], dtFiles[0]);
+	}
 
 	/**
 	 * @return a {@code ModificationType}, or {@code null} if there are no modifications
@@ -379,6 +443,7 @@ public class core {
 		 */
 		if (System.getenv("FULL_BUILD") != null)
 			return ModificationType.MINOR;
+		prePopulateCaches();
 		String pom = new File(module, "pom.xml").toString().replace('\\', '/');
 		String mainDir = new File(module, "src/main").toString().replace('\\', '/');
 		String docDir = new File(module, "doc").toString().replace('\\', '/');
