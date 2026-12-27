@@ -71,6 +71,7 @@ include $(shell for (String f : "$(addsuffix /sources.mk,$(addprefix $(MY_DIR)/m
 else
 -include $(addsuffix /sources.mk,$(addprefix $(MY_DIR)/mk/,$(MODULES)))
 -include $(addsuffix /deps.mk,$(addprefix $(MY_DIR)/mk/,$(MODULES) $(MAVEN_AGGREGATORS)))
+-include $(addsuffix /optimize.mk,$(addprefix $(TARGET_DIR)/mk/,$(filter framework/% modules/%,$(MAVEN_MODULES))))
 endif
 
 ifndef FIXED_BUILD
@@ -129,21 +130,6 @@ $(MY_DIR)/mk/maven.mk : $(TARGET_DIR)/effective-settings.xml
 			s.println("poms : $$(TARGET_DIR)/optimized/" + m + "/pom.xml"); \
 		for (String m : modules) \
 			s.println("poms : " + m + "/pom.xml"); \
-		for (String m : boms) { \
-			/* assuming there is an aggregator pom one level up */ \
-			String optimized = "$$(TARGET_DIR)/optimized/" + m + "/pom.xml"; \
-			try { \
-				traverseModules( \
-					new File(m).getParentFile(), \
-					(mm, aggr) -> { \
-						if (!aggr && !"bom".equals(mm.getName())) { \
-							/* assume that all modules are in the BOM */ \
-							s.println(optimized + " : $$(TARGET_DIR)/state/" + mm.toString().replace('\\', '/') \
-							          + "/modified-since-release"); }}); \
-			} catch (javax.xml.xpath.XPathExpressionException e) { \
-				throw new RuntimeException(e); \
-			} \
-		} \
 		/* maven.mk should not be updated when optimized POMs change, only when the originals change */ \
 		for (String m : aggregators) \
 			s.println("$$(MY_DIR)/mk/maven.mk : " + m + "/pom.xml"); \
@@ -202,7 +188,7 @@ $(addsuffix /sources.mk,$(addprefix $(MY_DIR)/mk/,$(MAVEN_MODULES))) : $(MY_DIR)
 						String targets = String.format("%s/.test %s/.install", module, module); \
 						if (isJar) \
 							targets += String.format(" %s/.install-doc", module); \
-						targets += String.format(" $$(TARGET_DIR)/state/%s/modified-since-release_", module); \
+						targets += String.format(" $$(TARGET_DIR)/mk/%s/optimize.mk", module); \
 						s.print(targets + " :"); \
 						for (String p : mainSourceFiles) s.print(" \\\n\t" + p.replace("$$", "$$$$")); \
 						s.println(); \
@@ -315,27 +301,30 @@ $(addsuffix /sources.mk,$(addprefix $(MY_DIR)/mk/,$(GRADLE_MODULES))) : $(GRADLE
 $(MY_DIR)/pom/% : $(TARGET_DIR)/optimized/%
 	+$(EVAL) mkdirs("$(dir $@)"); rm("$@"); cp("$<", "$@");
 
+$(TARGET_DIR)/mk/%/optimize.mk : %/pom.xml
+	mkdirs("$(dir $@)"); \
+	try (PrintStream s = new PrintStream(new FileOutputStream("$@"))) { \
+		s.println("$*/MODIFICATION_STATE := " + isModifiedSinceLastRelease(new File("$<").getParentFile())); \
+		s.println("# source module compile dependencies (non-transitive, not restricted to snapshot)"); \
+		s.println("$*/COMPILE_DEPS := " + computeCompileDeps(new File("$<").getParentFile())); \
+	}
+
+OPTIMIZED_VERSION = \
+	$(if $(filter null,$($1/MODIFICATION_STATE)),\
+		$(if $(filter major,$(foreach d,$($1/COMPILE_DEPS),$($d/MODIFICATION_STATE))),\
+			$($1/VERSION),\
+			$($1/RELEASED_VERSION)),\
+		$($1/VERSION))
+
 $(TARGET_DIR)/optimized/%/pom.xml : %/pom.xml
 	mkdirs("$(dir $@)"); \
-	optimizePom(new File("$<"), new File("$@"));
+	optimizePom(new File("$<"), new File("$@"), \
+	            "$(foreach m,$(MAVEN_MODULES),$(if $(filter $(call OPTIMIZED_VERSION,$(m)),$($m/VERSION)),,$(m)))");
 
-# updateFileIfChanged() causes a rule to be executed over and over as long as the target is not
-# updated, so do the real work in modified-since-release_ rules
-$(TARGET_DIR)/state/%/modified-since-release : $(TARGET_DIR)/state/%/modified-since-release_
-	try (OutputStream s = updateFileIfChanged("$@")) { \
-		new PrintStream(s).print(slurp(new File("$<"))); }
+.PHONY : FORCE
+$(TARGET_DIR)/optimized/framework/bom/pom.xml : FORCE
+$(TARGET_DIR)/optimized/modules/bom/pom.xml : FORCE
 
-# the rule below is needed for when deps.mk have not been generated yet
-# the rule does not really do anything because it is intended to be overridden
-# by setting the modified state to "patch" (rather than "null") we ensure the
-# deps.mk rules are executed in the right order, and avoid an extra iteration
-# note that because this is an implicit rule, the target files will be deleted
-# (see https://www.gnu.org/software/make/manual/html_node/Chained-Rules.html)
-# the files created by the corresponding rules from deps.mk are not deleted
-$(TARGET_DIR)/state/%/modified-since-release_ : %/pom.xml
-	mkdirs("$(dir $@)"); \
-	try (OutputStream s = new FileOutputStream("$@")) { \
-		new PrintStream(s).print(ModificationType.PATCH.toString()); }
 
 # this recipe is executed only when prerequisites have changed
 # the purpose of the isOutOfDate() is for making "make -B" not affect this rule (to speed thing up)

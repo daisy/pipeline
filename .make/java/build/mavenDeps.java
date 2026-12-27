@@ -171,6 +171,21 @@ public class mavenDeps {
 		// generate makefile text
 		StringBuilder mk = new StringBuilder();
 		mk.append(dn).append("VERSION := ").append(version).append('\n');
+		String releasedVersion = version;
+		if (version.endsWith("-SNAPSHOT")) {
+			String base = version.substring(0, version.length() - "-SNAPSHOT".length());
+			String[] vParts = base.split("\\.");
+			if (vParts.length > 0) {
+				try {
+					int patch = Integer.parseInt(vParts[vParts.length - 1]);
+					if (patch > 0) {
+						vParts[vParts.length - 1] = String.valueOf(patch - 1);
+						releasedVersion = String.join(".", vParts);
+					}
+				} catch (NumberFormatException e) {}
+			}
+			mk.append(dn).append("RELEASED_VERSION := ").append(releasedVersion).append('\n');
+		}
 		mk.append('\n');
 		if (isAgg) {
 			mk.append(".SECONDARY : ").append(dn).append(".install\n");
@@ -190,49 +205,9 @@ public class mavenDeps {
 			}
 			mk.append('\n');
 		} else {
-			Set<String> compileDeps = new LinkedHashSet<>();
-			if (version.endsWith("-SNAPSHOT")) {
-				Project ep = projectsByGAV.get(groupId + ":" + artifactId + ":" + version);
-				if (ep != null) {
-					List<Dep> directDeps = resolveSnapshotDeps(ep, null, null, null, false, false, "  ");
-					for (Dep d : directDeps) {
-						String sm = sourceModules.get(d.groupId + ":" + d.artifactId);
-						if (sm != null)
-							compileDeps.add(sm);
-					}
-				}
-				mk.append("# source module compile dependencies (non-transitive, not restricted to snapshot)\n");
-				mk.append(dn).append("COMPILE_DEPS :=");
-				if (!compileDeps.isEmpty())
-					mk.append(" \\\n\t").append(String.join(" \\\n\t", compileDeps));
-				mk.append("\n\n");
-			}
 			mk.append("$(TARGET_DIR)/state/").append(dn)
 			  .append("last-tested : $(TARGET_DIR)/state/%/last-tested : %/.test | .group-eval\n");
 			mk.append("\t+$(EVAL) mkdirs(\"$(dir $@)\"); touch(\"$@\");\n");
-			if (version.endsWith("-SNAPSHOT")) {
-				Project ep = projectsByGAV.get(groupId + ":" + artifactId + ":" + version);
-				if (ep != null) {
-					if (!compileDeps.isEmpty()) {
-						mk.append('\n');
-						mk.append("# this rule overrides the implicit rule in main.mk\n");
-						mk.append("# note that because the modified-since-release_ files created by main.mk, are deleted,\n");
-						mk.append("# this rule gets executed at least once\n");
-						mk.append("$(TARGET_DIR)/state/").append(dn).append("modified-since-release_ : \\\n\t")
-						  .append(dn).append("pom.xml \\\n\t$(addprefix $(TARGET_DIR)/state/,$(addsuffix /modified-since-release,$(")
-						  .append(dn).append("COMPILE_DEPS)))\n");
-						mk.append("\tmkdirs(\"$(dir $@)\"); \\\n");
-						mk.append("\ttry (OutputStream s = new FileOutputStream(\"$@\")) { \\\n");
-						mk.append("\t\tModificationType modified = isModifiedSinceLastRelease(new File(\"$<\").getParentFile()); \\\n");
-						mk.append("\t\tif (modified == null) \\\n");
-						mk.append("\t\t\tfor (String d : \"$(filter %/modified-since-release,$^)\".trim().split(\"\\\\s+\")) \\\n");
-						mk.append("\t\t\t\tif (\"major\".equals(slurp(new File(d)).trim())) { \\\n");
-						mk.append("\t\t\t\t\tmodified = ModificationType.PATCH; \\\n");
-						mk.append("\t\t\t\t\tbreak; } \\\n");
-						mk.append("\t\tnew PrintStream(s).print(\"\" + modified); }\n");
-					}
-				}
-			}
 			mk.append('\n');
 			mk.append(".SECONDARY : ").append(dn).append(".test\n");
 			mk.append(dn).append(".test : | .maven-init .group-eval\n");

@@ -7,6 +7,7 @@ import java.util.function.*;
 import java.util.regex.*;
 import java.util.stream.*;
 
+import javax.xml.parsers.DocumentBuilderFactory;
 import javax.xml.transform.stream.StreamSource;
 import javax.xml.xpath.XPathExpressionException;
 
@@ -31,6 +32,11 @@ import net.sf.saxon.s9api.XsltTransformer;
 import net.sf.saxon.value.EmptySequence;
 import net.sf.saxon.value.SequenceExtent;
 import net.sf.saxon.value.StringValue;
+
+import org.w3c.dom.Document;
+import org.w3c.dom.Element;
+import org.w3c.dom.Node;
+import org.w3c.dom.NodeList;
 
 public class core {
 	private core() {}
@@ -299,6 +305,60 @@ public class core {
 		}
 	}
 
+	public static String computeCompileDeps(File module) throws Exception {
+		Map<String,String> sourceModules = getSourceModules();
+		File pomFile = new File(module, "pom.xml");
+		List<String> deps = new ArrayList<>();
+		DocumentBuilderFactory dbf = DocumentBuilderFactory.newInstance();
+		dbf.setNamespaceAware(true);
+		Document doc = dbf.newDocumentBuilder().parse(pomFile);
+		NodeList depNodes = doc.getElementsByTagName("dependency");
+		for (int i = 0; i < depNodes.getLength(); i++) {
+			Element dep = (Element)depNodes.item(i);
+			if (dep.getParentNode() == null) continue;
+			String parentName = dep.getParentNode().getLocalName();
+			if (!"dependencies".equals(parentName)) continue;
+			String grandparent = dep.getParentNode().getParentNode() != null
+				? dep.getParentNode().getParentNode().getLocalName() : "";
+			if ("dependencyManagement".equals(grandparent) || "plugin".equals(grandparent))
+				continue;
+			String g = "";
+			String a = "";
+			String scope = "compile";
+			for (Node n = dep.getFirstChild(); n != null; n = n.getNextSibling()) {
+				if (n.getNodeType() != Node.ELEMENT_NODE) continue;
+				String ln = n.getLocalName();
+				if ("groupId".equals(ln)) g = n.getTextContent().trim();
+				else if ("artifactId".equals(ln)) a = n.getTextContent().trim();
+				else if ("scope".equals(ln)) scope = n.getTextContent().trim();
+			}
+			if ("compile".equals(scope) || "provided".equals(scope)) {
+				String sm = sourceModules.get(g + ":" + a);
+				if (sm != null)
+					deps.add(sm);
+			}
+		}
+		return String.join(" ", deps);
+	}
+
+	private static Map<String,String> sourceModulesCache = null;
+
+	private static Map<String,String> getSourceModules() throws XPathExpressionException {
+		if (sourceModulesCache != null) return sourceModulesCache;
+		Map<String,String> map = new LinkedHashMap<>();
+		traverseModules(new File("."), (module, isAggregator) -> {
+			if (!isAggregator)
+				try {
+					mvn.Coords gav = getMavenCoords(module);
+					map.put(gav.g + ":" + gav.a, module.toString().replace('\\', '/'));
+				} catch (Exception e) {
+					throw new RuntimeException(e);
+				}
+		});
+		sourceModulesCache = map;
+		return map;
+	}
+
 	// cache `git diff-index commands' (only meaningful in REPL mode)
 	private static Map<String,List<String>> diffTreeCache = new HashMap<>();
 	private static Map<String,List<String>> parentCommits = new HashMap<>();
@@ -529,26 +589,20 @@ public class core {
 	/**
 	 * @param source is a POM file that is either a BOM (name of parent directory is "bom"), or an
 	 *               aggregator (contains {@code modules} element).
+	 * @param unchangedModulesStr space-separated list of module paths that are unchanged since
+	 *                            release (for BOM optimization)
 	 */
-	public static void optimizePom(File source, File dest) throws IOException, InterruptedException, XPathExpressionException, SystemExit {
+	public static void optimizePom(File source, File dest, String unchangedModulesStr) throws IOException, InterruptedException, XPathExpressionException, SystemExit {
 		String MY_DIR = System.getenv("MY_DIR");
-		String TARGET_DIR = System.getenv("TARGET_DIR");
 		List<mvn.Coords> unchangedSinceRelease = new ArrayList<>();
 		List<String> optimizedModules = new ArrayList<>();
-		if (source.getParentFile() != null && "bom".equals(source.getParentFile().getName()))
-			traverseModules(
-				// assuming there is an aggregator pom one level up
-				source.getParentFile().getParentFile(),
-				(module, isAggregator) -> {
-					if (!isAggregator) {
-						// this file is expected to exist
-						File modifiedState = new File(TARGET_DIR + "/state/" + module + "/modified-since-release");
-						try {
-							if (modifiedState.exists() && "null".equalsIgnoreCase(slurp(modifiedState).trim()))
-								unchangedSinceRelease.add(getMavenCoords(module));
-						} catch (IOException|XPathExpressionException e) {}
-					}});
-		else {
+		if (source.getParentFile() != null && "bom".equals(source.getParentFile().getName())) {
+			if (unchangedModulesStr != null && !unchangedModulesStr.trim().isEmpty())
+				for (String module : unchangedModulesStr.trim().split("\\s+"))
+					try {
+						unchangedSinceRelease.add(getMavenCoords(new File(module)));
+					} catch (IOException|XPathExpressionException e) {}
+		} else {
 			// assuming all bom and aggregator modules are optimized
 			String[] modules = xpath(
 				source, "string(/*/*[local-name()='modules'])"
@@ -559,10 +613,11 @@ public class core {
 					    || !xpath(new File(new File(source.getParentFile(), m), "pom.xml"),
 					              "string(/*/*[local-name()='modules'])").trim().equals(""))
 						optimizedModules.add(m); }
+		ByteArrayOutputStream buf = new ByteArrayOutputStream();
 		if (
 			xslt(
 				source,
-				new FileOutputStream(dest),
+				buf,
 				new File(MY_DIR + "/mvn-optimize-pom.xsl"),
 				"unchanged-deps", unchangedSinceRelease.stream()
 				                                       .map(gav -> gav.g + ":" + gav.a)
@@ -575,6 +630,9 @@ public class core {
 			) != 0) {
 			rm(dest);
 			exit(1);
+		}
+		try (OutputStream out = updateFileIfChanged(dest.getPath())) {
+			buf.writeTo(out);
 		}
 	}
 
