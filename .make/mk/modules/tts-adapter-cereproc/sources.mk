@@ -1,4 +1,4 @@
-modules/tts-adapter-cereproc/.test modules/tts-adapter-cereproc/.install modules/tts-adapter-cereproc/.install-doc $(TARGET_DIR)/state/modules/tts-adapter-cereproc/modified-since-release_ : \
+modules/tts-adapter-cereproc/.test modules/tts-adapter-cereproc/.install modules/tts-adapter-cereproc/.install-doc $(TARGET_DIR)/mk/modules/tts-adapter-cereproc/optimize.mk : \
 	modules/tts-adapter-cereproc/src/main/resources/charsubst/character-translation-table_en.xml \
 	modules/tts-adapter-cereproc/src/main/resources/charsubst/character-translation-table_sv.xml \
 	modules/tts-adapter-cereproc/src/main/resources/charsubst/character-translation-table.xml \

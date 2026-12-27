@@ -1,23 +1,8 @@
 framework/calabash-adapter/VERSION := 7.1.3-SNAPSHOT
+framework/calabash-adapter/RELEASED_VERSION := 7.1.2
 
 $(TARGET_DIR)/state/framework/calabash-adapter/last-tested : $(TARGET_DIR)/state/%/last-tested : %/.test | .group-eval
 	+$(EVAL) mkdirs("$(dir $@)"); touch("$@");
-
-# this rule overrides the implicit rule in main.mk
-# note that because the modified-since-release_ files created by main.mk, are deleted,
-# this rule gets executed at least once
-$(TARGET_DIR)/state/framework/calabash-adapter/modified-since-release_ : framework/calabash-adapter/pom.xml \
-	$(TARGET_DIR)/state/framework/parent/modified-since-release \
-	$(TARGET_DIR)/state/framework/build-utils/ds-to-spi/ds-to-spi-maven-plugin/modified-since-release
-	mkdirs("$(dir $@)"); \
-	try (OutputStream s = new FileOutputStream("$@")) { \
-		ModificationType modified = isModifiedSinceLastRelease(new File("$<").getParentFile()); \
-		if (modified == null) \
-			for (String d : "$(filter %/modified-since-release,$^)".trim().split("\\s+")) \
-				if ("major".equals(slurp(new File(d)).trim())) { \
-					modified = ModificationType.PATCH; \
-					break; } \
-		new PrintStream(s).print("" + modified); }
 
 .SECONDARY : framework/calabash-adapter/.test
 framework/calabash-adapter/.test : | .maven-init .group-eval

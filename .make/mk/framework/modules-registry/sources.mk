@@ -1,4 +1,4 @@
-framework/modules-registry/.test framework/modules-registry/.install framework/modules-registry/.install-doc $(TARGET_DIR)/state/framework/modules-registry/modified-since-release_ : \
+framework/modules-registry/.test framework/modules-registry/.install framework/modules-registry/.install-doc $(TARGET_DIR)/mk/framework/modules-registry/optimize.mk : \
 	framework/modules-registry/src/main/resources/org/daisy/pipeline/xmlcatalog/resources/catalog.dtd \
 	framework/modules-registry/src/main/java/org/daisy/pipeline/modules/impl/ModuleUriResolver.java \
 	framework/modules-registry/src/main/java/org/daisy/pipeline/modules/impl/DefaultModuleRegistry.java \

@@ -1,4 +1,4 @@
-framework/framework-core/.test framework/framework-core/.install framework/framework-core/.install-doc $(TARGET_DIR)/state/framework/framework-core/modified-since-release_ : \
+framework/framework-core/.test framework/framework-core/.install framework/framework-core/.install-doc $(TARGET_DIR)/mk/framework/framework-core/optimize.mk : \
 	framework/framework-core/src/main/resources/org/daisy/pipeline/datatypes/resources/data-type.rng \
 	framework/framework-core/src/main/resources/org/daisy/pipeline/datatypes/resources/data-type.normalize-space.xsl \
 	framework/framework-core/src/main/resources/org/daisy/pipeline/datatypes/resources/data-type.rnc \

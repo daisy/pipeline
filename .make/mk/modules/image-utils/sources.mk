@@ -1,4 +1,4 @@
-modules/image-utils/.test modules/image-utils/.install modules/image-utils/.install-doc $(TARGET_DIR)/state/modules/image-utils/modified-since-release_ : \
+modules/image-utils/.test modules/image-utils/.install modules/image-utils/.install-doc $(TARGET_DIR)/mk/modules/image-utils/optimize.mk : \
 	modules/image-utils/src/main/resources/META-INF/catalog.xml \
 	modules/image-utils/src/main/resources/xml/library.xsl \
 	modules/image-utils/src/main/java/org/daisy/pipeline/image/saxon/impl/ImageDimensions.java

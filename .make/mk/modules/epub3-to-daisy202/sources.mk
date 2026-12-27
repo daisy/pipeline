@@ -1,4 +1,4 @@
-modules/epub3-to-daisy202/.test modules/epub3-to-daisy202/.install modules/epub3-to-daisy202/.install-doc $(TARGET_DIR)/state/modules/epub3-to-daisy202/modified-since-release_ : \
+modules/epub3-to-daisy202/.test modules/epub3-to-daisy202/.install modules/epub3-to-daisy202/.install-doc $(TARGET_DIR)/mk/modules/epub3-to-daisy202/optimize.mk : \
 	modules/epub3-to-daisy202/src/main/resources/css/dtbook.2005.basic.css \
 	modules/epub3-to-daisy202/src/main/resources/css/accessibility.css \
 	modules/epub3-to-daisy202/src/main/resources/css/fonts/opendyslexic/OpenDyslexicMono-Regular.otf \

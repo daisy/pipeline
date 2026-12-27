@@ -1,4 +1,4 @@
-framework/build-utils/modules-test-helper/.test framework/build-utils/modules-test-helper/.install framework/build-utils/modules-test-helper/.install-doc $(TARGET_DIR)/state/framework/build-utils/modules-test-helper/modified-since-release_ : \
+framework/build-utils/modules-test-helper/.test framework/build-utils/modules-test-helper/.install framework/build-utils/modules-test-helper/.install-doc $(TARGET_DIR)/mk/framework/build-utils/modules-test-helper/optimize.mk : \
 	framework/build-utils/modules-test-helper/src/main/java/org/daisy/pipeline/junit/TestRunner.java \
 	framework/build-utils/modules-test-helper/src/main/java/org/daisy/pipeline/junit/AbstractXSpecAndXProcSpecTest.java \
 	framework/build-utils/modules-test-helper/src/main/java/org/daisy/pipeline/junit/TestConfiguration.java \

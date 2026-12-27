@@ -1,4 +1,5 @@
 framework/build-utils/ds-to-spi/ds-to-spi-annotations-processor/VERSION := 1.1.5-SNAPSHOT
+framework/build-utils/ds-to-spi/ds-to-spi-annotations-processor/RELEASED_VERSION := 1.1.4
 
 $(TARGET_DIR)/state/framework/build-utils/ds-to-spi/ds-to-spi-annotations-processor/last-tested : $(TARGET_DIR)/state/%/last-tested : %/.test | .group-eval
 	+$(EVAL) mkdirs("$(dir $@)"); touch("$@");

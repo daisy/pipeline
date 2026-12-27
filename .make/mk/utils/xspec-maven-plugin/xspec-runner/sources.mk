@@ -1,4 +1,4 @@
-utils/xspec-maven-plugin/xspec-runner/.test utils/xspec-maven-plugin/xspec-runner/.install utils/xspec-maven-plugin/xspec-runner/.install-doc $(TARGET_DIR)/state/utils/xspec-maven-plugin/xspec-runner/modified-since-release_ : \
+utils/xspec-maven-plugin/xspec-runner/.test utils/xspec-maven-plugin/xspec-runner/.install utils/xspec-maven-plugin/xspec-runner/.install-doc $(TARGET_DIR)/mk/utils/xspec-maven-plugin/xspec-runner/optimize.mk : \
 	utils/xspec-maven-plugin/xspec-runner/src/main/resources/xspec/reporter/coverage-report.xsl \
 	utils/xspec-maven-plugin/xspec-runner/src/main/resources/xspec/reporter/test-report.css \
 	utils/xspec-maven-plugin/xspec-runner/src/main/resources/xspec/reporter/format-utils.xsl \

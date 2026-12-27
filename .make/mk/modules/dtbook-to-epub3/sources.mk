@@ -1,4 +1,4 @@
-modules/dtbook-to-epub3/.test modules/dtbook-to-epub3/.install modules/dtbook-to-epub3/.install-doc $(TARGET_DIR)/state/modules/dtbook-to-epub3/modified-since-release_ : \
+modules/dtbook-to-epub3/.test modules/dtbook-to-epub3/.install modules/dtbook-to-epub3/.install-doc $(TARGET_DIR)/mk/modules/dtbook-to-epub3/optimize.mk : \
 	modules/dtbook-to-epub3/src/main/resources/META-INF/catalog.xml \
 	modules/dtbook-to-epub3/src/main/resources/xml/dtbook-to-opf-metadata.xpl \
 	modules/dtbook-to-epub3/src/main/resources/xml/dtbook-to-opf-metadata.xsl \

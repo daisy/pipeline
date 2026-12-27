@@ -1,4 +1,4 @@
-modules/pandoc-adapter/.test modules/pandoc-adapter/.install modules/pandoc-adapter/.install-doc $(TARGET_DIR)/state/modules/pandoc-adapter/modified-since-release_ : \
+modules/pandoc-adapter/.test modules/pandoc-adapter/.install modules/pandoc-adapter/.install-doc $(TARGET_DIR)/mk/modules/pandoc-adapter/optimize.mk : \
 	modules/pandoc-adapter/src/main/resources/META-INF/catalog.xml \
 	modules/pandoc-adapter/src/main/resources/lua/detect-image-captions.lua \
 	modules/pandoc-adapter/src/main/resources/xml/library.xpl \

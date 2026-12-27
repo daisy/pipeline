@@ -1,4 +1,4 @@
-framework/build-utils/modules-build-helper/.test framework/build-utils/modules-build-helper/.install framework/build-utils/modules-build-helper/.install-doc $(TARGET_DIR)/state/framework/build-utils/modules-build-helper/modified-since-release_ : \
+framework/build-utils/modules-build-helper/.test framework/build-utils/modules-build-helper/.install framework/build-utils/modules-build-helper/.install-doc $(TARGET_DIR)/mk/framework/build-utils/modules-build-helper/optimize.mk : \
 	framework/build-utils/modules-build-helper/src/main/resources/process-catalog/process-catalog.xsl \
 	framework/build-utils/modules-build-helper/src/main/resources/process-catalog/process-catalog.xpl \
 	framework/build-utils/modules-build-helper/src/main/resources/xprocdoc/process-sources.xpl \

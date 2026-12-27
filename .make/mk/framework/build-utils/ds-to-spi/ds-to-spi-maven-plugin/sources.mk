@@ -1,4 +1,4 @@
-framework/build-utils/ds-to-spi/ds-to-spi-maven-plugin/.test framework/build-utils/ds-to-spi/ds-to-spi-maven-plugin/.install framework/build-utils/ds-to-spi/ds-to-spi-maven-plugin/.install-doc $(TARGET_DIR)/state/framework/build-utils/ds-to-spi/ds-to-spi-maven-plugin/modified-since-release_ : \
+framework/build-utils/ds-to-spi/ds-to-spi-maven-plugin/.test framework/build-utils/ds-to-spi/ds-to-spi-maven-plugin/.install framework/build-utils/ds-to-spi/ds-to-spi-maven-plugin/.install-doc $(TARGET_DIR)/mk/framework/build-utils/ds-to-spi/ds-to-spi-maven-plugin/optimize.mk : \
 	framework/build-utils/ds-to-spi/ds-to-spi-maven-plugin/src/main/resources/org/daisy/pipeline/maven/plugin/dependencies.properties \
 	framework/build-utils/ds-to-spi/ds-to-spi-maven-plugin/src/main/java/org/daisy/pipeline/maven/plugin/GenerateSpiTestClassesMojo.java \
 	framework/build-utils/ds-to-spi/ds-to-spi-maven-plugin/src/main/java/org/daisy/pipeline/maven/plugin/GenerateSpiClassesMojo.java

@@ -1,4 +1,4 @@
-modules/dtbook-to-html/.test modules/dtbook-to-html/.install modules/dtbook-to-html/.install-doc $(TARGET_DIR)/state/modules/dtbook-to-html/modified-since-release_ : \
+modules/dtbook-to-html/.test modules/dtbook-to-html/.install modules/dtbook-to-html/.install-doc $(TARGET_DIR)/mk/modules/dtbook-to-html/optimize.mk : \
 	modules/dtbook-to-html/src/main/resources/META-INF/catalog.xml \
 	modules/dtbook-to-html/src/main/resources/xml/dtbook-to-html.xpl \
 	modules/dtbook-to-html/src/main/resources/xml/convert.xpl \

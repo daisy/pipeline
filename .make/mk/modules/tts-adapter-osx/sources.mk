@@ -1,4 +1,4 @@
-modules/tts-adapter-osx/.test modules/tts-adapter-osx/.install modules/tts-adapter-osx/.install-doc $(TARGET_DIR)/state/modules/tts-adapter-osx/modified-since-release_ : \
+modules/tts-adapter-osx/.test modules/tts-adapter-osx/.install modules/tts-adapter-osx/.install-doc $(TARGET_DIR)/mk/modules/tts-adapter-osx/optimize.mk : \
 	modules/tts-adapter-osx/src/main/resources/transform-ssml.xsl \
 	modules/tts-adapter-osx/src/main/java/org/daisy/pipeline/tts/osx/impl/OSXSpeechService.java \
 	modules/tts-adapter-osx/src/main/java/org/daisy/pipeline/tts/osx/impl/OSXSpeechEngine.java \

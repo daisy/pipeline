@@ -1,4 +1,4 @@
-modules/epub3-to-daisy3/.test modules/epub3-to-daisy3/.install modules/epub3-to-daisy3/.install-doc $(TARGET_DIR)/state/modules/epub3-to-daisy3/modified-since-release_ : \
+modules/epub3-to-daisy3/.test modules/epub3-to-daisy3/.install modules/epub3-to-daisy3/.install-doc $(TARGET_DIR)/mk/modules/epub3-to-daisy3/optimize.mk : \
 	modules/epub3-to-daisy3/src/main/resources/META-INF/catalog.xml \
 	modules/epub3-to-daisy3/src/main/resources/xml/epub3-to-daisy3.xpl \
 	modules/epub3-to-daisy3/src/main/resources/xml/flatten-headings.xsl \

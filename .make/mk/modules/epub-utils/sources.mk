@@ -1,4 +1,4 @@
-modules/epub-utils/.test modules/epub-utils/.install modules/epub-utils/.install-doc $(TARGET_DIR)/state/modules/epub-utils/modified-since-release_ : \
+modules/epub-utils/.test modules/epub-utils/.install modules/epub-utils/.install-doc $(TARGET_DIR)/mk/modules/epub-utils/optimize.mk : \
 	modules/epub-utils/src/main/resources/META-INF/catalog.xml \
 	modules/epub-utils/src/main/resources/xml/validate/epub-validate.xpl \
 	modules/epub-utils/src/main/resources/xml/validate/epub3-validator.script.xpl \

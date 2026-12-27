@@ -1,4 +1,4 @@
-modules/dtbook-utils/.test modules/dtbook-utils/.install modules/dtbook-utils/.install-doc $(TARGET_DIR)/state/modules/dtbook-utils/modified-since-release_ : \
+modules/dtbook-utils/.test modules/dtbook-utils/.install modules/dtbook-utils/.install-doc $(TARGET_DIR)/mk/modules/dtbook-utils/optimize.mk : \
 	modules/dtbook-utils/src/main/resources/css/default-speech.scss \
 	modules/dtbook-utils/src/main/resources/META-INF/catalog.xml \
 	modules/dtbook-utils/src/main/resources/xml/validate-dtbook/dtbook-validator.store.xpl \

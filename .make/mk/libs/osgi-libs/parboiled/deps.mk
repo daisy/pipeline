@@ -1,4 +1,5 @@
 libs/osgi-libs/parboiled/VERSION := 1.0.1-SNAPSHOT
+libs/osgi-libs/parboiled/RELEASED_VERSION := 1.0.0
 
 $(TARGET_DIR)/state/libs/osgi-libs/parboiled/last-tested : $(TARGET_DIR)/state/%/last-tested : %/.test | .group-eval
 	+$(EVAL) mkdirs("$(dir $@)"); touch("$@");

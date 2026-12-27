@@ -1,4 +1,4 @@
-modules/dotify-utils/.test modules/dotify-utils/.install modules/dotify-utils/.install-doc $(TARGET_DIR)/state/modules/dotify-utils/modified-since-release_ : \
+modules/dotify-utils/.test modules/dotify-utils/.install modules/dotify-utils/.install-doc $(TARGET_DIR)/mk/modules/dotify-utils/optimize.mk : \
 	modules/dotify-utils/src/main/resources/META-INF/catalog.xml \
 	modules/dotify-utils/src/main/resources/META-INF/services/org.daisy.dotify.api.text.Integer2TextFactoryMakerService \
 	modules/dotify-utils/src/main/resources/xml/preserve-white-space.xpl \

@@ -1,4 +1,4 @@
-modules/tts-adapter-google/.test modules/tts-adapter-google/.install modules/tts-adapter-google/.install-doc $(TARGET_DIR)/state/modules/tts-adapter-google/modified-since-release_ : \
+modules/tts-adapter-google/.test modules/tts-adapter-google/.install modules/tts-adapter-google/.install-doc $(TARGET_DIR)/mk/modules/tts-adapter-google/optimize.mk : \
 	modules/tts-adapter-google/src/main/resources/transform-ssml.xsl \
 	modules/tts-adapter-google/src/main/java/org/daisy/pipeline/tts/google/impl/GoogleRestAction.java \
 	modules/tts-adapter-google/src/main/java/org/daisy/pipeline/tts/google/impl/GoogleRequestBuilder.java \

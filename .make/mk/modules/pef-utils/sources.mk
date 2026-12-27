@@ -1,4 +1,4 @@
-modules/pef-utils/.test modules/pef-utils/.install modules/pef-utils/.install-doc $(TARGET_DIR)/state/modules/pef-utils/modified-since-release_ : \
+modules/pef-utils/.test modules/pef-utils/.install modules/pef-utils/.install-doc $(TARGET_DIR)/mk/modules/pef-utils/optimize.mk : \
 	modules/pef-utils/src/main/resources/NotCourierSans-Bold.ttf \
 	modules/pef-utils/src/main/resources/odt2braille8.ttf \
 	modules/pef-utils/src/main/resources/META-INF/catalog.xml \

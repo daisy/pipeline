@@ -1,4 +1,4 @@
-modules/css-utils/.test modules/css-utils/.install modules/css-utils/.install-doc $(TARGET_DIR)/state/modules/css-utils/modified-since-release_ : \
+modules/css-utils/.test modules/css-utils/.install modules/css-utils/.install-doc $(TARGET_DIR)/mk/modules/css-utils/optimize.mk : \
 	modules/css-utils/src/main/resources/META-INF/catalog.xml \
 	modules/css-utils/src/main/resources/rnc/stylesheetParametersRequest.rnc \
 	modules/css-utils/src/main/resources/xml/css-detach.xpl \

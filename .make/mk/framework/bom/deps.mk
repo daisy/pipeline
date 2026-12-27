@@ -1,4 +1,5 @@
 framework/bom/VERSION := 1.15.9-SNAPSHOT
+framework/bom/RELEASED_VERSION := 1.15.8
 
 $(TARGET_DIR)/state/framework/bom/last-tested : $(TARGET_DIR)/state/%/last-tested : %/.test | .group-eval
 	+$(EVAL) mkdirs("$(dir $@)"); touch("$@");

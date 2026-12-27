@@ -1,4 +1,4 @@
-utils/xproc-maven-plugin/xprocspec-runner/.test utils/xproc-maven-plugin/xprocspec-runner/.install utils/xproc-maven-plugin/xprocspec-runner/.install-doc $(TARGET_DIR)/state/utils/xproc-maven-plugin/xprocspec-runner/modified-since-release_ : \
+utils/xproc-maven-plugin/xprocspec-runner/.test utils/xproc-maven-plugin/xprocspec-runner/.install utils/xproc-maven-plugin/xprocspec-runner/.install-doc $(TARGET_DIR)/mk/utils/xproc-maven-plugin/xprocspec-runner/optimize.mk : \
 	utils/xproc-maven-plugin/xprocspec-runner/src/main/resources/xprocspec-extra/xspec.css \
 	utils/xproc-maven-plugin/xprocspec-runner/src/main/resources/xprocspec-extra/custom-assertion-steps/compare-exact.xpl \
 	utils/xproc-maven-plugin/xprocspec-runner/src/main/resources/xprocspec-extra/custom-assertion-steps/compare-except-ids.xpl \

@@ -1,4 +1,4 @@
-modules/odf-utils/.test modules/odf-utils/.install modules/odf-utils/.install-doc $(TARGET_DIR)/state/modules/odf-utils/modified-since-release_ : \
+modules/odf-utils/.test modules/odf-utils/.install modules/odf-utils/.install-doc $(TARGET_DIR)/mk/modules/odf-utils/optimize.mk : \
 	modules/odf-utils/src/main/resources/META-INF/catalog.xml \
 	modules/odf-utils/src/main/resources/xml/embed-images.xpl \
 	modules/odf-utils/src/main/resources/xml/manifest-from-fileset.xsl \

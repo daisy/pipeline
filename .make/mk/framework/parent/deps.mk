@@ -1,4 +1,5 @@
 framework/parent/VERSION := 1.15.9-SNAPSHOT
+framework/parent/RELEASED_VERSION := 1.15.8
 
 $(TARGET_DIR)/state/framework/parent/last-tested : $(TARGET_DIR)/state/%/last-tested : %/.test | .group-eval
 	+$(EVAL) mkdirs("$(dir $@)"); touch("$@");

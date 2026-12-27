@@ -1,4 +1,4 @@
-modules/dtbook-to-rtf/.test modules/dtbook-to-rtf/.install modules/dtbook-to-rtf/.install-doc $(TARGET_DIR)/state/modules/dtbook-to-rtf/modified-since-release_ : \
+modules/dtbook-to-rtf/.test modules/dtbook-to-rtf/.install modules/dtbook-to-rtf/.install-doc $(TARGET_DIR)/mk/modules/dtbook-to-rtf/optimize.mk : \
 	modules/dtbook-to-rtf/src/main/resources/META-INF/catalog.xml \
 	modules/dtbook-to-rtf/src/main/resources/xml/dtbook_to_rtf.xsl \
 	modules/dtbook-to-rtf/src/main/resources/xml/dtbook_to_rtf_encode.xsl \

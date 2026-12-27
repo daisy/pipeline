@@ -1,4 +1,4 @@
-framework/calabash-adapter/.test framework/calabash-adapter/.install framework/calabash-adapter/.install-doc $(TARGET_DIR)/state/framework/calabash-adapter/modified-since-release_ : \
+framework/calabash-adapter/.test framework/calabash-adapter/.install framework/calabash-adapter/.install-doc $(TARGET_DIR)/mk/framework/calabash-adapter/optimize.mk : \
 	framework/calabash-adapter/src/main/java/org/daisy/common/xproc/calabash/impl/SerializationUtils.java \
 	framework/calabash-adapter/src/main/java/org/daisy/common/xproc/calabash/impl/slf4jXProcMessageListener.java \
 	framework/calabash-adapter/src/main/java/org/daisy/common/xproc/calabash/impl/CalabashXProcPipeline.java \

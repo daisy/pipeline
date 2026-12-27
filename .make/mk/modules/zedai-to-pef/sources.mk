@@ -1,4 +1,4 @@
-modules/zedai-to-pef/.test modules/zedai-to-pef/.install modules/zedai-to-pef/.install-doc $(TARGET_DIR)/state/modules/zedai-to-pef/modified-since-release_ : \
+modules/zedai-to-pef/.test modules/zedai-to-pef/.install modules/zedai-to-pef/.install-doc $(TARGET_DIR)/mk/modules/zedai-to-pef/optimize.mk : \
 	modules/zedai-to-pef/src/main/resources/css/reset.css \
 	modules/zedai-to-pef/src/main/resources/css/bana.css \
 	modules/zedai-to-pef/src/main/resources/css/default.css \

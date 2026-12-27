@@ -1,4 +1,4 @@
-modules/zedai-to-epub3/.test modules/zedai-to-epub3/.install modules/zedai-to-epub3/.install-doc $(TARGET_DIR)/state/modules/zedai-to-epub3/modified-since-release_ : \
+modules/zedai-to-epub3/.test modules/zedai-to-epub3/.install modules/zedai-to-epub3/.install-doc $(TARGET_DIR)/mk/modules/zedai-to-epub3/optimize.mk : \
 	modules/zedai-to-epub3/src/main/resources/META-INF/catalog.xml \
 	modules/zedai-to-epub3/src/main/resources/xml/xproc/zedai-to-epub3.convert.xpl \
 	modules/zedai-to-epub3/src/main/resources/xml/xproc/zedai-to-epub3.xpl \

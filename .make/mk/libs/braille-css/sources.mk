@@ -1,4 +1,4 @@
-libs/braille-css/.test libs/braille-css/.install libs/braille-css/.install-doc $(TARGET_DIR)/state/libs/braille-css/modified-since-release_ : \
+libs/braille-css/.test libs/braille-css/.install libs/braille-css/.install-doc $(TARGET_DIR)/mk/libs/braille-css/optimize.mk : \
 	libs/braille-css/src/main/assembly/dist.xml \
 	libs/braille-css/src/main/resources/placeholder \
 	libs/braille-css/src/main/java/org/daisy/braille/css/RuleTextTransform.java \

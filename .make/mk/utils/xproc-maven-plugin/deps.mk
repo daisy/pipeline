@@ -1,4 +1,5 @@
 utils/xproc-maven-plugin/VERSION := 1.2-SNAPSHOT
+utils/xproc-maven-plugin/RELEASED_VERSION := 1.1
 
 .SECONDARY : utils/xproc-maven-plugin/.install
 utils/xproc-maven-plugin/.install : \

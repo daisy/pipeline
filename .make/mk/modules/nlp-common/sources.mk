@@ -1,4 +1,4 @@
-modules/nlp-common/.test modules/nlp-common/.install modules/nlp-common/.install-doc $(TARGET_DIR)/state/modules/nlp-common/modified-since-release_ : \
+modules/nlp-common/.test modules/nlp-common/.install modules/nlp-common/.install-doc $(TARGET_DIR)/mk/modules/nlp-common/optimize.mk : \
 	modules/nlp-common/src/main/resources/META-INF/catalog.xml \
 	modules/nlp-common/src/main/resources/xml/break-detect.xpl \
 	modules/nlp-common/src/main/resources/xml/distribute-sentences.xsl \

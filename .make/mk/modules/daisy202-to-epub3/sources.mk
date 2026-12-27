@@ -1,4 +1,4 @@
-modules/daisy202-to-epub3/.test modules/daisy202-to-epub3/.install modules/daisy202-to-epub3/.install-doc $(TARGET_DIR)/state/modules/daisy202-to-epub3/modified-since-release_ : \
+modules/daisy202-to-epub3/.test modules/daisy202-to-epub3/.install modules/daisy202-to-epub3/.install-doc $(TARGET_DIR)/mk/modules/daisy202-to-epub3/optimize.mk : \
 	modules/daisy202-to-epub3/src/main/resources/META-INF/catalog.xml \
 	modules/daisy202-to-epub3/src/main/resources/xml/daisy202-to-epub3.xpl \
 	modules/daisy202-to-epub3/src/main/resources/xml/convert/resources.xpl \

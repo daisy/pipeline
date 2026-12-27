@@ -1,4 +1,4 @@
-framework/build-utils/ds-to-spi/ds-to-spi-annotations-processor/.test framework/build-utils/ds-to-spi/ds-to-spi-annotations-processor/.install framework/build-utils/ds-to-spi/ds-to-spi-annotations-processor/.install-doc $(TARGET_DIR)/state/framework/build-utils/ds-to-spi/ds-to-spi-annotations-processor/modified-since-release_ : \
+framework/build-utils/ds-to-spi/ds-to-spi-annotations-processor/.test framework/build-utils/ds-to-spi/ds-to-spi-annotations-processor/.install framework/build-utils/ds-to-spi/ds-to-spi-annotations-processor/.install-doc $(TARGET_DIR)/mk/framework/build-utils/ds-to-spi/ds-to-spi-annotations-processor/optimize.mk : \
 	framework/build-utils/ds-to-spi/ds-to-spi-annotations-processor/src/main/resources/velocity.properties \
 	framework/build-utils/ds-to-spi/ds-to-spi-annotations-processor/src/main/resources/ds-to-spi.vm \
 	framework/build-utils/ds-to-spi/ds-to-spi-annotations-processor/src/main/resources/META-INF/services/javax.annotation.processing.Processor \

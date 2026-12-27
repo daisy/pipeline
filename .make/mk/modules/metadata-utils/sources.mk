@@ -1,4 +1,4 @@
-modules/metadata-utils/.test modules/metadata-utils/.install modules/metadata-utils/.install-doc $(TARGET_DIR)/state/modules/metadata-utils/modified-since-release_ : \
+modules/metadata-utils/.test modules/metadata-utils/.install modules/metadata-utils/.install-doc $(TARGET_DIR)/mk/modules/metadata-utils/optimize.mk : \
 	modules/metadata-utils/src/main/resources/META-INF/catalog.xml \
 	modules/metadata-utils/src/main/resources/xml/metadata-utils-library.xpl \
 	modules/metadata-utils/src/main/resources/xml/validate-mods.xpl \

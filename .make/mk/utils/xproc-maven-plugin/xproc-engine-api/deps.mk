@@ -1,4 +1,5 @@
 utils/xproc-maven-plugin/xproc-engine-api/VERSION := 1.3.1-SNAPSHOT
+utils/xproc-maven-plugin/xproc-engine-api/RELEASED_VERSION := 1.3.0
 
 $(TARGET_DIR)/state/utils/xproc-maven-plugin/xproc-engine-api/last-tested : $(TARGET_DIR)/state/%/last-tested : %/.test | .group-eval
 	+$(EVAL) mkdirs("$(dir $@)"); touch("$@");

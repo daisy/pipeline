@@ -1,4 +1,4 @@
-modules/tts-adapter-qfrency/.test modules/tts-adapter-qfrency/.install modules/tts-adapter-qfrency/.install-doc $(TARGET_DIR)/state/modules/tts-adapter-qfrency/modified-since-release_ : \
+modules/tts-adapter-qfrency/.test modules/tts-adapter-qfrency/.install modules/tts-adapter-qfrency/.install-doc $(TARGET_DIR)/mk/modules/tts-adapter-qfrency/optimize.mk : \
 	modules/tts-adapter-qfrency/src/main/resources/transform-ssml.xsl \
 	modules/tts-adapter-qfrency/src/main/java/org/daisy/pipeline/tts/qfrency/impl/QfrencyEngine.java \
 	modules/tts-adapter-qfrency/src/main/java/org/daisy/pipeline/tts/qfrency/impl/QfrencyService.java

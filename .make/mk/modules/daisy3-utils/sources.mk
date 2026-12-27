@@ -1,4 +1,4 @@
-modules/daisy3-utils/.test modules/daisy3-utils/.install modules/daisy3-utils/.install-doc $(TARGET_DIR)/state/modules/daisy3-utils/modified-since-release_ : \
+modules/daisy3-utils/.test modules/daisy3-utils/.install modules/daisy3-utils/.install-doc $(TARGET_DIR)/mk/modules/daisy3-utils/optimize.mk : \
 	modules/daisy3-utils/src/main/resources/META-INF/catalog.xml \
 	modules/daisy3-utils/src/main/resources/xml/daisy3-library.xpl \
 	modules/daisy3-utils/src/main/resources/xml/validate/nimas-fileset-validator.script.xpl \

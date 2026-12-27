@@ -1,23 +1,8 @@
 modules/daisy3-to-epub3/VERSION := 3.1.7-SNAPSHOT
+modules/daisy3-to-epub3/RELEASED_VERSION := 3.1.6
 
 $(TARGET_DIR)/state/modules/daisy3-to-epub3/last-tested : $(TARGET_DIR)/state/%/last-tested : %/.test | .group-eval
 	+$(EVAL) mkdirs("$(dir $@)"); touch("$@");
-
-# this rule overrides the implicit rule in main.mk
-# note that because the modified-since-release_ files created by main.mk, are deleted,
-# this rule gets executed at least once
-$(TARGET_DIR)/state/modules/daisy3-to-epub3/modified-since-release_ : modules/daisy3-to-epub3/pom.xml \
-	$(TARGET_DIR)/state/modules/parent/modified-since-release \
-	$(TARGET_DIR)/state/framework/build-utils/ds-to-spi/ds-to-spi-maven-plugin/modified-since-release
-	mkdirs("$(dir $@)"); \
-	try (OutputStream s = new FileOutputStream("$@")) { \
-		ModificationType modified = isModifiedSinceLastRelease(new File("$<").getParentFile()); \
-		if (modified == null) \
-			for (String d : "$(filter %/modified-since-release,$^)".trim().split("\\s+")) \
-				if ("major".equals(slurp(new File(d)).trim())) { \
-					modified = ModificationType.PATCH; \
-					break; } \
-		new PrintStream(s).print("" + modified); }
 
 .SECONDARY : modules/daisy3-to-epub3/.test
 modules/daisy3-to-epub3/.test : | .maven-init .group-eval

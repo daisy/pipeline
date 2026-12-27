@@ -1,4 +1,5 @@
 libs/osgi-libs/saxon/VERSION := 10.5-p1-SNAPSHOT
+libs/osgi-libs/saxon/RELEASED_VERSION := 10.5-p1-SNAPSHOT
 
 $(TARGET_DIR)/state/libs/osgi-libs/saxon/last-tested : $(TARGET_DIR)/state/%/last-tested : %/.test | .group-eval
 	+$(EVAL) mkdirs("$(dir $@)"); touch("$@");

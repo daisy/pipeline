@@ -1,4 +1,4 @@
-framework/webservice/.test framework/webservice/.install framework/webservice/.install-doc $(TARGET_DIR)/state/framework/webservice/modified-since-release_ : \
+framework/webservice/.test framework/webservice/.install framework/webservice/.install-doc $(TARGET_DIR)/mk/framework/webservice/optimize.mk : \
 	framework/webservice/src/main/resources/org/daisy/pipeline/webservice/resources/script/scripts.rnc \
 	framework/webservice/src/main/resources/org/daisy/pipeline/webservice/resources/script/script.rnc \
 	framework/webservice/src/main/resources/org/daisy/pipeline/webservice/resources/script/scriptElement.rnc \

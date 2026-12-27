@@ -1,4 +1,4 @@
-modules/html-to-pef/.test modules/html-to-pef/.install modules/html-to-pef/.install-doc $(TARGET_DIR)/state/modules/html-to-pef/modified-since-release_ : \
+modules/html-to-pef/.test modules/html-to-pef/.install modules/html-to-pef/.install-doc $(TARGET_DIR)/mk/modules/html-to-pef/optimize.mk : \
 	modules/html-to-pef/src/main/resources/css/tables.md \
 	modules/html-to-pef/src/main/resources/css/tables.xsl \
 	modules/html-to-pef/src/main/resources/css/dotify.params \

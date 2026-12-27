@@ -1,4 +1,4 @@
-modules/asciimath-utils/.test modules/asciimath-utils/.install modules/asciimath-utils/.install-doc $(TARGET_DIR)/state/modules/asciimath-utils/modified-since-release_ : \
+modules/asciimath-utils/.test modules/asciimath-utils/.install modules/asciimath-utils/.install-doc $(TARGET_DIR)/mk/modules/asciimath-utils/optimize.mk : \
 	modules/asciimath-utils/src/main/patches/rhino.patch \
 	modules/asciimath-utils/src/main/resources/META-INF/catalog.xml \
 	modules/asciimath-utils/src/main/resources/xml/library.xpl \

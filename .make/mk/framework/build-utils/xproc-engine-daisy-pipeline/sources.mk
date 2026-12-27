@@ -1,4 +1,4 @@
-framework/build-utils/xproc-engine-daisy-pipeline/.test framework/build-utils/xproc-engine-daisy-pipeline/.install framework/build-utils/xproc-engine-daisy-pipeline/.install-doc $(TARGET_DIR)/state/framework/build-utils/xproc-engine-daisy-pipeline/modified-since-release_ : \
+framework/build-utils/xproc-engine-daisy-pipeline/.test framework/build-utils/xproc-engine-daisy-pipeline/.install framework/build-utils/xproc-engine-daisy-pipeline/.install-doc $(TARGET_DIR)/mk/framework/build-utils/xproc-engine-daisy-pipeline/optimize.mk : \
 	framework/build-utils/xproc-engine-daisy-pipeline/src/main/resources/org/daisy/maven/xproc/pipeline/resource-files/analyze-portions.xsl \
 	framework/build-utils/xproc-engine-daisy-pipeline/src/main/java/org/daisy/maven/xproc/pipeline/MessagesXmlWriter.java \
 	framework/build-utils/xproc-engine-daisy-pipeline/src/main/java/org/daisy/maven/xproc/pipeline/DaisyPipeline2.java \

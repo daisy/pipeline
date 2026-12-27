@@ -1,4 +1,4 @@
-modules/tts-adapter-acapela/.test modules/tts-adapter-acapela/.install modules/tts-adapter-acapela/.install-doc $(TARGET_DIR)/state/modules/tts-adapter-acapela/modified-since-release_ : \
+modules/tts-adapter-acapela/.test modules/tts-adapter-acapela/.install modules/tts-adapter-acapela/.install-doc $(TARGET_DIR)/mk/modules/tts-adapter-acapela/optimize.mk : \
 	modules/tts-adapter-acapela/src/main/resources/transform-ssml.xsl \
 	modules/tts-adapter-acapela/src/main/java/org/daisy/pipeline/tts/acapela/impl/NSC_EVENT_DATA_TextStarted.java \
 	modules/tts-adapter-acapela/src/main/java/org/daisy/pipeline/tts/acapela/impl/NSC_EVENT_DATA_TextDone.java \

@@ -1,4 +1,4 @@
-framework/saxon-adapter/.test framework/saxon-adapter/.install framework/saxon-adapter/.install-doc $(TARGET_DIR)/state/framework/saxon-adapter/modified-since-release_ : \
+framework/saxon-adapter/.test framework/saxon-adapter/.install framework/saxon-adapter/.install-doc $(TARGET_DIR)/mk/framework/saxon-adapter/optimize.mk : \
 	framework/saxon-adapter/src/main/java/org/daisy/common/xpath/saxon/impl/XPathFactoryImpl.java \
 	framework/saxon-adapter/src/main/java/org/daisy/common/xpath/saxon/ExtensionFunctionProvider.java \
 	framework/saxon-adapter/src/main/java/org/daisy/common/xpath/saxon/XPathFunctionRegistry.java \

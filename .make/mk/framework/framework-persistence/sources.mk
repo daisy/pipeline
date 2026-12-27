@@ -1,4 +1,4 @@
-framework/framework-persistence/.test framework/framework-persistence/.install framework/framework-persistence/.install-doc $(TARGET_DIR)/state/framework/framework-persistence/modified-since-release_ : \
+framework/framework-persistence/.test framework/framework-persistence/.install framework/framework-persistence/.install-doc $(TARGET_DIR)/mk/framework/framework-persistence/optimize.mk : \
 	framework/framework-persistence/src/main/resources/META-INF/persistence.xml \
 	framework/framework-persistence/src/main/java/org/daisy/pipeline/persistence/impl/Database.java \
 	framework/framework-persistence/src/main/java/org/daisy/pipeline/persistence/impl/webservice/PersistentRequestLog.java \

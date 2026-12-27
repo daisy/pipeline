@@ -1,4 +1,4 @@
-modules/html-utils/.test modules/html-utils/.install modules/html-utils/.install-doc $(TARGET_DIR)/state/modules/html-utils/modified-since-release_ : \
+modules/html-utils/.test modules/html-utils/.install modules/html-utils/.install-doc $(TARGET_DIR)/mk/modules/html-utils/optimize.mk : \
 	modules/html-utils/src/main/resources/css/default-braille.scss \
 	modules/html-utils/src/main/resources/css/braille/lists.xsl \
 	modules/html-utils/src/main/resources/css/braille/_notes.scss \

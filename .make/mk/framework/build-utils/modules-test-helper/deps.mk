@@ -1,4 +1,5 @@
 framework/build-utils/modules-test-helper/VERSION := 3.0.1-SNAPSHOT
+framework/build-utils/modules-test-helper/RELEASED_VERSION := 3.0.0
 
 $(TARGET_DIR)/state/framework/build-utils/modules-test-helper/last-tested : $(TARGET_DIR)/state/%/last-tested : %/.test | .group-eval
 	+$(EVAL) mkdirs("$(dir $@)"); touch("$@");

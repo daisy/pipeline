@@ -1,4 +1,4 @@
-modules/tts-adapter-sapinative/.test modules/tts-adapter-sapinative/.install modules/tts-adapter-sapinative/.install-doc $(TARGET_DIR)/state/modules/tts-adapter-sapinative/modified-since-release_ : \
+modules/tts-adapter-sapinative/.test modules/tts-adapter-sapinative/.install modules/tts-adapter-sapinative/.install-doc $(TARGET_DIR)/mk/modules/tts-adapter-sapinative/optimize.mk : \
 	modules/tts-adapter-sapinative/src/main/resources/x64/sapinative.dll \
 	modules/tts-adapter-sapinative/src/main/resources/transform-ssml.xsl \
 	modules/tts-adapter-sapinative/src/main/resources/x86/sapinative.dll \

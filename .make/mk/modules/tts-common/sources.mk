@@ -1,4 +1,4 @@
-modules/tts-common/.test modules/tts-common/.install modules/tts-common/.install-doc $(TARGET_DIR)/state/modules/tts-common/modified-since-release_ : \
+modules/tts-common/.test modules/tts-common/.install modules/tts-common/.install-doc $(TARGET_DIR)/mk/modules/tts-common/optimize.mk : \
 	modules/tts-common/src/main/resources/META-INF/catalog.xml \
 	modules/tts-common/src/main/resources/xml/xproc/flatten-structure.xsl \
 	modules/tts-common/src/main/resources/xml/xproc/normalize.xsl \

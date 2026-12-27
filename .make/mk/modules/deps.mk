@@ -1,4 +1,5 @@
 modules/VERSION := 1.15.7-SNAPSHOT
+modules/RELEASED_VERSION := 1.15.6
 
 .SECONDARY : modules/.install
 modules/.install : \

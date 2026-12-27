@@ -1,4 +1,4 @@
-framework/common-utils/.test framework/common-utils/.install framework/common-utils/.install-doc $(TARGET_DIR)/state/framework/common-utils/modified-since-release_ : \
+framework/common-utils/.test framework/common-utils/.install framework/common-utils/.install-doc $(TARGET_DIR)/mk/framework/common-utils/optimize.mk : \
 	framework/common-utils/src/main/resources/org/daisy/pipeline/logging/jul-to-slf4j.xml \
 	framework/common-utils/src/main/java/org/daisy/common/stax/DelegatingXMLStreamReader.java \
 	framework/common-utils/src/main/java/org/daisy/common/stax/DelegatingXMLStreamWriter.java \

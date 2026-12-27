@@ -1,4 +1,5 @@
 framework/build-utils/ds-to-spi/VERSION := 1.1.2-SNAPSHOT
+framework/build-utils/ds-to-spi/RELEASED_VERSION := 1.1.1
 
 .SECONDARY : framework/build-utils/ds-to-spi/.install
 framework/build-utils/ds-to-spi/.install : \

@@ -1,4 +1,5 @@
 framework/VERSION := 1.15.9-SNAPSHOT
+framework/RELEASED_VERSION := 1.15.8
 
 .SECONDARY : framework/.install
 framework/.install : \

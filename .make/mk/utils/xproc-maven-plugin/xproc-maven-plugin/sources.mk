@@ -1,4 +1,4 @@
-utils/xproc-maven-plugin/xproc-maven-plugin/.test utils/xproc-maven-plugin/xproc-maven-plugin/.install utils/xproc-maven-plugin/xproc-maven-plugin/.install-doc $(TARGET_DIR)/state/utils/xproc-maven-plugin/xproc-maven-plugin/modified-since-release_ : \
+utils/xproc-maven-plugin/xproc-maven-plugin/.test utils/xproc-maven-plugin/xproc-maven-plugin/.install utils/xproc-maven-plugin/xproc-maven-plugin/.install-doc $(TARGET_DIR)/mk/utils/xproc-maven-plugin/xproc-maven-plugin/optimize.mk : \
 	utils/xproc-maven-plugin/xproc-maven-plugin/src/main/java/org/daisy/maven/xproc/plugin/XProcSpecMojo.java \
 	utils/xproc-maven-plugin/xproc-maven-plugin/src/main/java/org/daisy/maven/xproc/plugin/XProcMojo.java
 utils/xproc-maven-plugin/xproc-maven-plugin/.test utils/xproc-maven-plugin/xproc-maven-plugin/.install-doc : \

@@ -1,4 +1,5 @@
 VERSION := 0-SNAPSHOT
+RELEASED_VERSION := 0-SNAPSHOT
 
 .SECONDARY : .install
 .install : \

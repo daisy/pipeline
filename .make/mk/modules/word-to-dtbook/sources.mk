@@ -1,4 +1,4 @@
-modules/word-to-dtbook/.test modules/word-to-dtbook/.install modules/word-to-dtbook/.install-doc $(TARGET_DIR)/state/modules/word-to-dtbook/modified-since-release_ : \
+modules/word-to-dtbook/.test modules/word-to-dtbook/.install modules/word-to-dtbook/.install-doc $(TARGET_DIR)/mk/modules/word-to-dtbook/optimize.mk : \
 	modules/word-to-dtbook/src/main/resources/css/dtbookbasic.css \
 	modules/word-to-dtbook/src/main/resources/META-INF/catalog.xml \
 	modules/word-to-dtbook/src/main/resources/xml/TOC.xsl \

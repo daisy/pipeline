@@ -1,4 +1,4 @@
-modules/audio-encoder-lame/.test modules/audio-encoder-lame/.install modules/audio-encoder-lame/.install-doc $(TARGET_DIR)/state/modules/audio-encoder-lame/modified-since-release_ : \
+modules/audio-encoder-lame/.test modules/audio-encoder-lame/.install modules/audio-encoder-lame/.install-doc $(TARGET_DIR)/mk/modules/audio-encoder-lame/optimize.mk : \
 	modules/audio-encoder-lame/src/main/resources/macosx/lame \
 	modules/audio-encoder-lame/src/main/resources/windows_x86/lame_enc.dll \
 	modules/audio-encoder-lame/src/main/resources/windows_x86/lame.exe \

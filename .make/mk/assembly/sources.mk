@@ -1,4 +1,4 @@
-assembly/.test assembly/.install $(TARGET_DIR)/state/assembly/modified-since-release_ : \
+assembly/.test assembly/.install $(TARGET_DIR)/mk/assembly/optimize.mk : \
 	assembly/src/main/docker/logback.xml \
 	assembly/src/main/docker/Dockerfile \
 	assembly/src/main/assembly/dist-mac.properties \

@@ -1,4 +1,4 @@
-modules/mathml-utils/.test modules/mathml-utils/.install modules/mathml-utils/.install-doc $(TARGET_DIR)/state/modules/mathml-utils/modified-since-release_ : \
+modules/mathml-utils/.test modules/mathml-utils/.install modules/mathml-utils/.install-doc $(TARGET_DIR)/mk/modules/mathml-utils/optimize.mk : \
 	modules/mathml-utils/src/main/resources/META-INF/catalog.xml \
 	modules/mathml-utils/src/main/resources/xml/mathml3/statistics.rng \
 	modules/mathml-utils/src/main/resources/xml/mathml3/mathml3.rng \

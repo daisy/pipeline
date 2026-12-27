@@ -1,4 +1,4 @@
-modules/epub3-to-pef/.test modules/epub3-to-pef/.install modules/epub3-to-pef/.install-doc $(TARGET_DIR)/state/modules/epub3-to-pef/modified-since-release_ : \
+modules/epub3-to-pef/.test modules/epub3-to-pef/.install modules/epub3-to-pef/.install-doc $(TARGET_DIR)/mk/modules/epub3-to-pef/optimize.mk : \
 	modules/epub3-to-pef/src/main/resources/css/reset.css \
 	modules/epub3-to-pef/src/main/resources/META-INF/catalog.xml \
 	modules/epub3-to-pef/src/main/resources/xml/xproc/xml-to-pef.store.xpl \

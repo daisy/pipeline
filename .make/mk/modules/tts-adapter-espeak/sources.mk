@@ -1,4 +1,4 @@
-modules/tts-adapter-espeak/.test modules/tts-adapter-espeak/.install modules/tts-adapter-espeak/.install-doc $(TARGET_DIR)/state/modules/tts-adapter-espeak/modified-since-release_ : \
+modules/tts-adapter-espeak/.test modules/tts-adapter-espeak/.install modules/tts-adapter-espeak/.install-doc $(TARGET_DIR)/mk/modules/tts-adapter-espeak/optimize.mk : \
 	modules/tts-adapter-espeak/src/main/resources/transform-ssml.xsl \
 	modules/tts-adapter-espeak/src/main/java/org/daisy/pipeline/tts/espeak/impl/ESpeakService.java \
 	modules/tts-adapter-espeak/src/main/java/org/daisy/pipeline/tts/espeak/impl/ESpeakEngine.java

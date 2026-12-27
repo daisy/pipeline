@@ -1,4 +1,4 @@
-modules/daisy202-utils/.test modules/daisy202-utils/.install modules/daisy202-utils/.install-doc $(TARGET_DIR)/state/modules/daisy202-utils/modified-since-release_ : \
+modules/daisy202-utils/.test modules/daisy202-utils/.install modules/daisy202-utils/.install-doc $(TARGET_DIR)/mk/modules/daisy202-utils/optimize.mk : \
 	modules/daisy202-utils/src/main/resources/META-INF/catalog.xml \
 	modules/daisy202-utils/src/main/resources/xml/xproc/validate/daisy202-validator.script.xpl \
 	modules/daisy202-utils/src/main/resources/xml/xproc/validate/steps/validate.xpl \

@@ -1,4 +1,4 @@
-modules/ocr-utils/.test modules/ocr-utils/.install modules/ocr-utils/.install-doc $(TARGET_DIR)/state/modules/ocr-utils/modified-since-release_ : \
+modules/ocr-utils/.test modules/ocr-utils/.install modules/ocr-utils/.install-doc $(TARGET_DIR)/mk/modules/ocr-utils/optimize.mk : \
 	modules/ocr-utils/src/main/resources/xml/markdown-to-html.xpl \
 	modules/ocr-utils/src/main/resources/xml/post-process.xsl \
 	modules/ocr-utils/src/main/resources/maven.properties \

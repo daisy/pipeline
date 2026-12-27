@@ -1,4 +1,4 @@
-modules/daisy3-to-daisy202/.test modules/daisy3-to-daisy202/.install modules/daisy3-to-daisy202/.install-doc $(TARGET_DIR)/state/modules/daisy3-to-daisy202/modified-since-release_ : \
+modules/daisy3-to-daisy202/.test modules/daisy3-to-daisy202/.install modules/daisy3-to-daisy202/.install-doc $(TARGET_DIR)/mk/modules/daisy3-to-daisy202/optimize.mk : \
 	modules/daisy3-to-daisy202/src/main/resources/META-INF/catalog.xml \
 	modules/daisy3-to-daisy202/src/main/resources/xml/internal/convert.xpl \
 	modules/daisy3-to-daisy202/src/main/resources/xml/internal/oebps-to-ncc-metadata.xpl \

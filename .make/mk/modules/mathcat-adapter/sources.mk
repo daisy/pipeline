@@ -1,4 +1,4 @@
-modules/mathcat-adapter/.test modules/mathcat-adapter/.install modules/mathcat-adapter/.install-doc $(TARGET_DIR)/state/modules/mathcat-adapter/modified-since-release_ : \
+modules/mathcat-adapter/.test modules/mathcat-adapter/.install modules/mathcat-adapter/.install-doc $(TARGET_DIR)/mk/modules/mathcat-adapter/optimize.mk : \
 	modules/mathcat-adapter/src/main/resources/rules/prefs.yaml \
 	modules/mathcat-adapter/src/main/resources/rules/intent.yaml \
 	modules/mathcat-adapter/src/main/resources/rules/Braille/LaTeX/unicode-full.yaml \

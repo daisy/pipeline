@@ -1,4 +1,4 @@
-modules/validation-utils/.test modules/validation-utils/.install modules/validation-utils/.install-doc $(TARGET_DIR)/state/modules/validation-utils/modified-since-release_ : \
+modules/validation-utils/.test modules/validation-utils/.install modules/validation-utils/.install-doc $(TARGET_DIR)/mk/modules/validation-utils/optimize.mk : \
 	modules/validation-utils/src/main/resources/META-INF/catalog.xml \
 	modules/validation-utils/src/main/resources/xml/xproc/check-files-wellformed.xpl \
 	modules/validation-utils/src/main/resources/xml/xproc/create-validation-report-error.xpl \

@@ -1,4 +1,5 @@
 modules/bom/VERSION := 1.15.7-SNAPSHOT
+modules/bom/RELEASED_VERSION := 1.15.6
 
 $(TARGET_DIR)/state/modules/bom/last-tested : $(TARGET_DIR)/state/%/last-tested : %/.test | .group-eval
 	+$(EVAL) mkdirs("$(dir $@)"); touch("$@");

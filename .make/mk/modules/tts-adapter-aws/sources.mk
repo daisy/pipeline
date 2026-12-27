@@ -1,4 +1,4 @@
-modules/tts-adapter-aws/.test modules/tts-adapter-aws/.install modules/tts-adapter-aws/.install-doc $(TARGET_DIR)/state/modules/tts-adapter-aws/modified-since-release_ : \
+modules/tts-adapter-aws/.test modules/tts-adapter-aws/.install modules/tts-adapter-aws/.install-doc $(TARGET_DIR)/mk/modules/tts-adapter-aws/optimize.mk : \
 	modules/tts-adapter-aws/src/main/resources/transform-ssml.xsl \
 	modules/tts-adapter-aws/src/main/java/org/daisy/pipeline/tts/aws/impl/AWSPollyTTSService.java \
 	modules/tts-adapter-aws/src/main/java/org/daisy/pipeline/tts/aws/impl/AWSPollyTTSEngine.java

@@ -1,4 +1,4 @@
-modules/dtbook-to-pef/.test modules/dtbook-to-pef/.install modules/dtbook-to-pef/.install-doc $(TARGET_DIR)/state/modules/dtbook-to-pef/modified-since-release_ : \
+modules/dtbook-to-pef/.test modules/dtbook-to-pef/.install modules/dtbook-to-pef/.install-doc $(TARGET_DIR)/mk/modules/dtbook-to-pef/optimize.mk : \
 	modules/dtbook-to-pef/src/main/resources/css/lists.xsl \
 	modules/dtbook-to-pef/src/main/resources/css/tables.md \
 	modules/dtbook-to-pef/src/main/resources/css/tables.xsl \

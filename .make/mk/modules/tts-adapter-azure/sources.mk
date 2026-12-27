@@ -1,4 +1,4 @@
-modules/tts-adapter-azure/.test modules/tts-adapter-azure/.install modules/tts-adapter-azure/.install-doc $(TARGET_DIR)/state/modules/tts-adapter-azure/modified-since-release_ : \
+modules/tts-adapter-azure/.test modules/tts-adapter-azure/.install modules/tts-adapter-azure/.install-doc $(TARGET_DIR)/mk/modules/tts-adapter-azure/optimize.mk : \
 	modules/tts-adapter-azure/src/main/resources/transform-ssml.xsl \
 	modules/tts-adapter-azure/src/main/java/org/daisy/pipeline/tts/azure/impl/AzureCognitiveSpeechService.java \
 	modules/tts-adapter-azure/src/main/java/org/daisy/pipeline/tts/azure/impl/AzureCognitiveSpeechEngine.java
