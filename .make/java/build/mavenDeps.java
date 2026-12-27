@@ -190,30 +190,37 @@ public class mavenDeps {
 			}
 			mk.append('\n');
 		} else {
+			Set<String> compileDeps = new LinkedHashSet<>();
+			if (version.endsWith("-SNAPSHOT")) {
+				Project ep = projectsByGAV.get(groupId + ":" + artifactId + ":" + version);
+				if (ep != null) {
+					List<Dep> directDeps = resolveSnapshotDeps(ep, null, null, null, false, false, "  ");
+					for (Dep d : directDeps) {
+						String sm = sourceModules.get(d.groupId + ":" + d.artifactId);
+						if (sm != null)
+							compileDeps.add(sm);
+					}
+				}
+				mk.append("# source module compile dependencies (non-transitive, not restricted to snapshot)\n");
+				mk.append(dn).append("COMPILE_DEPS :=");
+				if (!compileDeps.isEmpty())
+					mk.append(" \\\n\t").append(String.join(" \\\n\t", compileDeps));
+				mk.append("\n\n");
+			}
 			mk.append("$(TARGET_DIR)/state/").append(dn)
 			  .append("last-tested : $(TARGET_DIR)/state/%/last-tested : %/.test | .group-eval\n");
 			mk.append("\t+$(EVAL) mkdirs(\"$(dir $@)\"); touch(\"$@\");\n");
 			if (version.endsWith("-SNAPSHOT")) {
 				Project ep = projectsByGAV.get(groupId + ":" + artifactId + ":" + version);
 				if (ep != null) {
-					List<Dep> directDeps = resolveSnapshotDeps(ep, null, null, null, false, false, "  ");
-					Set<String> msrDeps = new LinkedHashSet<>();
-					for (Dep d : directDeps) {
-						String sm = sourceModules.get(d.groupId + ":" + d.artifactId);
-						if (sm != null)
-							msrDeps.add("$(TARGET_DIR)/state/" + sm + "/modified-since-release");
-					}
-					if (!msrDeps.isEmpty()) {
-						List<String> depList = new ArrayList<>(msrDeps);
+					if (!compileDeps.isEmpty()) {
 						mk.append('\n');
 						mk.append("# this rule overrides the implicit rule in main.mk\n");
 						mk.append("# note that because the modified-since-release_ files created by main.mk, are deleted,\n");
 						mk.append("# this rule gets executed at least once\n");
-						mk.append("$(TARGET_DIR)/state/").append(dn).append("modified-since-release_ : ")
-						  .append(dn).append("pom.xml ");
-						if (depList.size() > 1) mk.append("\\\n\t");
-						mk.append(String.join(" \\\n\t", depList));
-						mk.append('\n');
+						mk.append("$(TARGET_DIR)/state/").append(dn).append("modified-since-release_ : \\\n\t")
+						  .append(dn).append("pom.xml \\\n\t$(addprefix $(TARGET_DIR)/state/,$(addsuffix /modified-since-release,$(")
+						  .append(dn).append("COMPILE_DEPS)))\n");
 						mk.append("\tmkdirs(\"$(dir $@)\"); \\\n");
 						mk.append("\ttry (OutputStream s = new FileOutputStream(\"$@\")) { \\\n");
 						mk.append("\t\tModificationType modified = isModifiedSinceLastRelease(new File(\"$<\").getParentFile()); \\\n");
