@@ -80,6 +80,7 @@ public class mvn {
 	@FunctionalInterface
 	public interface VarArgsFunction<T, U> extends Function<T[], U> {
 		@Override
+		@SuppressWarnings("unchecked")
 		U apply(T... args);
 	}
 	
