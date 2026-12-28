@@ -364,6 +364,9 @@ public class core {
 	private static Map<String,List<String>> parentCommits = new HashMap<>();
 	private static Map<String,String> subrepoCommits = new HashMap<>();
 	private static Map<String,String> commitMessages = new HashMap<>();
+	private static Map<String,List<String>> pomCommitsByPath = new HashMap<>();
+	private static final Pattern CHANGE_ANNOTATION =
+		Pattern.compile("(?m)^(Minor|Major)-Change: *([^\\s]+) *$");
 	private static boolean cachesPrePopulated = false;
 
 	/**
@@ -420,7 +423,10 @@ public class core {
 					dtParent[0] = hashes.length > 1 ? hashes[1] : null;
 					dtFiles[0] = new ArrayList<>();
 				} else if (!line.isEmpty() && dtFiles[0] != null) {
-					dtFiles[0].add(line.replace('\\', '/'));
+					String file = line.replace('\\', '/');
+					dtFiles[0].add(file);
+					if (dtCommit[0] != null && (file.endsWith("/pom.xml") || file.equals("pom.xml")))
+						pomCommitsByPath.computeIfAbsent(file, k -> new ArrayList<>()).add(dtCommit[0]);
 				}
 			},
 			"git", "log", "--format=DIFF_BOUNDARY %H %P", "--name-only", "HEAD"
@@ -476,10 +482,101 @@ public class core {
 		Map<String,String> versions = new HashMap<>();
 		File tmpPom = File.createTempFile("pom-", ".xml");
 		try {
+			// Find version boundary upfront using the cached pom-changing commit list
+			// (built during prePopulateCaches from the same git log that populates
+			// diffTreeCache — no extra subprocess). This lets us skip the per-commit
+			// git show calls for version checking during the history walk.
+			String boundaryCommit = null;
+			{
+				List<String> pomCommits = pomCommitsByPath.get(pom);
+				if (pomCommits != null) {
+					for (int i = 0; i < pomCommits.size(); i++) {
+						String pc = pomCommits.get(i);
+						PrintStream restoreErr = System.err;
+						System.setErr(nullOutputStream);
+						try {
+							if (captureOutput(new PrintStream(new FileOutputStream(tmpPom))::println,
+							                  "git", "show", pc + ":" + pom) != 0)
+								break;
+						} finally {
+							System.setErr(restoreErr);
+						}
+						String v = getMavenCoords(tmpPom).v;
+						versions.put(pc, v);
+						if (!v.equals(currentVersion)) {
+							if (i + 1 < pomCommits.size())
+								boundaryCommit = pc;
+							break;
+						}
+					}
+				}
+			}
+			if (boundaryCommit != null)
+				done.add(boundaryCommit);
 			loop: while (true) {
 				if (todo.isEmpty()) {
 					if (subrepo == null || todoSubrepo.isEmpty())
 						break;
+					// batch-populate diff-tree cache for subrepo branch
+					{
+						Set<String> walked = new HashSet<>();
+						LinkedList<String> walkQueue = new LinkedList<>(todoSubrepo);
+						List<String[]> uncachedPairs = new ArrayList<>();
+						while (!walkQueue.isEmpty() && walked.size() < 1000) {
+							String c = walkQueue.poll();
+							if (!walked.add(c)) continue;
+							List<String> ps = parentCommits.get(c);
+							if (ps != null)
+								for (String p : ps) {
+									String key = p + " " + c;
+									if (!diffTreeCache.containsKey(key)) {
+										uncachedPairs.add(new String[]{p, c});
+										diffTreeCache.put(key, new ArrayList<>());
+									}
+									walkQueue.add(p);
+								}
+						}
+						if (!uncachedPairs.isEmpty()) {
+							Map<String,List<String[]>> pairsByParent = new HashMap<>();
+							StringBuilder stdinBuf = new StringBuilder();
+							for (String[] pair : uncachedPairs) {
+								pairsByParent.computeIfAbsent(pair[0], k -> new ArrayList<>()).add(pair);
+								stdinBuf.append(pair[0]).append(' ').append(pair[1]).append('\n');
+							}
+							File tmpIn = File.createTempFile("dt-", ".txt");
+							try {
+								try (java.io.FileWriter fw = new java.io.FileWriter(tmpIn)) {
+									fw.write(stdinBuf.toString());
+								}
+								String[][] current = {null};
+								int rc = captureOutput(
+									line -> {
+										if (line.startsWith(":")) {
+											if (current[0] != null) {
+												int tab = line.indexOf('\t');
+												if (tab >= 0)
+													diffTreeCache.get(current[0][0] + " " + current[0][1])
+														.add(line.substring(tab + 1).replace('\\', '/'));
+											}
+										} else if (line.length() >= 40 && !line.isEmpty()) {
+											String hash = line.trim();
+											List<String[]> candidates = pairsByParent.get(hash);
+											if (candidates != null && !candidates.isEmpty())
+												current[0] = candidates.remove(0);
+											else
+												current[0] = null;
+										}
+									},
+									"sh", "-c", "git diff-tree -r --stdin < " + tmpIn.getAbsolutePath()
+								);
+								if (rc != 0)
+									for (String[] pair : uncachedPairs)
+										diffTreeCache.remove(pair[0] + " " + pair[1]);
+							} finally {
+								tmpIn.delete();
+							}
+						}
+					}
 					todo.addAll(todoSubrepo);
 					todoSubrepo.clear();
 					module = module.toString().length() > subrepo.length()
@@ -489,6 +586,7 @@ public class core {
 					mainDir = mainDir.substring(subrepo.length() + 1);
 					docDir = docDir.substring(subrepo.length() + 1);
 					subrepo = null;
+					boundaryCommit = null;
 				}
 				String commit = todo.poll();
 				if (!done.add(commit))
@@ -504,9 +602,7 @@ public class core {
 				}
 				// check for "Minor-Change" or "Major-Change" in commit message
 				{
-					Matcher m = Pattern
-						.compile("(?m)^(Minor|Major)-Change: *([^\\s]+) *$")
-						.matcher(commitMessage);
+					Matcher m = CHANGE_ANNOTATION.matcher(commitMessage);
 					if (m.find()) {
 						String prf = module.toString().replace('\\', '/');
 						do {
@@ -545,9 +641,12 @@ public class core {
 										.compile("(?m)^subrepo:\n +subdir: *\"([^\"]*)\"\n +merged: *\"([0-9a-fA-F]{7,})\"")
 										.matcher(commitMessage);
 									if (m.find() && m.group(1).equals(subrepo)) {
-										subrepoCommit = m.group(2);
-										if (captureOutput(_x -> {}, "git", "rev-parse", "-q", "--verify", subrepoCommit) != 0)
+										String[] resolved = {null};
+										if (captureOutput(l -> resolved[0] = l.trim(),
+										                  "git", "rev-parse", "-q", "--verify", m.group(2)) != 0)
 											subrepoCommit = null;
+										else
+											subrepoCommit = resolved[0];
 									} else
 										subrepoCommit = null;
 									subrepoCommits.put(commit, subrepoCommit);
@@ -562,7 +661,7 @@ public class core {
 								modified = ModificationType.PATCH; // note that we will miss out on any minor/major info
 						}
 						// check if the version number changed
-						if (changedFiles.contains(pom)) {
+						if (changedFiles.contains(pom) && boundaryCommit == null) {
 							String version; {
 								version = versions.get(commit);
 								if (version == null) {
