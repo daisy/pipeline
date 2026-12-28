@@ -123,7 +123,8 @@ public class mvn {
 				logStream = System.out;
 		}
 		List<String> cmd = new ArrayList<>();
-		cmd.add(getOS() == OS.WINDOWS ? "mvn.cmd" : "mvn");
+		cmd.add(new File(new File(ROOT_DIR, MY_DIR),
+		                 getOS() == OS.WINDOWS ? "mvnw.cmd" : "mvnw").getPath());
 		cmd.add("--batch-mode");
 		if (settings != null) {
 			cmd.add("--settings");
