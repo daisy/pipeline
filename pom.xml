@@ -16,7 +16,6 @@
   <packaging>pom</packaging>
   
   <modules>
-    <module>utils/daisy-parent/daisy-parent</module>
     <module>utils/xspec-maven-plugin</module>
     <module>utils/xprocspec</module>
     <module>utils/xproc-maven-plugin</module>

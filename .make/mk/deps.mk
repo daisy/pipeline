@@ -2,7 +2,6 @@ VERSION := 0-SNAPSHOT
 
 .SECONDARY : .install
 .install : \
-	$(MVN_LOCAL_REPOSITORY)/org/daisy/daisy/6-SNAPSHOT/daisy-6-SNAPSHOT.pom \
 	$(MVN_LOCAL_REPOSITORY)/org/daisy/pipeline/build/modules-test-helper/3.0.1-SNAPSHOT/modules-test-helper-3.0.1-SNAPSHOT.jar \
 	$(MVN_LOCAL_REPOSITORY)/org/daisy/pipeline/ds-to-spi-annotations/1.0.1-SNAPSHOT/ds-to-spi-annotations-1.0.1-SNAPSHOT.jar \
 	$(MVN_LOCAL_REPOSITORY)/org/daisy/pipeline/build/ds-to-spi-annotations-processor/1.1.5-SNAPSHOT/ds-to-spi-annotations-processor-1.1.5-SNAPSHOT.jar \
@@ -28,7 +27,6 @@ VERSION := 0-SNAPSHOT
 check : $(TARGET_DIR)/state/last-tested
 .PHONY : $(TARGET_DIR)/state/last-tested
 $(TARGET_DIR)/state/last-tested : \
-	$(TARGET_DIR)/state/utils/daisy-parent/daisy-parent/last-tested \
 	$(TARGET_DIR)/state/utils/build-utils/last-tested \
 	$(TARGET_DIR)/state/utils/xspec-maven-plugin/last-tested \
 	$(TARGET_DIR)/state/utils/xprocspec/last-tested \

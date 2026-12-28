@@ -12,7 +12,6 @@ MAVEN_AGGREGATORS += modules
 MAVEN_AGGREGATORS += clientlib/java
 MAVEN_MODULES += framework/bom
 MAVEN_MODULES += modules/bom
-MAVEN_MODULES += utils/daisy-parent/daisy-parent
 MAVEN_MODULES += utils/build-utils/modules-build-helper
 MAVEN_MODULES += utils/build-utils/modules-test-helper
 MAVEN_MODULES += utils/build-utils/ds-to-spi/ds-to-spi-annotations
@@ -108,7 +107,6 @@ poms : $(TARGET_DIR)/optimized/modules/pom.xml
 poms : $(TARGET_DIR)/optimized/clientlib/java/pom.xml
 poms : $(TARGET_DIR)/optimized/framework/bom/pom.xml
 poms : $(TARGET_DIR)/optimized/modules/bom/pom.xml
-poms : utils/daisy-parent/daisy-parent/pom.xml
 poms : utils/build-utils/modules-build-helper/pom.xml
 poms : utils/build-utils/modules-test-helper/pom.xml
 poms : utils/build-utils/ds-to-spi/ds-to-spi-annotations/pom.xml
@@ -257,7 +255,6 @@ $(MY_DIR)/mk/maven.mk : libs/osgi-libs/pom.xml
 $(MY_DIR)/mk/maven.mk : framework/pom.xml
 $(MY_DIR)/mk/maven.mk : modules/pom.xml
 $(MY_DIR)/mk/maven.mk : clientlib/java/pom.xml
-$(MY_DIR)/mk/maven.mk : utils/daisy-parent/daisy-parent/pom.xml
 $(MY_DIR)/mk/maven.mk : utils/build-utils/modules-build-helper/pom.xml
 $(MY_DIR)/mk/maven.mk : utils/build-utils/modules-test-helper/pom.xml
 $(MY_DIR)/mk/maven.mk : utils/build-utils/ds-to-spi/ds-to-spi-annotations/pom.xml
