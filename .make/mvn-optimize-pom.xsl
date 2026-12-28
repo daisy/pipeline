@@ -9,6 +9,7 @@
 	<xsl:param name="unchanged-deps" as="xs:string*" required="yes"/>
 	<xsl:param name="optimized-modules" as="xs:string*" required="yes"/>
 	<xsl:param name="relative-path-to-original-dir" as="xs:string" required="yes"/>
+	<xsl:param name="bom-module-path" as="xs:string" select="''"/>
 
 	<xsl:template match="/*">
 		<xsl:choose>
@@ -53,8 +54,12 @@
 
 	<xsl:template mode="aggregator" match="/project/modules/module">
 		<xsl:choose>
+			<xsl:when test="string(.)='bom' and $bom-module-path!=''">
+				<xsl:copy>
+					<xsl:value-of select="$bom-module-path"/>
+				</xsl:copy>
+			</xsl:when>
 			<xsl:when test="string(.)=$optimized-modules">
-				<!-- assume that relative path stays the same -->
 				<xsl:next-match/>
 			</xsl:when>
 			<xsl:otherwise>

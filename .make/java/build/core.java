@@ -777,6 +777,9 @@ public class core {
 					    || !xpath(new File(new File(source.getParentFile(), m), "pom.xml"),
 					              "string(/*/*[local-name()='modules'])").trim().equals(""))
 						optimizedModules.add(m); }
+		String bomModulePath = "";
+		if (optimizedModules.contains("bom"))
+			bomModulePath = relativize(new File(MY_DIR + "/pom/" + source.getParentFile().getName() + "/bom"), dest);
 		ByteArrayOutputStream buf = new ByteArrayOutputStream();
 		if (
 			xslt(
@@ -787,6 +790,7 @@ public class core {
 				                                       .map(gav -> gav.g + ":" + gav.a)
 				                                       .collect(Collectors.toList()),
 				"optimized-modules", optimizedModules,
+				"bom-module-path", bomModulePath,
 				"relative-path-to-original-dir", relativize(source.getParentFile() != null
 				                                                ? source.getParentFile()
 				                                                : new File("."),

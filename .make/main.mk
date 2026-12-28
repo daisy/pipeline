@@ -127,7 +127,7 @@ $(MY_DIR)/mk/maven.mk : $(TARGET_DIR)/effective-settings.xml
 		for (String m : aggregators) \
 			s.println("poms : $$(TARGET_DIR)/optimized/" + m + "/pom.xml"); \
 		for (String m : boms) \
-			s.println("poms : $$(TARGET_DIR)/optimized/" + m + "/pom.xml"); \
+			s.println("poms : $$(MY_DIR)/pom/" + m + "/pom.xml"); \
 		for (String m : modules) \
 			s.println("poms : " + m + "/pom.xml"); \
 		/* maven.mk should not be updated when optimized POMs change, only when the originals change */ \
@@ -298,9 +298,6 @@ $(addsuffix /sources.mk,$(addprefix $(MY_DIR)/mk/,$(GRADLE_MODULES))) : $(GRADLE
 		} \
 	}
 
-$(MY_DIR)/pom/% : $(TARGET_DIR)/optimized/%
-	+$(EVAL) mkdirs("$(dir $@)"); rm("$@"); cp("$<", "$@");
-
 $(TARGET_DIR)/mk/%/optimize.mk : %/pom.xml
 	mkdirs("$(dir $@)"); \
 	try (PrintStream s = new PrintStream(new FileOutputStream("$@"))) { \
@@ -321,21 +318,26 @@ $(TARGET_DIR)/optimized/%/pom.xml : %/pom.xml
 	optimizePom(new File("$<"), new File("$@"), \
 	            "$(foreach m,$(MAVEN_MODULES),$(if $(filter $(call OPTIMIZED_VERSION,$(m)),$($m/VERSION)),,$(m)))");
 
-.PHONY : FORCE
-$(TARGET_DIR)/optimized/framework/bom/pom.xml : FORCE
-$(TARGET_DIR)/optimized/modules/bom/pom.xml : FORCE
+$(MY_DIR)/pom/%/pom.xml : %/pom.xml
+	mkdirs("$(dir $@)"); \
+	optimizePom(new File("$<"), new File("$@"), \
+	            "$(foreach m,$(MAVEN_MODULES),$(if $(filter $(call OPTIMIZED_VERSION,$(m)),$($m/VERSION)),,$(m)))");
 
+.PHONY : FORCE
+$(MY_DIR)/pom/framework/bom/pom.xml : FORCE
+$(MY_DIR)/pom/modules/bom/pom.xml : FORCE
 
 # this recipe is executed only when prerequisites have changed
 # the purpose of the isOutOfDate() is for making "make -B" not affect this rule (to speed thing up)
 $(TARGET_DIR)/effective-pom.xml : poms | $(MVN_SETTINGS) $(TARGET_DIR)/state/properties
 	File optimizedDir = new File("$(TARGET_DIR)/optimized"); \
+	Path optimizedPath = optimizedDir.toPath().normalize(); \
 	List<String> modules = new ArrayList<>(); { \
 		traverseModules( \
 			optimizedDir, \
 			(m, isAggregator) -> { \
 				if (!isAggregator) \
-					modules.add(m.toString().replace('\\', '/').substring(optimizedDir.toString().length() + 1)); }); } \
+					modules.add(optimizedPath.relativize(m.toPath().normalize()).toString().replace('\\', '/')); }); } \
 	File[] poms = new File[modules.size()]; \
 	int i = 0; \
 	for (String module : modules) \
