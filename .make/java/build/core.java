@@ -412,7 +412,7 @@ public class core {
 		// changed files for HEAD history (subrepo branches lazy-load)
 		String[] dtCommit = {null};
 		String[] dtParent = {null};
-		List<String>[] dtFiles = new List[]{null};
+		@SuppressWarnings("unchecked") List<String>[] dtFiles = new List[]{null};
 		captureOutput(
 			line -> {
 				if (line.startsWith("DIFF_BOUNDARY ")) {
