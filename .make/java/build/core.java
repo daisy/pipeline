@@ -49,6 +49,10 @@ public class core {
 		mvn.mvn(cd, args);
 	}
 
+	public static void mvnNoDaemon(File cd, String... args) throws IOException, InterruptedException {
+		mvn.mvn(cd, true, args);
+	}
+
 	public static void gradle(String... args) throws IOException, InterruptedException {
 		gradle.gradlew(null, args);
 	}

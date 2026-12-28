@@ -123,8 +123,9 @@ SCRIPTS := $(filter modules/%,$(MAVEN_MODULES))
 .PHONY : $(addprefix run-,$(SCRIPTS))
 $(addprefix run-,$(SCRIPTS)) : run-% : %/.compile-dependencies %/.test-dependencies
 	/* not using -f because that causes log file to be saved at the wrong location */ \
-	mvn(new File("$(patsubst run-%,%,$@)"), \
-	    "clean", "test", "-Prun-script-webserver");
+	/* not using mvnd because it captures stderr */ \
+	mvnNoDaemon(new File("$(patsubst run-%,%,$@)"), \
+	            "clean", "test", "-Prun-script-webserver");
 
 .PHONY : check
 

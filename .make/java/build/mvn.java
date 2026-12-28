@@ -84,6 +84,10 @@ public class mvn {
 	}
 	
 	static void mvn(File cd, String... args) throws IOException, InterruptedException {
+		mvn(cd, false, args);
+	}
+
+	static void mvn(File cd, boolean noDaemon, String... args) throws IOException, InterruptedException {
 		File settings = MVN_SETTINGS != null
 			? new File(ROOT_DIR, MVN_SETTINGS)
 			: null;
@@ -123,7 +127,11 @@ public class mvn {
 				logStream = System.out;
 		}
 		List<String> cmd = new ArrayList<>();
-		cmd.add(getOS() == OS.WINDOWS ? "mvn.cmd" : "mvn");
+		if (noDaemon)
+			cmd.add(getOS() == OS.WINDOWS ? "mvn.cmd" : "mvn");
+		else
+			cmd.add(new File(new File(ROOT_DIR, MY_DIR),
+			                 getOS() == OS.WINDOWS ? "mvnw.cmd" : "mvnw").getPath());
 		cmd.add("--batch-mode");
 		if (settings != null) {
 			cmd.add("--settings");
