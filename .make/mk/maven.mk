@@ -132,8 +132,8 @@ poms : $(TARGET_DIR)/optimized/framework/pom.xml
 poms : $(TARGET_DIR)/optimized/framework/build-utils/ds-to-spi/pom.xml
 poms : $(TARGET_DIR)/optimized/modules/pom.xml
 poms : $(TARGET_DIR)/optimized/clientlib/java/pom.xml
-poms : $(TARGET_DIR)/optimized/framework/bom/pom.xml
-poms : $(TARGET_DIR)/optimized/modules/bom/pom.xml
+poms : $(MY_DIR)/pom/framework/bom/pom.xml
+poms : $(MY_DIR)/pom/modules/bom/pom.xml
 poms : utils/xspec-maven-plugin/xspec-runner/pom.xml
 poms : utils/xspec-maven-plugin/xspec-maven-plugin/pom.xml
 poms : utils/xprocspec/pom.xml
