@@ -21,8 +21,7 @@ VERSION := 0-SNAPSHOT
 	$(MVN_LOCAL_REPOSITORY)/org/daisy/libs/parboiled/1.0.1-SNAPSHOT/parboiled-1.0.1-SNAPSHOT.jar \
 	$(MVN_LOCAL_REPOSITORY)/org/daisy/libs/pegdown/1.0.1-SNAPSHOT/pegdown-1.0.1-SNAPSHOT.jar \
 	$(MVN_LOCAL_REPOSITORY)/org/daisy/libs/saxon-he/10.5-p1-SNAPSHOT/saxon-he-10.5-p1-SNAPSHOT.jar \
-	$(MVN_LOCAL_REPOSITORY)/x/x/x-SNAPSHOT/x-x-SNAPSHOT.pom \
-	$(MVN_LOCAL_REPOSITORY)/org/daisy/pipeline/clientlib-java-httpclient/2.1.3-SNAPSHOT/clientlib-java-httpclient-2.1.3-SNAPSHOT.jar
+	$(MVN_LOCAL_REPOSITORY)/x/x/x-SNAPSHOT/x-x-SNAPSHOT.pom
 
 check : $(TARGET_DIR)/state/last-tested
 .PHONY : $(TARGET_DIR)/state/last-tested
@@ -38,5 +37,4 @@ $(TARGET_DIR)/state/last-tested : \
 	$(TARGET_DIR)/state/modules/last-tested \
 	$(TARGET_DIR)/state/cli/last-tested \
 	$(TARGET_DIR)/state/assembly/last-tested \
-	$(TARGET_DIR)/state/website/target/maven/last-tested \
-	$(TARGET_DIR)/state/clientlib/java/last-tested
+	$(TARGET_DIR)/state/website/target/maven/last-tested
