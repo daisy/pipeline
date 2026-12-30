@@ -25,9 +25,6 @@ include .make/main.mk
 assembly/BASEDIR := assembly
 assembly/SOURCES : assembly/.compile-dependencies
 include assembly/deps.mk
-ifneq ($(OS), WINDOWS)
--include webui/.deps.mk
-endif
 else
 .SILENT: clean-website
 endif
@@ -80,33 +77,6 @@ ifneq ($(OS), WINDOWS)
 dist-docker-image : assembly/.compile-dependencies | .maven-init .group-eval
 	+$(EVAL) $(call make-assembly, "docker")
 
-.PHONY : dist-webui-zip
-dist-webui-zip : assembly/.compile-dependencies
-	/* see webui README for instructions on how to make a signed package for distribution */ \
-	$(call bash, \
-		cd webui && \
-		./activator -Dmvn.settings.localRepository="file:$(CURDIR)/$(MVN_WORKSPACE)" clean universal:packageBin | $(call eval-java, $(MVN_LOG)) && \
-		mv webui/target/universal/*zip . \
-	)
-
-.PHONY : dist-webui-deb
-dist-webui-deb : assembly/.compile-dependencies
-	/* see webui README for instructions on how to make a signed package for distribution */ \
-	$(call bash, \
-		cd webui && \
-		./activator -Dmvn.settings.localRepository="file:$(CURDIR)/$(MVN_WORKSPACE)" clean debian:packageBin | $(call eval-java, $(MVN_LOG)) && \
-		mv webui/target/*deb . \
-	)
-
-.PHONY : dist-webui-rpm
-dist-webui-rpm : assembly/.compile-dependencies
-	/* see webui README for instructions on how to make a signed package for distribution */ \
-	$(call bash, \
-		cd webui && \
-		./activator -Dmvn.settings.localRepository="file:$(CURDIR)/$(MVN_WORKSPACE)" clean rpm:packageBin && \
-		mv webui/target/rpm/RPMS/noarch/*.rpm . \
-	)
-
 dev_launcher := assembly/target/dev-launcher/pipeline2
 ifeq ($(OS), MACOSX)
 ifeq ($(shell $(call bash, uname -m)),arm64)
@@ -130,14 +100,6 @@ run-cli :
 	println("dp2 () { test -e $(dp2) || make $(dp2) && curl http://localhost:8181/ws/alive >/dev/null 2>/dev/null || make $(dev_launcher) && $(dp2) --debug false \"$$@\"; }"); \
 	println("# Run this command to configure your shell: "); \
 	println("# eval $$(make $@)");
-
-.PHONY : run-webui
-run-webui : webui/.compile-dependencies
-	$(call bash, \
-		if [ ! -d webui/dp2webui ]; then cp -r webui/dp2webui-cleandb webui/dp2webui ; fi && \
-		cd webui && \
-		./activator -Dmvn.settings.localRepository="file:$(CURDIR)/$(MVN_WORKSPACE)" run \
-	)
 
 .PHONY : run-docker
 run-docker : dist-docker-image
@@ -240,22 +202,6 @@ assembly/.install-win.zip : | .maven-init .group-eval
 assembly/.install-cli.deb : | .maven-init .group-eval
 	+$(EVAL) $(call make-assembly, "deb-cli")
 
-ifneq ($(OS), WINDOWS)
-
-webui/.deps.mk : webui/build.sbt
-	$(call bash, \
-		if ! bash .make/make-webui-deps.mk.sh >$@; then \
-			echo "\$$(error $@ could not be generated)" >$@; \
-		fi \
-	)
-
-clean : clean-webui-deps
-.PHONY : clean-webui-deps
-clean-webui-deps :
-	rm("webui/.deps.mk");
-
-endif #eq ($(OS), WINDOWS)
-
 cli/build/bin/darwin_amd64/dp2 cli/build/bin/darwin_arm64/dp2 cli/build/bin/linux_386/dp2 : cli/.install
 
 cli/.install : $(call rwildcard,cli/cli/,*.go) $(call rwildcard,cli/cli/,*.go.in) $(call rwildcard,cli/dp2/,*.go) $(call rwildcard,clientlib/go/,*.go)
@@ -312,7 +258,7 @@ cache :
 		exec("rsync", "-mr", "--exclude", "*-SNAPSHOT", "--exclude", "maven-metadata-*.xml", "$(MVN_WORKSPACE)/", "$(MVN_CACHE)"); \
 	}
 
-clean : cache clean-workspace clean-website clean-dist clean-webui
+clean : cache clean-workspace clean-website clean-dist
 
 .PHONY : clean-workspace
 clean-workspace :
@@ -321,13 +267,6 @@ clean-workspace :
 .PHONY : clean-dist
 clean-dist :
 	glob("*.{zip,deb,rpm}").forEach(x -> rm(x));
-
-.PHONY : clean-webui
-clean-webui :
-	rm("webui/target"); \
-	rm("webui/dp2webui"); \
-	/* FIXME: run-webui should not store anything in USER_HOME */ \
-	rm("$(USER_HOME)/Library/Application Support/DAISY Pipeline 2 Web UI");
 
 .PHONY : gradle-clean
 gradle-clean :
@@ -399,14 +338,8 @@ help :
 	err.println("	Incrementally compile code and package into a Docker image");                    \
 	err.println("make dist-cli-deb:");                                                               \
 	err.println("	Compile CLI and package into a DEB");                                            \
-	err.println("make dist-webui-deb:");                                                             \
-	err.println("	Compile Web UI and package into a DEB");                                         \
-	err.println("make dist-webui-rpm:");                                                             \
-	err.println("	Compile Web UI and package into a RPM");                                         \
 	err.println("make run:");                                                                        \
 	err.println("	Incrementally compile code and run a server locally");                           \
-	err.println("make run-webui:");                                                                  \
-	err.println("	Compile and run web UI locally");                                                \
 	err.println("make run-cli:");                                                                    \
 	err.println("	Get the command for compiling and running CLI locally");                         \
 	err.println("make run-docker:");                                                                 \
