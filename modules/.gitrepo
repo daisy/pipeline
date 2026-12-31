@@ -7,5 +7,5 @@
 	remote = git@github.com:daisy/pipeline-modules.git
 	branch = master
 	commit = 41d64ad3d3642f1c6ccabbf9c4cd10784cd151ee
-	parent = 636c565a09f50531bb03a1046fecbf2371a3f8d8
+	parent = 636bfe54b467e28741df11f6f3c82761c623a1a0
 	cmdver = 0.3.1

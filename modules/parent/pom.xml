@@ -903,11 +903,6 @@
         </dependency>
         <dependency>
           <groupId>org.daisy.pipeline</groupId>
-          <artifactId>persistence-derby</artifactId>
-          <scope>test</scope>
-        </dependency>
-        <dependency>
-          <groupId>org.daisy.pipeline</groupId>
           <artifactId>calabash-adapter</artifactId>
           <!--
               We set scope to "compile" because "test" or "runtime" would break compilation for some
@@ -952,10 +947,6 @@
                       <value>${project.build.directory}/webserver</value>
                     </systemProperty>
                     <systemProperty>
-                      <key>org.daisy.pipeline.persistence</key>
-                      <value>true</value>
-                    </systemProperty>
-                    <systemProperty>
                       <key>org.daisy.pipeline.ws.authentication</key>
                       <value>false</value>
                     </systemProperty>
@@ -974,18 +965,6 @@
   </profiles>
 
   <repositories>
-    <!-- for javax.persistence -->
-    <repository>
-      <id>eclipselink</id>
-      <name>EclipseLink Releases</name>
-      <url>http://download.eclipse.org/rt/eclipselink/maven.repo</url>
-      <releases>
-        <enabled>true</enabled>
-      </releases>
-      <snapshots>
-        <enabled>false</enabled>
-      </snapshots>
-    </repository>
     <!-- Restlet maven repository -->
     <repository>
       <id>restlet-repo</id>
