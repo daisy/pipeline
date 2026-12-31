@@ -20,24 +20,16 @@
       <artifactId>guava</artifactId>
     </dependency>
     <dependency>
-      <groupId>org.eclipse.persistence</groupId>
-      <artifactId>javax.persistence</artifactId>
-    </dependency>
-    <dependency>
-      <groupId>org.eclipse.persistence</groupId>
-      <artifactId>org.eclipse.persistence.core</artifactId>
-    </dependency>
-    <dependency>
-      <groupId>org.daisy.pipeline</groupId>
-      <artifactId>xproc-api</artifactId>
-    </dependency>
-    <dependency>
       <groupId>org.daisy.pipeline</groupId>
       <artifactId>framework-core</artifactId>
     </dependency>
     <dependency>
       <groupId>org.daisy.pipeline</groupId>
       <artifactId>common-utils</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>com.google.code.gson</groupId>
+      <artifactId>gson</artifactId>
     </dependency>
     <dependency>
       <groupId>org.osgi</groupId>
@@ -53,31 +45,6 @@
         test dependencies
     -->
     <dependency>
-      <groupId>commons-io</groupId>
-      <artifactId>commons-io</artifactId>
-      <scope>test</scope>
-    </dependency>
-    <dependency>
-      <groupId>org.eclipse.persistence</groupId>
-      <artifactId>org.eclipse.persistence.jpa</artifactId>
-      <scope>test</scope>
-    </dependency>
-    <dependency>
-      <groupId>org.apache.derby</groupId>
-      <artifactId>derby</artifactId>
-      <scope>test</scope>
-    </dependency>
-    <dependency>
-      <groupId>org.mockito</groupId>
-      <artifactId>mockito-core</artifactId>
-      <scope>test</scope>
-    </dependency>
-    <dependency>
-      <groupId>org.eclipse.persistence</groupId>
-      <artifactId>eclipselink</artifactId>
-      <scope>test</scope>
-    </dependency>
-    <dependency>
       <groupId>ch.qos.logback</groupId>
       <artifactId>logback-classic</artifactId>
       <scope>test</scope>
@@ -90,11 +57,9 @@
         <artifactId>maven-bundle-plugin</artifactId>
         <configuration>
           <instructions>
-            <Meta-Persistence>META-INF/persistence.xml</Meta-Persistence>
-            <DynamicImport-Package>*</DynamicImport-Package>
             <_dsannotations>
-              org.daisy.pipeline.persistence.impl.job.PersistentJobStorage,
-              org.daisy.pipeline.persistence.impl.webservice.PersistentWebserviceStorage
+              org.daisy.pipeline.persistence.impl.webservice.FileBasedWebserviceStorage,
+              org.daisy.pipeline.persistence.impl.job.FileBasedJobStorage
             </_dsannotations>
             <Import-Package>!org.daisy.common.spi,*</Import-Package>
           </instructions>
@@ -112,8 +77,8 @@
             </goals>
             <configuration>
               <includes>
-                org.daisy.pipeline.persistence.impl.job.PersistentJobStorage,
-                org.daisy.pipeline.persistence.impl.webservice.PersistentWebserviceStorage
+                org.daisy.pipeline.persistence.impl.webservice.FileBasedWebserviceStorage,
+                org.daisy.pipeline.persistence.impl.job.FileBasedJobStorage
               </includes>
             </configuration>
           </execution>

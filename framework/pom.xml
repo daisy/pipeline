@@ -40,7 +40,6 @@
     <module>framework-persistence</module>
     <module>logging-appender</module>
     <module>modules-registry</module>
-    <module>persistence-derby</module>
     <module>webservice</module>
     <module>xproc-api</module>
   </modules>
