@@ -176,8 +176,9 @@ cli-$(cli/VERSION)-linux_386.deb \
 
 comma:= ,
 
+# make run includes persistence now
 $(dev_launcher) : assembly/.compile-dependencies | .maven-init .group-eval
-	+$(EVAL) $(call make-assembly, "dev-launcher"$(comma) "--"$(comma) "--without-persistence")
+	+$(EVAL) $(call make-assembly, "dev-launcher")
 
 .SECONDARY : assembly/.install.deb
 assembly/.install.deb : | .maven-init .group-eval
