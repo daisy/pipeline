@@ -118,7 +118,6 @@ framework/webservice/.test framework/webservice/.install-doc : \
 	framework/webservice/src/test/java/SampleXmlFormatsTest.java \
 	framework/webservice/src/test/java/TestAuthenticationErrors.java \
 	framework/webservice/src/test/java/TestPushNotifications.java \
-	framework/webservice/src/test/java/TestMessagesWithDerby.java \
 	framework/webservice/src/test/java/JobWrapper.java \
 	framework/webservice/src/test/java/TestLocalJobs.java \
 	framework/webservice/src/test/java/TestClientJobs.java

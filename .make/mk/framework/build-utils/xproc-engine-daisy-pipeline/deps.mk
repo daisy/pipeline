@@ -40,6 +40,8 @@ framework/build-utils/xproc-engine-daisy-pipeline/.install-doc : %/.install-doc 
 .SECONDARY : framework/build-utils/xproc-engine-daisy-pipeline/.compile-dependencies framework/build-utils/xproc-engine-daisy-pipeline/.test-dependencies
 framework/build-utils/xproc-engine-daisy-pipeline/.compile-dependencies : \
 	$(MVN_LOCAL_REPOSITORY)/org/daisy/pipeline/framework-parent/1.15.9-SNAPSHOT/framework-parent-1.15.9-SNAPSHOT.pom \
+	$(MVN_LOCAL_REPOSITORY)/org/daisy/pipeline/xproc-api/8.1.3-SNAPSHOT/xproc-api-8.1.3-SNAPSHOT.jar \
+	$(MVN_LOCAL_REPOSITORY)/org/daisy/pipeline/common-utils/6.7.2-SNAPSHOT/common-utils-6.7.2-SNAPSHOT.jar \
 	$(MVN_LOCAL_REPOSITORY)/org/daisy/pipeline/build/ds-to-spi-maven-plugin/1.1.6-SNAPSHOT/ds-to-spi-maven-plugin-1.1.6-SNAPSHOT.jar
 framework/build-utils/xproc-engine-daisy-pipeline/.test-dependencies :
 
@@ -53,6 +55,8 @@ framework/build-utils/xproc-engine-daisy-pipeline/.release : framework/.release
 
 framework/build-utils/xproc-engine-daisy-pipeline/.release : \
 	$(MVN_LOCAL_REPOSITORY)/org/daisy/pipeline/framework-parent/1.15.9/framework-parent-1.15.9.pom \
+	$(MVN_LOCAL_REPOSITORY)/org/daisy/pipeline/xproc-api/8.1.3/xproc-api-8.1.3.jar \
+	$(MVN_LOCAL_REPOSITORY)/org/daisy/pipeline/common-utils/6.7.2/common-utils-6.7.2.jar \
 	$(MVN_LOCAL_REPOSITORY)/org/daisy/pipeline/build/ds-to-spi-maven-plugin/1.1.6/ds-to-spi-maven-plugin-1.1.6.jar
 
 clean : framework/build-utils/xproc-engine-daisy-pipeline/.clean

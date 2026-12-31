@@ -41,7 +41,6 @@ framework/calabash-adapter/.test framework/calabash-adapter/.install-doc : \
 	framework/calabash-adapter/src/test/java/ignore \
 	framework/calabash-adapter/src/test/java/FrameworkCoreTest.java \
 	framework/calabash-adapter/src/test/java/JavaFunction.java \
-	framework/calabash-adapter/src/test/java/FrameworkCoreWithDerbyTest.java \
 	framework/calabash-adapter/src/test/java/JavaStep.java \
 	framework/calabash-adapter/src/test/java/XProcEngineTest.java
 .make/mk/framework/calabash-adapter/sources.mk : \

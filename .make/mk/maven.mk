@@ -40,7 +40,6 @@ MAVEN_MODULES += framework/framework-core
 MAVEN_MODULES += framework/framework-persistence
 MAVEN_MODULES += framework/logging-appender
 MAVEN_MODULES += framework/modules-registry
-MAVEN_MODULES += framework/persistence-derby
 MAVEN_MODULES += framework/webservice
 MAVEN_MODULES += framework/xproc-api
 MAVEN_MODULES += modules/parent
@@ -161,7 +160,6 @@ poms : framework/framework-core/pom.xml
 poms : framework/framework-persistence/pom.xml
 poms : framework/logging-appender/pom.xml
 poms : framework/modules-registry/pom.xml
-poms : framework/persistence-derby/pom.xml
 poms : framework/webservice/pom.xml
 poms : framework/xproc-api/pom.xml
 poms : modules/parent/pom.xml
@@ -279,7 +277,6 @@ $(MY_DIR)/mk/maven.mk : framework/framework-core/pom.xml
 $(MY_DIR)/mk/maven.mk : framework/framework-persistence/pom.xml
 $(MY_DIR)/mk/maven.mk : framework/logging-appender/pom.xml
 $(MY_DIR)/mk/maven.mk : framework/modules-registry/pom.xml
-$(MY_DIR)/mk/maven.mk : framework/persistence-derby/pom.xml
 $(MY_DIR)/mk/maven.mk : framework/webservice/pom.xml
 $(MY_DIR)/mk/maven.mk : framework/xproc-api/pom.xml
 $(MY_DIR)/mk/maven.mk : modules/parent/pom.xml

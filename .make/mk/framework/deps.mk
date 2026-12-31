@@ -21,7 +21,6 @@ framework/.install : \
 	$(MVN_LOCAL_REPOSITORY)/org/daisy/pipeline/framework-persistence/2.1.15-SNAPSHOT/framework-persistence-2.1.15-SNAPSHOT.jar \
 	$(MVN_LOCAL_REPOSITORY)/org/daisy/pipeline/logging-appender/3.0.2-SNAPSHOT/logging-appender-3.0.2-SNAPSHOT.jar \
 	$(MVN_LOCAL_REPOSITORY)/org/daisy/pipeline/modules-registry/5.0.4-SNAPSHOT/modules-registry-5.0.4-SNAPSHOT.jar \
-	$(MVN_LOCAL_REPOSITORY)/org/daisy/pipeline/persistence-derby/2.0.14-SNAPSHOT/persistence-derby-2.0.14-SNAPSHOT.jar \
 	$(MVN_LOCAL_REPOSITORY)/org/daisy/pipeline/webservice/4.0.3-SNAPSHOT/webservice-4.0.3-SNAPSHOT.jar \
 	$(MVN_LOCAL_REPOSITORY)/org/daisy/pipeline/xproc-api/8.1.3-SNAPSHOT/xproc-api-8.1.3-SNAPSHOT.jar
 
@@ -43,7 +42,6 @@ $(TARGET_DIR)/state/framework/last-tested : \
 	$(TARGET_DIR)/state/framework/framework-persistence/last-tested \
 	$(TARGET_DIR)/state/framework/logging-appender/last-tested \
 	$(TARGET_DIR)/state/framework/modules-registry/last-tested \
-	$(TARGET_DIR)/state/framework/persistence-derby/last-tested \
 	$(TARGET_DIR)/state/framework/webservice/last-tested \
 	$(TARGET_DIR)/state/framework/xproc-api/last-tested
 
